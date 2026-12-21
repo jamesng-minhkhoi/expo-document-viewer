@@ -79,3 +79,7 @@ No gate caught these: the events were right and the screen was wrong. All are fi
 | Android | The engine's "3 / 6" label showed while scrolling | Label is moved off screen | screenshots, by eye |
 
 A document shorter than the screen is centered by PDFKit in the space the insets leave, so on iOS `contentInsets.top` moves it by half the inset. On Android it moves by the full inset.
+
+## 7. Found while testing the npm package in a new app
+
+The config plugin wrote `android.compileSdkVersion=36` by default, which is lower than the 37 that Expo SDK 58's own modules need, so a new app that followed the README did not build on Android. The example hid it by passing `compileSdkVersion: 37`. The plugin now leaves Expo's version alone unless the app pins a lower one, and the example uses the plugin without options, as the README says.

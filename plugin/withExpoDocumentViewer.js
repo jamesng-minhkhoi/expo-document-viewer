@@ -1,6 +1,7 @@
 /**
  * Expo config plugin for expo-document-viewer.
- * Ensures Android compileSdkVersion >= 36, minSdkVersion >= 28 (required by
+ * Raises Android compileSdkVersion to 36 if the app pins a lower one (otherwise Expo's default stays),
+ * and ensures minSdkVersion >= 28 (required by
  * androidx.pdf:pdf-viewer:1.0.0-beta01 aar-metadata.properties), and compileSdkExtension >= 19.
  */
 const REQUIRED_COMPILE_SDK = 36;
@@ -9,8 +10,8 @@ const REQUIRED_COMPILE_SDK_EXTENSION = 19;
 
 function withExpoDocumentViewer(config, options = {}) {
   const minSdk = options.minSdkVersion ?? REQUIRED_MIN_SDK;
-  const compileSdk = options.compileSdkVersion ?? REQUIRED_COMPILE_SDK;
-  if (compileSdk < REQUIRED_COMPILE_SDK) {
+  const compileSdk = options.compileSdkVersion;
+  if (compileSdk !== undefined && compileSdk < REQUIRED_COMPILE_SDK) {
     throw new Error(
       `expo-document-viewer requires Android compileSdkVersion >= ${REQUIRED_COMPILE_SDK} (got ${compileSdk}).`
     );
@@ -52,7 +53,11 @@ function withExpoDocumentViewer(config, options = {}) {
         props.push(entry);
       }
     };
-    upsertMin('android.compileSdkVersion', compileSdk);
+    // Without a pinned version Expo picks one that its own modules need, so don't write one that could be lower.
+    const pinned = props.some((p) => p.type === 'property' && p.key === 'android.compileSdkVersion');
+    if (compileSdk !== undefined || pinned) {
+      upsertMin('android.compileSdkVersion', compileSdk ?? REQUIRED_COMPILE_SDK);
+    }
     upsertMin('android.minSdkVersion', minSdk);
     upsert('expo.documentViewer.compileSdkExtension', REQUIRED_COMPILE_SDK_EXTENSION);
     return cfg;

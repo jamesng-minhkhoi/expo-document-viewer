@@ -56,18 +56,26 @@ const chapters = await viewer.current?.getOutline();
 
 [Full API](docs/api.md) · [The reader in the video, about 200 lines](demo/Reader.tsx)
 
-## Try it
-
-Not on npm yet. Run the example from source:
+## Install
 
 ```bash
-git clone https://github.com/jamesng-minhkhoi/expo-document-viewer && cd expo-document-viewer
-npm ci --legacy-peer-deps && npm run build
-cd example && npm install --legacy-peer-deps
+npx expo install expo-document-viewer
+```
+
+Add the config plugin to `app.json`, then rebuild the native app:
+
+```json
+{ "expo": { "plugins": ["expo-document-viewer"] } }
+```
+
+```bash
+npx expo prebuild
 npx expo run:ios   # or run:android
 ```
 
-Needs Expo SDK 58, iOS 16.4+, Android 9+ (API 28), and a development build (not Expo Go). In your own app, add the config plugin: `"plugins": ["expo-document-viewer"]`.
+Needs Expo SDK 58, iOS 16.4+, Android 9+ (API 28), and a development build (not Expo Go).
+
+To run the example app from source, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Status
 
@@ -81,7 +89,7 @@ Pre-alpha. It runs on an iOS simulator and an Android emulator, and has **not be
 
 ## Contribute
 
-Fixing a known issue or trying it on a real phone helps most. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Trying it on a real phone helps most. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Design docs: [spec](docs/spec.md) · [solution design](docs/sdd.md) · [decisions](docs/architecture.md) · [findings](docs/findings.md) · [test evidence](evidence/REPORT.md)
 
