@@ -1,7 +1,8 @@
-import { execFileSync, spawnSync } from 'node:child_process';
-import { sourceTree } from './lib/sourcetree.mjs';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+
+import { writeRunMeta } from './lib/run-meta.mjs';
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, 'evidence/G-TS');
@@ -34,7 +35,6 @@ if (fs.existsSync(jestJsonPath)) {
 }
 
 const exitCode = tscRes.status === 0 && lintRes.status === 0 && jestRes.status === 0 ? 0 : 1;
-const gitSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 
 fs.writeFileSync(path.join(OUT_DIR, 'output.log'), logs.join(''));
 fs.writeFileSync(
@@ -50,23 +50,12 @@ fs.writeFileSync(
     2
   ) + '\n'
 );
-fs.writeFileSync(
-  path.join(OUT_DIR, 'run.json'),
-  JSON.stringify(
-    {
-      command: 'node scripts/run-ts-gate.mjs (tsc --noEmit && eslint src/ && jest)',
-      cwd: ROOT,
-      startedAt,
-      endedAt: new Date().toISOString(),
-      exitCode,
-      gitSha,
-      sourceTree: sourceTree(),
-      toolVersions: { node: process.version },
-    },
-    null,
-    2
-  ) + '\n'
-);
+writeRunMeta('G-TS', {
+  command: 'node scripts/run-ts-gate.mjs (tsc --noEmit && eslint src/ && jest)',
+  cwd: ROOT,
+  startedAt,
+  exitCode,
+}, ROOT);
 
 console.log(`G-TS exit=${exitCode} tsc=${tscRes.status} lint=${lintRes.status} jest=${jestRes.status} tests=${jestCounts.numPassedTests}/${jestCounts.numTotalTests}`);
 process.exit(exitCode);

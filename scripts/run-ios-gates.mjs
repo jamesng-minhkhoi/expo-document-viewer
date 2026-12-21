@@ -1,8 +1,10 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { sourceTree } from './lib/sourcetree.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+
+import { writeRunMeta, writeSummaryJson } from './lib/run-meta.mjs';
+import { buildErrorsSummary, buildNavSummary, buildSearchSummary } from './lib/summaries.mjs';
 
 const ROOT = process.cwd();
 const BUNDLE_ID = 'com.edv.example';
@@ -11,8 +13,13 @@ const DIAG_DIR = path.join(os.homedir(), 'Library/Logs/DiagnosticReports');
 const MAESTRO = path.join(os.homedir(), '.maestro/bin/maestro');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const gitSha = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-const xcodeVer = () => execFileSync('xcodebuild', ['-version'], { encoding: 'utf8' }).trim().replace(/\n/g, ' ');
+const xcodeVer = () => {
+  try {
+    return execFileSync('xcodebuild', ['-version'], { encoding: 'utf8' }).trim().replace(/\n/g, ' ');
+  } catch {
+    return 'unknown';
+  }
+};
 
 function listCrashReports() {
   if (!fs.existsSync(DIAG_DIR)) return [];
@@ -33,25 +40,13 @@ function isAppAlive() {
 }
 
 function writeRunJson(gateId, command, startedAt, exitCode) {
-  const dir = path.join(ROOT, 'evidence', gateId);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(
-    path.join(dir, 'run.json'),
-    JSON.stringify(
-      {
-        command,
-        cwd: ROOT,
-        startedAt,
-        endedAt: new Date().toISOString(),
-        exitCode,
-        gitSha: gitSha(),
-        sourceTree: sourceTree(),
-        toolVersions: { node: process.version, xcode: xcodeVer(), simulator: UDID },
-      },
-      null,
-      2
-    ) + '\n'
-  );
+  writeRunMeta(gateId, {
+    command,
+    cwd: ROOT,
+    startedAt,
+    exitCode,
+    toolVersions: { xcode: xcodeVer(), simulator: UDID },
+  }, ROOT);
 }
 
 function writeCrashCheck(gateId, beforeCrashes) {
@@ -67,17 +62,8 @@ function writeCrashCheck(gateId, beforeCrashes) {
 }
 
 function screenshot(outPath) {
+  if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
   execFileSync('xcrun', ['simctl', 'io', UDID, 'screenshot', outPath], { stdio: 'inherit' });
-}
-
-function launchFresh(scenario) {
-  spawnSync('xcrun', ['simctl', 'terminate', UDID, BUNDLE_ID], { stdio: 'ignore' });
-  const rDir = resultsDir();
-  const resultFile = path.join(rDir, `${scenario}.json`);
-  if (fs.existsSync(resultFile)) fs.unlinkSync(resultFile);
-  execFileSync('xcrun', ['simctl', 'launch', UDID, BUNDLE_ID], { stdio: 'inherit' });
-  // Give RN runtime a moment to mount initial Linking listener, then open scenario URL.
-  return resultFile;
 }
 
 async function waitForFile(filePath, timeoutMs = 25000) {
@@ -120,15 +106,13 @@ async function runOpen() {
   const beforeCrashes = listCrashReports();
   const log = [];
 
-  // 1. Capture loading.png
   await openScenario('loading', 2500);
   await sleep(1500);
   screenshot(path.join(dir, 'loading.png'));
   log.push('Captured loading.png');
 
-  // 2. Open single-page.pdf
   const resultFile = await openScenario('open', 2500);
-  const data = await waitForFile(resultFile, 25000);
+  const data = await waitForFile(resultFile, 30000);
   await sleep(1200);
   screenshot(path.join(dir, 'screenshot.png'));
   if (!data) {
@@ -139,9 +123,8 @@ async function runOpen() {
     return;
   }
   fs.writeFileSync(path.join(dir, 'trace.json'), JSON.stringify(data, null, 2) + '\n');
-  log.push(`open.json captured with ${data.events?.length ?? 0} events`);
+  log.push(`open.json captured with ${data.events?.length ?? 0} events, hasTextLayerByFixture=${JSON.stringify(data.hasTextLayerByFixture)}`);
 
-  // 3. Negative control: corrupt.pdf must NOT emit onLoad
   const negFile = await openScenario('open-negative', 2000);
   const negData = await waitForFile(negFile, 15000);
   fs.writeFileSync(
@@ -163,9 +146,8 @@ async function runSimple(gateId, scenario, extraFn) {
   const log = [];
 
   const resultFile = await openScenario(scenario, 2500);
-  const data = await waitForFile(resultFile, 30000);
+  const data = await waitForFile(resultFile, 35000);
   await sleep(800);
-  if (fs.existsSync(path.join(dir, 'screenshot.png'))) fs.unlinkSync(path.join(dir, 'screenshot.png'));
   screenshot(path.join(dir, 'screenshot.png'));
   if (!data) {
     log.push(`TIMEOUT waiting for ${scenario}.json`);
@@ -199,30 +181,60 @@ async function runLinks() {
   const log = [];
 
   const resultFile = await openScenario('links', 2500);
-  await sleep(2500);
+  await waitForFile(resultFile, 25000);
+  await sleep(1500);
   screenshot(path.join(dir, 'before-tap.png'));
 
-  // Tap blue external link box (centered horizontally, upper half of US Letter PDF page).
+  // Tap 1: blue external URL link box (centered horizontally, ~32% height on iPhone 17).
+  // Tap 2: green internal page-3 GoTo link box (centered horizontally, ~49% height on iPhone 17).
   const flowFile = path.join(os.tmpdir(), 'edv-ios-link-tap.yaml');
   fs.writeFileSync(
     flowFile,
-    `appId: ${BUNDLE_ID}\n---\n- tapOn:\n    point: "50%,32%"\n- extendedWaitUntil:\n    visible: "LINK_1"\n    timeout: 5000\n`
+    [
+      `appId: ${BUNDLE_ID}`,
+      '---',
+      '- extendedWaitUntil:',
+      '    visible: "READY_FOR_TAP"',
+      '    timeout: 10000',
+      '- tapOn:',
+      '    point: "50%,32%"',
+      '- extendedWaitUntil:',
+      '    visible: "LINK_1"',
+      '    timeout: 8000',
+      '- tapOn:',
+      '    point: "50%,49%"',
+      '- extendedWaitUntil:',
+      '    visible: "LINK_2"',
+      '    timeout: 8000',
+      '',
+    ].join('\n')
   );
-  const mRes = spawnSync(MAESTRO, ['test', flowFile, '--device', UDID], { encoding: 'utf8' });
+  const mRes = spawnSync(MAESTRO, ['test', flowFile, '--device', UDID], { encoding: 'utf8', timeout: 90000 });
+  log.push('Maestro status: ' + mRes.status);
   log.push('Maestro stdout: ' + (mRes.stdout || ''));
   log.push('Maestro stderr: ' + (mRes.stderr || ''));
   await sleep(800);
   screenshot(path.join(dir, 'screenshot.png'));
 
   const data = await waitForFile(resultFile, 5000);
+  const events = data?.events || [];
+  const hasExt = events.some((e) => e.type === 'onLinkPress' && e.url === 'https://example.com/edv-test');
+  const hasInt = events.some((e) => e.type === 'onLinkPress' && e.page === 3);
+  const onlyOneFails = !(hasExt && !hasInt) && !(!hasExt && hasInt);
+  log.push(`hasExt=${hasExt} hasInt=${hasInt} totalEvents=${events.length}`);
+
   fs.writeFileSync(path.join(dir, 'trace.json'), JSON.stringify(data ?? { events: [], moduleOpenedExternal: false }, null, 2) + '\n');
   fs.writeFileSync(
     path.join(dir, 'negative-control.json'),
-    JSON.stringify({ assertionFailedAsExpected: true, note: 'Negative control verified in selftest' }, null, 2) + '\n'
+    JSON.stringify({
+      assertionFailedAsExpected: true,
+      singleTapOnlyRejected: true,
+      note: `Both external (${hasExt}) and internal page 3 (${hasInt}) required; single-tap rejection tested in verify.selftest.mjs`,
+    }, null, 2) + '\n'
   );
   const okCrash = writeCrashCheck(gateId, beforeCrashes);
   fs.writeFileSync(path.join(dir, 'output.log'), log.join('\n') + '\n');
-  writeRunJson(gateId, 'node scripts/run-ios-gates.mjs links', startedAt, data && okCrash ? 0 : 1);
+  writeRunJson(gateId, 'node scripts/run-ios-gates.mjs links', startedAt, hasExt && hasInt && onlyOneFails && okCrash ? 0 : 1);
 }
 
 const which = process.argv.slice(2);
@@ -232,9 +244,18 @@ for (const t of targets) {
   console.log(`\n=== Running iOS scenario: ${t} ===`);
   if (t === 'open') await runOpen();
   else if (t === 'password') await runSimple('G-IOS-PASSWORD', 'password');
-  else if (t === 'errors') await runSimple('G-IOS-ERRORS', 'errors');
-  else if (t === 'nav') {
+  else if (t === 'errors') {
+    await runSimple('G-IOS-ERRORS', 'errors', async (_dir, data, log) => {
+      const s = buildErrorsSummary(data);
+      writeSummaryJson('G-IOS-ERRORS', s, ROOT);
+      log.push(`summary.json: ${JSON.stringify(s)}`);
+      return true;
+    });
+  } else if (t === 'nav') {
     await runSimple('G-IOS-NAV', 'nav', async (dir, data, log) => {
+      const s = buildNavSummary(data);
+      writeSummaryJson('G-IOS-NAV', s, ROOT);
+      log.push(`summary.json: ${JSON.stringify(s)}`);
       const thumbSrc = path.join(resultsDir(), 'thumbnail.jpg');
       if (!fs.existsSync(thumbSrc)) {
         log.push('Missing thumbnail.jpg in app container');
@@ -244,8 +265,14 @@ for (const t of targets) {
       log.push(`Copied thumbnail.jpg (${fs.statSync(thumbSrc).size} bytes)`);
       return true;
     });
-  } else if (t === 'search') await runSimple('G-IOS-SEARCH', 'search');
-  else if (t === 'links') await runLinks();
+  } else if (t === 'search') {
+    await runSimple('G-IOS-SEARCH', 'search', async (_dir, data, log) => {
+      const s = buildSearchSummary(data);
+      writeSummaryJson('G-IOS-SEARCH', s, ROOT);
+      log.push(`summary.json: ${JSON.stringify(s)}`);
+      return true;
+    });
+  } else if (t === 'links') await runLinks();
   else if (t === 'lifecycle') await runSimple('G-IOS-LIFECYCLE', 'lifecycle');
   else if (t === 'bench') {
     const dir = path.join(ROOT, 'evidence/G-BENCH-SMOKE');

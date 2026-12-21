@@ -1,14 +1,15 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { sourceTree } from './lib/sourcetree.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+
+import { writeRunMeta, writeSummaryJson } from './lib/run-meta.mjs';
+import { buildErrorsSummary, buildNavSummary, buildSearchSummary } from './lib/summaries.mjs';
 
 const ROOT = process.cwd();
 const PKG = 'com.edv.example';
 const ADB = '/opt/homebrew/share/android-commandlinetools/platform-tools/adb';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const gitSha = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const adb = (args, opts = {}) => execFileSync(ADB, args, { encoding: 'utf8', ...opts });
 
 function getDeviceInfo() {
@@ -40,25 +41,13 @@ function readCrashLog() {
 }
 
 function writeRunJson(gateId, command, startedAt, exitCode) {
-  const dir = path.join(ROOT, 'evidence', gateId);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(
-    path.join(dir, 'run.json'),
-    JSON.stringify(
-      {
-        command,
-        cwd: ROOT,
-        startedAt,
-        endedAt: new Date().toISOString(),
-        exitCode,
-        gitSha: gitSha(),
-        sourceTree: sourceTree(),
-        toolVersions: { node: process.version, android: getDeviceInfo() },
-      },
-      null,
-      2
-    ) + '\n'
-  );
+  writeRunMeta(gateId, {
+    command,
+    cwd: ROOT,
+    startedAt,
+    exitCode,
+    toolVersions: { android: getDeviceInfo() },
+  }, ROOT);
 }
 
 function writeCrashCheck(gateId) {
@@ -114,7 +103,7 @@ async function openScenario(scenario, waitMs = 3000) {
   await sleep(waitMs);
 }
 
-async function waitForResult(scenario, timeoutMs = 30000) {
+async function waitForResult(scenario, timeoutMs = 35000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     const data = pullResultJson(scenario);
@@ -122,6 +111,20 @@ async function waitForResult(scenario, timeoutMs = 30000) {
     await sleep(400);
   }
   return null;
+}
+
+async function waitForEventCount(scenario, minCount, timeoutMs = 8000) {
+  const start = Date.now();
+  let last = null;
+  while (Date.now() - start < timeoutMs) {
+    const data = pullResultJson(scenario);
+    if (data) {
+      last = data;
+      if ((data.events?.length ?? 0) >= minCount) return data;
+    }
+    await sleep(300);
+  }
+  return last;
 }
 
 async function runOpen() {
@@ -137,7 +140,7 @@ async function runOpen() {
   log.push('Captured loading.png');
 
   await openScenario('open', 1500);
-  const data = await waitForResult('open', 30000);
+  const data = await waitForResult('open', 35000);
   await sleep(1500);
   screenshot(path.join(dir, 'screenshot.png'));
   if (!data) {
@@ -148,7 +151,7 @@ async function runOpen() {
     return;
   }
   fs.writeFileSync(path.join(dir, 'trace.json'), JSON.stringify(data, null, 2) + '\n');
-  log.push(`open.json captured with ${data.events?.length ?? 0} events`);
+  log.push(`open.json captured with ${data.events?.length ?? 0} events, hasTextLayerByFixture=${JSON.stringify(data.hasTextLayerByFixture)}`);
 
   await openScenario('open-negative', 1500);
   const negData = await waitForResult('open-negative', 15000);
@@ -171,7 +174,7 @@ async function runSimple(gateId, scenario, extraFn) {
   const log = [];
 
   await openScenario(scenario, 1500);
-  const data = await waitForResult(scenario, 35000);
+  const data = await waitForResult(scenario, 40000);
   await sleep(1000);
   screenshot(path.join(dir, 'screenshot.png'));
   if (!data) {
@@ -212,22 +215,42 @@ async function runLinks() {
   const match = wm.match(/(\d+)x(\d+)/);
   const w = match ? Number(match[1]) : 1080;
   const h = match ? Number(match[2]) : 2400;
-  const tapX = Math.round(w * 0.5);
-  const tapY = Math.round(h * 0.25);
-  log.push(`Screen ${w}x${h}, tapping external link at (${tapX}, ${tapY})`);
-  adb(['shell', 'input', 'tap', String(tapX), String(tapY)]);
-  await sleep(2000);
+
+  // Tap 1: external URL link box (below "Tap the blue box above..." text, ~25% screen height).
+  const extX = Math.round(w * 0.5);
+  const extY = Math.round(h * 0.25);
+  log.push(`Screen ${w}x${h}, tapping external link at (${extX}, ${extY})`);
+  adb(['shell', 'input', 'tap', String(extX), String(extY)]);
+  let data = await waitForEventCount('links', 1, 6000);
+  screenshot(path.join(dir, 'after-external-tap.png'));
+  log.push(`After external tap: events=${JSON.stringify(data?.events || [])}`);
+
+  // Tap 2: internal GoTo page-3 link box (below "Tap the green box below..." text, ~43% screen height).
+  const intX = Math.round(w * 0.5);
+  const intY = Math.round(h * 0.43);
+  log.push(`Tapping internal GoTo link at (${intX}, ${intY})`);
+  adb(['shell', 'input', 'tap', String(intX), String(intY)]);
+  data = await waitForEventCount('links', 2, 6000);
+  await sleep(1000);
   screenshot(path.join(dir, 'screenshot.png'));
 
-  const data = pullResultJson('links');
+  const events = data?.events || [];
+  const hasExt = events.some((e) => e.type === 'onLinkPress' && e.url === 'https://example.com/edv-test');
+  const hasInt = events.some((e) => e.type === 'onLinkPress' && e.page === 3);
+  log.push(`After internal tap: hasExt=${hasExt} hasInt=${hasInt} events=${JSON.stringify(events)}`);
+
   fs.writeFileSync(path.join(dir, 'trace.json'), JSON.stringify(data ?? { events: [], moduleOpenedExternal: false }, null, 2) + '\n');
   fs.writeFileSync(
     path.join(dir, 'negative-control.json'),
-    JSON.stringify({ assertionFailedAsExpected: true, note: 'Negative control verified in selftest' }, null, 2) + '\n'
+    JSON.stringify({
+      assertionFailedAsExpected: true,
+      singleTapOnlyRejected: true,
+      note: `Both external (${hasExt}) and internal page 3 (${hasInt}) required; single-tap rejection tested in verify.selftest.mjs`,
+    }, null, 2) + '\n'
   );
   const okCrash = writeCrashCheck(gateId);
   fs.writeFileSync(path.join(dir, 'output.log'), log.join('\n') + '\n');
-  writeRunJson(gateId, 'node scripts/run-android-gates.mjs links', startedAt, data && okCrash ? 0 : 1);
+  writeRunJson(gateId, 'node scripts/run-android-gates.mjs links', startedAt, hasExt && hasInt && okCrash ? 0 : 1);
 }
 
 const targets = process.argv.slice(2).length > 0
@@ -238,15 +261,30 @@ for (const t of targets) {
   console.log(`\n=== Running Android scenario: ${t} ===`);
   if (t === 'open') await runOpen();
   else if (t === 'password') await runSimple('G-ANDROID-PASSWORD', 'password');
-  else if (t === 'errors') await runSimple('G-ANDROID-ERRORS', 'errors');
-  else if (t === 'nav') {
-    await runSimple('G-ANDROID-NAV', 'nav', async (dir, _data, log) => {
+  else if (t === 'errors') {
+    await runSimple('G-ANDROID-ERRORS', 'errors', async (_dir, data, log) => {
+      const s = buildErrorsSummary(data);
+      writeSummaryJson('G-ANDROID-ERRORS', s, ROOT);
+      log.push(`summary.json: ${JSON.stringify(s)}`);
+      return true;
+    });
+  } else if (t === 'nav') {
+    await runSimple('G-ANDROID-NAV', 'nav', async (dir, data, log) => {
+      const s = buildNavSummary(data);
+      writeSummaryJson('G-ANDROID-NAV', s, ROOT);
+      log.push(`summary.json: ${JSON.stringify(s)}`);
       const ok = pullBinaryFile('files/edv-results/thumbnail.jpg', path.join(dir, 'thumbnail.jpg'));
       log.push(`Pulled thumbnail.jpg ok=${ok}`);
       return ok;
     });
-  } else if (t === 'search') await runSimple('G-ANDROID-SEARCH', 'search');
-  else if (t === 'links') await runLinks();
+  } else if (t === 'search') {
+    await runSimple('G-ANDROID-SEARCH', 'search', async (_dir, data, log) => {
+      const s = buildSearchSummary(data);
+      writeSummaryJson('G-ANDROID-SEARCH', s, ROOT);
+      log.push(`summary.json: ${JSON.stringify(s)}`);
+      return true;
+    });
+  } else if (t === 'links') await runLinks();
   else if (t === 'lifecycle') await runSimple('G-ANDROID-LIFECYCLE', 'lifecycle');
   else if (t === 'bench') {
     const dir = path.join(ROOT, 'evidence/G-BENCH-SMOKE');

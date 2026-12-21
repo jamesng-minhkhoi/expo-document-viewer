@@ -1,10 +1,12 @@
 import crypto from 'node:crypto';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 import { encodePng } from './lib/png.mjs';
+import { writeRunMeta } from './lib/run-meta.mjs';
+import { sourceTree } from './lib/sourcetree.mjs';
 
 const ROOT = process.cwd();
 const VERIFY = path.join(ROOT, 'scripts/verify.mjs');
@@ -45,15 +47,34 @@ function writeManifest(evDir) {
   fs.writeFileSync(path.join(evDir, 'MANIFEST.json'), JSON.stringify({ schemaVersion: 1, files }, null, 2));
 }
 
-function seedValidOpenAndPassword(evDir) {
-  const baseRun = (exitCode = 0) => ({
+const S1A_ITEMS = [
+  'load-from-file-uri',
+  'first-page-event-and-timing',
+  'page-change-and-scale-events',
+  'go-to-page',
+  'host-supplied-insets',
+  'hide-engine-chrome',
+  'programmatic-search',
+  'get-selected-text',
+  'intercept-link-taps',
+  'host-supplied-password',
+  'thumbnails',
+  'outline',
+  'unmount-during-load',
+];
+
+function seedValidBaseline(evDir) {
+  const cleanTree = { ...sourceTree(ROOT), dirty: false };
+  const baseRun = (exitCode = 0, overrides = {}) => ({
     command: 'selftest',
     cwd: ROOT,
     startedAt: '2026-12-22T00:00:00Z',
     endedAt: '2026-12-22T00:00:01Z',
     exitCode,
     gitSha: '0000000',
+    sourceTree: cleanTree,
     toolVersions: { node: process.version },
+    ...overrides,
   });
 
   // G-IOS-OPEN valid baseline
@@ -96,6 +117,40 @@ function seedValidOpenAndPassword(evDir) {
     })
   );
 
+  // G-IOS-LINKS valid baseline (both external URL and internal page 3 taps present)
+  const linksDir = path.join(evDir, 'G-IOS-LINKS');
+  fs.mkdirSync(linksDir, { recursive: true });
+  fs.writeFileSync(path.join(linksDir, 'run.json'), JSON.stringify(baseRun(0)));
+  fs.writeFileSync(path.join(linksDir, 'output.log'), 'links ok\n');
+  fs.writeFileSync(path.join(linksDir, 'crash-check.json'), JSON.stringify({ processAlive: true, newCrashReports: 0 }));
+  fs.writeFileSync(path.join(linksDir, 'negative-control.json'), JSON.stringify({ assertionFailedAsExpected: true }));
+  fs.writeFileSync(
+    path.join(linksDir, 'trace.json'),
+    JSON.stringify({
+      moduleOpenedExternal: false,
+      events: [
+        { type: 'onLinkPress', url: 'https://example.com/edv-test' },
+        { type: 'onLinkPress', page: 3 },
+      ],
+    })
+  );
+
+  // G-S1A valid baseline
+  const s1aDir = path.join(evDir, 'G-S1A');
+  fs.mkdirSync(s1aDir, { recursive: true });
+  fs.writeFileSync(path.join(s1aDir, 'run.json'), JSON.stringify(baseRun(0)));
+  fs.writeFileSync(path.join(s1aDir, 'output.log'), 's1a ok\n');
+  fs.writeFileSync(
+    path.join(s1aDir, 's1a-checklist.json'),
+    JSON.stringify({
+      items: S1A_ITEMS.map((id) => ({
+        id,
+        status: 'PASS',
+        evidencePath: 'evidence/G-IOS-OPEN/trace.json',
+      })),
+    })
+  );
+
   writeManifest(evDir);
 }
 
@@ -112,7 +167,7 @@ function runVerify(evDir, onlyGate) {
 function withTemp(fn) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'edv-selftest-'));
   try {
-    seedValidOpenAndPassword(tmp);
+    seedValidBaseline(tmp);
     return fn(tmp);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -220,7 +275,51 @@ check('crash-report-detected', 'G-IOS-OPEN', ['FAIL'], (tmp) => {
   writeManifest(tmp);
 });
 
-// Optional: record G-SELFTEST evidence when --record is passed
+// 10. Stale sourceTree in run.json (T7)
+check('stale-source-tree', 'G-IOS-OPEN', ['FAIL'], (tmp) => {
+  const runPath = path.join(tmp, 'G-IOS-OPEN/run.json');
+  const run = JSON.parse(fs.readFileSync(runPath, 'utf8'));
+  run.sourceTree.trees.src = '0000000000000000000000000000000000000000';
+  fs.writeFileSync(runPath, JSON.stringify(run));
+  writeManifest(tmp);
+});
+
+// 11. Dirty working tree recorded in run.json (T7)
+check('dirty-source-tree', 'G-IOS-OPEN', ['FAIL'], (tmp) => {
+  const runPath = path.join(tmp, 'G-IOS-OPEN/run.json');
+  const run = JSON.parse(fs.readFileSync(runPath, 'utf8'));
+  run.sourceTree.dirty = true;
+  fs.writeFileSync(runPath, JSON.stringify(run));
+  writeManifest(tmp);
+});
+
+// 12. S1a PASS row citing a source file instead of runtime artifact (T7)
+check('s1a-pass-cites-source-file', 'G-S1A', ['FAIL'], (tmp) => {
+  const checklistPath = path.join(tmp, 'G-S1A/s1a-checklist.json');
+  const doc = JSON.parse(fs.readFileSync(checklistPath, 'utf8'));
+  doc.items = doc.items.map((item) =>
+    item.id === 'host-supplied-insets'
+      ? { ...item, status: 'PASS', evidencePath: 'android/src/main/java/expo/modules/documentviewer/engine/AndroidPdfEngine.kt' }
+      : item
+  );
+  fs.writeFileSync(checklistPath, JSON.stringify(doc));
+  writeManifest(tmp);
+});
+
+// 13. Links trace with only one of the two taps (T7)
+check('links-single-tap-only', 'G-IOS-LINKS', ['FAIL'], (tmp) => {
+  fs.writeFileSync(
+    path.join(tmp, 'G-IOS-LINKS/trace.json'),
+    JSON.stringify({
+      moduleOpenedExternal: false,
+      events: [
+        { type: 'onLinkPress', url: 'https://example.com/edv-test' },
+      ],
+    })
+  );
+  writeManifest(tmp);
+});
+
 const passedCount = cases.filter((c) => c.passed).length;
 const allPassed = passedCount === cases.length;
 
@@ -233,26 +332,15 @@ if (process.argv.includes('--record')) {
   const startedAt = new Date().toISOString();
   const outDir = path.join(ROOT, 'evidence/G-SELFTEST');
   fs.mkdirSync(outDir, { recursive: true });
-  const gitSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const log = cases.map((c) => `${c.passed ? 'PASS' : 'FAIL'} ${c.name} actual=${c.actual} (${c.detail})`).join('\n') + '\n';
   fs.writeFileSync(path.join(outDir, 'output.log'), log);
   fs.writeFileSync(path.join(outDir, 'selftest-result.json'), JSON.stringify({ cases, passedCount, totalCount: cases.length }, null, 2) + '\n');
-  fs.writeFileSync(
-    path.join(outDir, 'run.json'),
-    JSON.stringify(
-      {
-        command: 'node scripts/verify.selftest.mjs --record',
-        cwd: ROOT,
-        startedAt,
-        endedAt: new Date().toISOString(),
-        exitCode: allPassed ? 0 : 1,
-        gitSha,
-        toolVersions: { node: process.version },
-      },
-      null,
-      2
-    ) + '\n'
-  );
+  writeRunMeta('G-SELFTEST', {
+    command: 'node scripts/verify.selftest.mjs --record',
+    cwd: ROOT,
+    startedAt,
+    exitCode: allPassed ? 0 : 1,
+  }, ROOT);
 }
 
 process.exit(allPassed ? 0 : 1);
