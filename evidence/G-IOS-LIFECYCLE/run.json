@@ -1,17 +1,17 @@
 {
   "command": "node scripts/run-ios-gates.mjs lifecycle",
-  "cwd": "~/Documents/GitHub/edv-fix",
-  "startedAt": "2026-12-21T20:25:15.324Z",
-  "endedAt": "2026-12-21T20:25:20.852Z",
+  "cwd": "~/Documents/GitHub/expo-document-viewer",
+  "startedAt": "2026-12-21T21:08:41.558Z",
+  "endedAt": "2026-12-21T21:08:47.506Z",
   "exitCode": 0,
-  "gitSha": "4d078fe1877ef2300a82c2a5d13f362dfcac38fd",
+  "gitSha": "c873ba4756b33ae0bd1ae92e10c9c56ceeacd4bc",
   "sourceTree": {
     "trees": {
       "src": "c43ac5a6b4e06e3c82d88e02e4382f56f43cbbd2",
       "ios": "f95f9dc54f060fbff2db5458529b15f23fa41406",
       "android": "733cde2e97c74e5bdf931cee9571f43d7f12e928",
-      "plugin": "e597196a07e4769b6670d07cb4a7584e36b91bad",
-      "example": "0a5091e107ed045bdb45b512378d0d50c90ca395",
+      "plugin": "357ddf3ca3934ca51bf393cad9d4fb3922d77109",
+      "example": "601fdf992c0ae1d21131d4dd7b9ccf5945f44476",
       "conformance/fixtures": "7bc6a46c8e5f9cd9341609ed4704fa27a7b20362",
       "package.json": "4b216bdda3e4a7f53556d0d95ceb30af249fb0a4"
     },
@@ -20,6 +20,6 @@
   "toolVersions": {
     "node": "v22.17.0",
     "xcode": "Xcode 26.4.1 Build version 17E202",
-    "simulator": "39AF8B95-9067-469B-BD44-A388758EAE1C"
+    "simulator": "3E7D20B5-9472-4583-960D-3A5068F3425D"
   }
 }

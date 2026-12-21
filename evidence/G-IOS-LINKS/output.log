@@ -1,12 +1,12 @@
 Maestro ext status: 0
-Maestro ext stdout: Running on edv-gates - iOS 26.4 - 39AF8B95-9067-469B-BD44-A388758EAE1C
+Maestro ext stdout: Running on edv-gates - iOS 26.4 - 3E7D20B5-9472-4583-960D-3A5068F3425D
  > Flow edv-ios-link-ext
 Tap on point (50%,32%)... COMPLETED
 
 Maestro ext stderr: 
 After external tap: events=[{"type":"onLinkPress","url":"https://example.com/edv-test"}]
 Maestro int status: 0
-Maestro int stdout: Running on edv-gates - iOS 26.4 - 39AF8B95-9067-469B-BD44-A388758EAE1C
+Maestro int stdout: Running on edv-gates - iOS 26.4 - 3E7D20B5-9472-4583-960D-3A5068F3425D
  > Flow edv-ios-link-int
 Tap on point (50%,49%)... COMPLETED
 

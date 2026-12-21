@@ -3,11 +3,11 @@ $ npx tsc --noEmit
 
 $ npx eslint src/
 
-$ npx jest --json --outputFile ~/Documents/GitHub/edv-fix/evidence/G-TS/jest-raw.json
+$ npx jest --json --outputFile ~/Documents/GitHub/expo-document-viewer/evidence/G-TS/jest-raw.json
 
 Test Suites: 2 passed, 2 total
 Tests:       11 passed, 11 total
 Snapshots:   0 total
-Time:        0.468 s, estimated 2 s
+Time:        1.071 s
 Ran all test suites.
 Test results written to: evidence/G-TS/jest-raw.json
