@@ -1,0 +1,68 @@
+{
+  "name": "expo-document-viewer",
+  "version": "0.1.0",
+  "description": "One native document viewer for Expo and React Native (PDFKit on iOS, androidx.pdf on Android).",
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "files": [
+    "build",
+    "ios",
+    "android",
+    "plugin",
+    "expo-module.config.json",
+    "app.plugin.js"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "test": "jest",
+    "verify": "node scripts/verify.mjs",
+    "verify:selftest": "node scripts/verify.selftest.mjs"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "pdf",
+    "document-viewer",
+    "pdfkit",
+    "androidx-pdf"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/edv/expo-document-viewer"
+  },
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@react-native/jest-preset": "0.88.1",
+    "@types/jest": "^30.0.0",
+    "@types/react": "~19.3.0",
+    "babel-preset-expo": "~58.0.22",
+    "eslint": "~9.39.4",
+    "eslint-config-universe": "^16.1.2",
+    "expo": "^58.0.21",
+    "jest": "^30.0.0",
+    "jest-expo": "~58.0.13",
+    "prettier": "^3.0.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testMatch": [
+      "**/__tests__/**/*.test.[jt]s?(x)"
+    ]
+  },
+  "peerDependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  }
+}

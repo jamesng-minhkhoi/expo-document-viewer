@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "EDV Example",
+    "slug": "edv-example",
+    "version": "0.1.0",
+    "scheme": "edvexample",
+    "orientation": "portrait",
+    "ios": {
+      "bundleIdentifier": "com.edv.example",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.edv.example",
+      "minSdkVersion": 28,
+      "compileSdkVersion": 36
+    },
+    "plugins": [
+      ["expo-document-viewer", { "minSdkVersion": 28 }]
+    ],
+    "experiments": {
+      "autolinkingModuleResolution": true
+    }
+  }
+}

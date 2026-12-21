@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "expo-document-viewer benchmark result",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "environment",
+    "platform",
+    "device",
+    "osVersion",
+    "buildType",
+    "recordedAt",
+    "scenarios"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "environment": { "enum": ["emulated", "device"] },
+    "platform": { "enum": ["ios", "android"] },
+    "device": { "type": "string", "minLength": 1 },
+    "osVersion": { "type": "string", "minLength": 1 },
+    "buildType": { "enum": ["debug", "release"] },
+    "recordedAt": { "type": "string", "format": "date-time" },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "fixture", "unit", "samples", "p50", "p90"],
+        "properties": {
+          "name": { "type": "string" },
+          "fixture": { "type": "string" },
+          "unit": { "type": "string" },
+          "samples": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+          "p50": { "type": "number" },
+          "p90": { "type": "number" },
+          "fps": { "type": ["number", "null"] },
+          "memoryMb": { "type": ["number", "null"] }
+        }
+      }
+    }
+  }
+}

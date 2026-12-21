@@ -1,0 +1,25 @@
+{
+  "name": "expo-document-viewer-example",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo run:ios",
+    "android": "expo run:android"
+  },
+  "dependencies": {
+    "expo": "^58.0.21",
+    "expo-asset": "~58.0.0",
+    "expo-document-viewer": "file:..",
+    "expo-file-system": "~58.0.0",
+    "expo-linking": "~58.0.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  }
+}

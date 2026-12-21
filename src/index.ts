@@ -1,0 +1,22 @@
+export { DocumentView } from './DocumentView';
+export { getDocumentInfo, getThumbnail } from './ExpoDocumentViewerModule';
+export { OpenEventGate, normalizeErrorCode, stripOpenId } from './eventFilter';
+export {
+  VIEWER_ERROR_CODES,
+  ViewerError,
+  type DocumentInfo,
+  type DocumentViewHandle,
+  type DocumentViewProps,
+  type FirstPageRenderedEvent,
+  type Insets,
+  type LinkPressEvent,
+  type LoadEvent,
+  type OutlineItem,
+  type PageChangeEvent,
+  type ScaleChangeEvent,
+  type SearchResultEvent,
+  type SelectionChangeEvent,
+  type ThumbnailResult,
+  type ViewerErrorCode,
+  type ViewerErrorEvent,
+} from './types';

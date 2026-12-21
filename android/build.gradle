@@ -1,0 +1,40 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.documentviewer'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.documentviewer"
+  compileSdk 36
+  compileSdkExtension 19
+
+  defaultConfig {
+    minSdk 28
+    versionCode 1
+    versionName "0.1.0"
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  kotlinOptions {
+    jvmTarget = "17"
+  }
+
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  // Pinned exact androidx.pdf beta version (docs/sdd.md section 15).
+  implementation "androidx.pdf:pdf-viewer:1.0.0-beta01"
+  implementation "androidx.pdf:pdf-document-service:1.0.0-beta01"
+  implementation "androidx.pdf:pdf-core:1.0.0-beta01"
+  implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
+}

@@ -1,0 +1,146 @@
+import type { StyleProp, ViewStyle } from 'react-native';
+
+export type Insets = {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type ViewerErrorCode =
+  | 'FILE_NOT_FOUND'
+  | 'NOT_A_PDF'
+  | 'CORRUPT'
+  | 'PASSWORD_REQUIRED'
+  | 'WRONG_PASSWORD'
+  | 'UNSUPPORTED_FORMAT'
+  | 'UNSUPPORTED_FEATURE'
+  | 'OUT_OF_MEMORY'
+  | 'ENGINE_UNAVAILABLE'
+  | 'CANCELLED'
+  | 'INTERNAL';
+
+export const VIEWER_ERROR_CODES: readonly ViewerErrorCode[] = [
+  'FILE_NOT_FOUND',
+  'NOT_A_PDF',
+  'CORRUPT',
+  'PASSWORD_REQUIRED',
+  'WRONG_PASSWORD',
+  'UNSUPPORTED_FORMAT',
+  'UNSUPPORTED_FEATURE',
+  'OUT_OF_MEMORY',
+  'ENGINE_UNAVAILABLE',
+  'CANCELLED',
+  'INTERNAL',
+] as const;
+
+export type LoadEvent = {
+  pageCount: number;
+  hasTextLayer: boolean;
+  hasOutline: boolean;
+  isForm: boolean;
+};
+
+export type FirstPageRenderedEvent = {
+  ms: number;
+};
+
+export type PageChangeEvent = {
+  page: number;
+  pageCount: number;
+};
+
+export type ScaleChangeEvent = {
+  scale: number;
+};
+
+export type SearchResultEvent = {
+  count: number;
+  index: number;
+  done: boolean;
+};
+
+export type SelectionChangeEvent = {
+  hasSelection: boolean;
+};
+
+export type LinkPressEvent = {
+  url?: string;
+  page?: number;
+};
+
+export type ViewerErrorEvent = {
+  code: ViewerErrorCode;
+  message: string;
+};
+
+export type DocumentViewProps = {
+  /** Local file:// URI to open. */
+  source: { uri: string };
+  /** Zero-based initial page index. */
+  initialPage?: number;
+  /** Content insets so pages scroll under or clear of host chrome. */
+  contentInsets?: Insets;
+  /** Minimum zoom scale factor. */
+  minScale?: number;
+  /** Maximum zoom scale factor. */
+  maxScale?: number;
+  /** Accessible label forwarded to the native viewer container. */
+  accessibilityLabel?: string;
+  /** Accessible hint forwarded to the native viewer container. */
+  accessibilityHint?: string;
+  /** Standard React Native style. */
+  style?: StyleProp<ViewStyle>;
+
+  onLoad?: (e: LoadEvent) => void;
+  onFirstPageRendered?: (e: FirstPageRenderedEvent) => void;
+  onPageChange?: (e: PageChangeEvent) => void;
+  onScaleChange?: (e: ScaleChangeEvent) => void;
+  onPasswordRequired?: () => void;
+  onSearchResult?: (e: SearchResultEvent) => void;
+  onSelectionChange?: (e: SelectionChangeEvent) => void;
+  onLinkPress?: (e: LinkPressEvent) => void;
+  onError?: (e: ViewerErrorEvent) => void;
+};
+
+export type OutlineItem = {
+  title: string;
+  page: number;
+  children: OutlineItem[];
+};
+
+export interface DocumentViewHandle {
+  goToPage(page: number, animated?: boolean): void;
+  unlock(password: string): void;
+  search(query: string, options?: { caseSensitive?: boolean }): void;
+  nextMatch(): void;
+  previousMatch(): void;
+  clearSearch(): void;
+  getSelectedText(): Promise<string | null>;
+  getOutline(): Promise<OutlineItem[]>;
+}
+
+export type DocumentInfo = {
+  pageCount: number;
+  pageSizes: { w: number; h: number }[];
+  hasTextLayer: boolean;
+};
+
+export type ThumbnailResult = {
+  uri: string;
+  width: number;
+  height: number;
+};
+
+export class ViewerError extends Error {
+  readonly code: ViewerErrorCode;
+
+  constructor(code: ViewerErrorCode, message: string) {
+    super(message);
+    this.name = 'ViewerError';
+    this.code = code;
+  }
+}
+
+/** @internal Event envelope emitted by native code carrying the openId token. */
+export type WithOpenId<T> = T & { openId?: number };

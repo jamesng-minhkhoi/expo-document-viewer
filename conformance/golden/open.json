@@ -1,0 +1,9 @@
+{
+  "name": "open",
+  "fixture": "single-page.pdf",
+  "events": [
+    { "type": "onLoad", "pageCount": 1, "hasTextLayer": true, "hasOutline": false, "isForm": false },
+    { "type": "onFirstPageRendered", "hasPositiveMs": true },
+    { "type": "onPageChange", "page": 0, "pageCount": 1 }
+  ]
+}

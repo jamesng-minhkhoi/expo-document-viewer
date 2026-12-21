@@ -1,0 +1,96 @@
+{
+  "generator": "conformance/fixtures/generate.swift",
+  "files": [
+    {
+      "file": "corrupt.pdf",
+      "bytes": 120,
+      "sha256": "cf37a21e9bafc0141f6721eca7c085768661dbf01079aac5b928e0076d81c3aa"
+    },
+    {
+      "file": "fifty-pages.pdf",
+      "bytes": 60663,
+      "sha256": "3b536997b621b4be6deea1730088fa8977b60e407c6dfdc16fae795feb0d99cf",
+      "searchTerm": "QUARTZ_NEEDLE_9847",
+      "expectedMatches": 3,
+      "expectedPages": [
+        6,
+        22,
+        44
+      ]
+    },
+    {
+      "file": "hundred-pages.pdf",
+      "bytes": 95087,
+      "sha256": "601b210d9c7ebbbca0aebcea5ad988e7a36b1c64349d9a740687a6cadf58468f",
+      "searchTerm": "QUARTZ_NEEDLE_9847",
+      "expectedMatches": 3,
+      "expectedPages": [
+        12,
+        55,
+        89
+      ]
+    },
+    {
+      "file": "links-and-outline.pdf",
+      "bytes": 23383,
+      "sha256": "81ccb47cac1bcad8ad0b0c2720f6324e5c3db560da5fbe470a0a560efeacd9b5",
+      "externalUrl": "https://example.com/edv-test",
+      "internalPage": 3,
+      "outline": [
+        {
+          "title": "Chapter 1",
+          "page": 0,
+          "children": []
+        },
+        {
+          "title": "Chapter 2",
+          "page": 2,
+          "children": [
+            {
+              "title": "Section 2.1",
+              "page": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "title": "Chapter 3",
+          "page": 4,
+          "children": []
+        }
+      ]
+    },
+    {
+      "file": "mixed-sizes.pdf",
+      "bytes": 16035,
+      "sha256": "96f230471279f8893a1adca83de1ed7316fb8adcb3fac787e66e9b39598a6242"
+    },
+    {
+      "file": "no-text.pdf",
+      "bytes": 11759,
+      "sha256": "cd4ca36de0b8881bfd295bae299f150ecb1ba10223f11f8dd24bf6f9ba42b31d"
+    },
+    {
+      "file": "not-a-pdf.pdf",
+      "bytes": 40,
+      "sha256": "177d86b212e5dd7fb3819c01308b57c1aa5b9953f4f423b00586d3d38989a0fd"
+    },
+    {
+      "file": "protected.pdf",
+      "bytes": 14799,
+      "sha256": "2b1b2957603d399da3144ed71a65954e74622b9f41c75c71ecf480ac5043719f",
+      "userPassword": "test-open-pw",
+      "ownerPassword": "test-owner-pw"
+    },
+    {
+      "file": "single-page.pdf",
+      "bytes": 13853,
+      "sha256": "75f657defa73d1da5a9fa58d13d2bf79daeb87724bb0c15f543219fdc8fed8a3"
+    },
+    {
+      "file": "zero-byte.pdf",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

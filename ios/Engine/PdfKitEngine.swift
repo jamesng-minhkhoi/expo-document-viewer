@@ -1,0 +1,666 @@
+import Foundation
+import PDFKit
+import QuartzCore
+import UIKit
+import os.signpost
+
+// Pure Swift/PDFKit engine adapter (SDD section 3 & 6).
+// Imports NO Expo or React Native types.
+
+public protocol PdfEngineListener: AnyObject {
+  func engineDidLoad(openId: Int, metadata: LoadMetadata)
+  func engineDidRenderFirstPage(openId: Int, ms: Double)
+  func engineDidChangePage(openId: Int, page: Int, pageCount: Int)
+  func engineDidChangeScale(openId: Int, scale: Double)
+  func engineDidRequirePassword(openId: Int)
+  func engineDidEmitSearchResult(openId: Int, update: SearchUpdate)
+  func engineDidChangeSelection(openId: Int, hasSelection: Bool)
+  func engineDidPressLink(openId: Int, action: LinkAction)
+  func engineDidError(openId: Int, error: EngineError)
+}
+
+public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate, UIGestureRecognizerDelegate {
+  public let containerView: UIView
+  private let pdfView: PDFView
+  private weak var listener: PdfEngineListener?
+
+  private let signpostLog = OSLog(subsystem: "expo.documentviewer", category: "PdfKitEngine")
+  private var openSignpostId: OSSignpostID?
+  private var searchSignpostId: OSSignpostID?
+
+  private var openId: Int = 0
+  private var activeQueue: DispatchQueue?
+  private var document: PDFDocument?
+  private var lockedDocument: PDFDocument?
+  private var isDestroyed = false
+
+  private var openStartTime: CFTimeInterval = 0
+  private var waitingForFirstPage = false
+  private var displayLink: CADisplayLink?
+  private var initialPage: Int = 0
+  private var contentInsets: EdgeInsetsValue = .zero
+  private var minScale: CGFloat?
+  private var maxScale: CGFloat?
+  private var lastReportedPage: Int = -1
+  private var lastBoundsSize: CGSize = .zero
+  private var savedPageIndex: Int = 0
+  private var savedScaleFactor: CGFloat?
+
+  // Search state
+  private var searchGeneration: Int = 0
+  private var searchMatches: [PDFSelection] = []
+  private var searchIndex: Int = -1
+  private var searchActive = false
+  private var lastSearchEmitTime: CFTimeInterval = 0
+  private var pendingSearchFlush = false
+
+  private var tapGesture: UITapGestureRecognizer?
+  private var lastLinkAction: LinkAction?
+  private var lastLinkActionTime: CFTimeInterval = 0
+
+  public init(listener: PdfEngineListener) {
+    self.listener = listener
+    self.containerView = UIView(frame: .zero)
+    self.pdfView = PDFView(frame: .zero)
+    super.init()
+
+    containerView.clipsToBounds = true
+    containerView.backgroundColor = .white
+
+    pdfView.translatesAutoresizingMaskIntoConstraints = false
+    pdfView.displayMode = .singlePageContinuous
+    pdfView.displayDirection = .vertical
+    pdfView.autoScales = true
+    pdfView.usePageViewController(false)
+    pdfView.backgroundColor = .white
+    pdfView.delegate = self
+
+    containerView.addSubview(pdfView)
+    NSLayoutConstraint.activate([
+      pdfView.topAnchor.constraint(equalTo: containerView.topAnchor),
+      pdfView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+      pdfView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+      pdfView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
+    ])
+
+    let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+    tap.cancelsTouchesInView = false
+    tap.delegate = self
+    pdfView.addGestureRecognizer(tap)
+    self.tapGesture = tap
+
+    registerNotifications()
+  }
+
+  deinit {
+    destroy()
+  }
+
+  // MARK: - Configuration
+
+  public func setInitialPage(_ page: Int) {
+    self.initialPage = max(0, page)
+  }
+
+  public func setMinScale(_ scale: Double?) {
+    if let s = scale, s > 0 {
+      minScale = CGFloat(s)
+      pdfView.minScaleFactor = CGFloat(s)
+    } else {
+      minScale = nil
+    }
+  }
+
+  public func setMaxScale(_ scale: Double?) {
+    if let s = scale, s > 0 {
+      maxScale = CGFloat(s)
+      pdfView.maxScaleFactor = CGFloat(s)
+    } else {
+      maxScale = nil
+    }
+  }
+
+  public func setContentInsets(_ insets: EdgeInsetsValue) {
+    self.contentInsets = insets
+    applyContentInsets()
+  }
+
+  public func setAccessibility(label: String?, hint: String?) {
+    containerView.accessibilityLabel = label
+    containerView.accessibilityHint = hint
+    pdfView.accessibilityLabel = label
+    pdfView.accessibilityHint = hint
+  }
+
+  public func handleLayoutChange() {
+    let newSize = containerView.bounds.size
+    if lastBoundsSize != .zero && lastBoundsSize != newSize && document != nil {
+      restorePageAndScaleAfterResize()
+    }
+    lastBoundsSize = newSize
+    applyContentInsets()
+    if waitingForFirstPage {
+      checkFirstPageVisible()
+    }
+  }
+
+  // MARK: - Open & Password
+
+  public func open(uri: String) {
+    guard !isDestroyed else { return }
+
+    openId += 1
+    let currentOpenId = openId
+
+    cancelSearchInternal(emitClear: false)
+    stopDisplayLink()
+    lockedDocument = nil
+    document?.delegate = nil
+    document = nil
+    pdfView.document = nil
+    lastReportedPage = -1
+    waitingForFirstPage = false
+
+    let start = CACurrentMediaTime()
+    self.openStartTime = start
+    let spId = OSSignpostID(log: signpostLog)
+    self.openSignpostId = spId
+    os_signpost(.begin, log: signpostLog, name: "open", signpostID: spId)
+
+    let queue = DispatchQueue(label: "expo.documentviewer.open.\(currentOpenId)", qos: .utility)
+    self.activeQueue = queue
+
+    queue.async { [weak self] in
+      guard let self = self else { return }
+      if self.isStale(currentOpenId) { return }
+
+      do {
+        let url = try PdfSignatureSniffer.resolveFileURL(uri)
+        try PdfSignatureSniffer.validatePdfFile(at: url)
+        if self.isStale(currentOpenId) { return }
+
+        guard let doc = PDFDocument(url: url) else {
+          throw EngineError(.corrupt, "PDF document could not be parsed")
+        }
+        if self.isStale(currentOpenId) { return }
+
+        if doc.isLocked {
+          DispatchQueue.main.async { [weak self] in
+            guard let self = self, !self.isStale(currentOpenId) else { return }
+            self.lockedDocument = doc
+            self.endOpenSignpost()
+            self.listener?.engineDidRequirePassword(openId: currentOpenId)
+          }
+          return
+        }
+
+        let metadata = LoadMetadata(
+          pageCount: doc.pageCount,
+          hasTextLayer: PdfMetadataHelper.hasTextLayer(in: doc),
+          hasOutline: PdfOutlineHelper.hasOutline(in: doc),
+          isForm: PdfMetadataHelper.isForm(in: doc)
+        )
+        if self.isStale(currentOpenId) { return }
+
+        DispatchQueue.main.async { [weak self] in
+          guard let self = self, !self.isStale(currentOpenId) else { return }
+          self.attachDocument(doc, openId: currentOpenId, metadata: metadata)
+        }
+      } catch {
+        let mapped = ErrorMapper.map(error)
+        DispatchQueue.main.async { [weak self] in
+          guard let self = self, !self.isStale(currentOpenId) else { return }
+          self.endOpenSignpost()
+          self.listener?.engineDidError(openId: currentOpenId, error: mapped)
+        }
+      }
+    }
+  }
+
+  public func unlock(password: String) {
+    guard !isDestroyed else { return }
+    let currentOpenId = openId
+    guard let doc = lockedDocument else { return }
+
+    // Never log or retain password outside this block (spec A3.3).
+    let pw = password
+    let queue = activeQueue ?? DispatchQueue(label: "expo.documentviewer.unlock.\(currentOpenId)", qos: .utility)
+    queue.async { [weak self] in
+      guard let self = self, !self.isStale(currentOpenId) else { return }
+      let ok = doc.unlock(withPassword: pw)
+      if !ok {
+        DispatchQueue.main.async { [weak self] in
+          guard let self = self, !self.isStale(currentOpenId) else { return }
+          self.listener?.engineDidError(
+            openId: currentOpenId,
+            error: EngineError(.wrongPassword, "Incorrect document password")
+          )
+        }
+        return
+      }
+      let metadata = LoadMetadata(
+        pageCount: doc.pageCount,
+        hasTextLayer: PdfMetadataHelper.hasTextLayer(in: doc),
+        hasOutline: PdfMetadataHelper.hasOutline(in: doc),
+        isForm: PdfMetadataHelper.isForm(in: doc)
+      )
+      DispatchQueue.main.async { [weak self] in
+        guard let self = self, !self.isStale(currentOpenId) else { return }
+        self.lockedDocument = nil
+        self.openStartTime = CACurrentMediaTime()
+        self.attachDocument(doc, openId: currentOpenId, metadata: metadata)
+      }
+    }
+  }
+
+  private func attachDocument(_ doc: PDFDocument, openId currentOpenId: Int, metadata: LoadMetadata) {
+    guard !isStale(currentOpenId) else { return }
+    self.document = doc
+    doc.delegate = self
+    pdfView.document = doc
+
+    if let minS = minScale {
+      pdfView.minScaleFactor = minS
+    } else {
+      pdfView.minScaleFactor = pdfView.scaleFactorForSizeToFit * 0.5
+    }
+    if let maxS = maxScale {
+      pdfView.maxScaleFactor = maxS
+    } else {
+      pdfView.maxScaleFactor = max(4.0, pdfView.scaleFactorForSizeToFit * 4.0)
+    }
+
+    applyContentInsets()
+    pdfView.autoScales = true
+
+    if initialPage > 0 && initialPage < doc.pageCount, let p = doc.page(at: initialPage) {
+      pdfView.go(to: p)
+    } else if let first = doc.page(at: 0) {
+      pdfView.go(to: first)
+    }
+
+    // SDD section 8.2 rule 2: onLoad -> onFirstPageRendered -> onPageChange(0)
+    listener?.engineDidLoad(openId: currentOpenId, metadata: metadata)
+    endOpenSignpost()
+
+    waitingForFirstPage = true
+    startDisplayLink()
+    // Ensure first-page emission happens promptly once rendered frame runs.
+    pdfView.layoutIfNeeded()
+  }
+
+  // MARK: - Navigation
+
+  public func goToPage(_ pageIndex: Int, animated: Bool) {
+    guard !isDestroyed, let doc = document else { return }
+    guard pageIndex >= 0, pageIndex < doc.pageCount, let page = doc.page(at: pageIndex) else { return }
+    let currentOpenId = openId
+    pdfView.go(to: page)
+    // Emit deterministically if PDFViewPageChanged notification is coalesced/suppressed.
+    let actual = currentPageIndex()
+    if actual == pageIndex && lastReportedPage != pageIndex {
+      lastReportedPage = pageIndex
+      savedPageIndex = pageIndex
+      listener?.engineDidChangePage(openId: currentOpenId, page: pageIndex, pageCount: doc.pageCount)
+    }
+  }
+
+  public func getOutline() -> [OutlineNode] {
+    guard let doc = document else { return [] }
+    return PdfOutlineHelper.extractOutline(from: doc)
+  }
+
+  public func getSelectedText() -> String? {
+    return pdfView.currentSelection?.string
+  }
+
+  // MARK: - Search
+
+  public func search(query: String, caseSensitive: Bool) {
+    guard !isDestroyed, let doc = document else { return }
+    let currentOpenId = openId
+    cancelSearchInternal(emitClear: false)
+
+    let trimmed = query
+    if trimmed.isEmpty {
+      listener?.engineDidEmitSearchResult(openId: currentOpenId, update: SearchUpdate(count: 0, index: -1, done: true))
+      return
+    }
+
+    searchGeneration += 1
+    let gen = searchGeneration
+    searchActive = true
+    searchMatches = []
+    searchIndex = -1
+    lastSearchEmitTime = 0
+
+    let spId = OSSignpostID(log: signpostLog)
+    searchSignpostId = spId
+    os_signpost(.begin, log: signpostLog, name: "search", signpostID: spId)
+
+    var options: NSString.CompareOptions = []
+    if !caseSensitive {
+      options.insert(.caseInsensitive)
+    }
+
+    // Begin async PDFKit find; delegate callbacks deliver matches progressively.
+    doc.delegate = self
+    doc.beginFindString(trimmed, withOptions: options)
+
+    // Guard in case delegate finishes synchronously or matches are found quickly.
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.0) { [weak self] in
+      guard let self = self, self.searchGeneration == gen, !self.isStale(currentOpenId) else { return }
+      // No-op; keep reference active.
+    }
+  }
+
+  public func nextMatch() {
+    guard !isDestroyed, searchActive, !searchMatches.isEmpty else { return }
+    searchIndex = (searchIndex + 1) % searchMatches.count
+    focusCurrentMatch()
+  }
+
+  public func previousMatch() {
+    guard !isDestroyed, searchActive, !searchMatches.isEmpty else { return }
+    searchIndex = (searchIndex - 1 + searchMatches.count) % searchMatches.count
+    focusCurrentMatch()
+  }
+
+  public func clearSearch() {
+    cancelSearchInternal(emitClear: true)
+  }
+
+  private func cancelSearchInternal(emitClear: Bool) {
+    searchGeneration += 1
+    searchActive = false
+    pendingSearchFlush = false
+    document?.cancelFindString()
+    searchMatches = []
+    searchIndex = -1
+    pdfView.highlightedSelections = nil
+    if let sp = searchSignpostId {
+      os_signpost(.end, log: signpostLog, name: "search", signpostID: sp)
+      searchSignpostId = nil
+    }
+    _ = emitClear
+  }
+
+  private func focusCurrentMatch() {
+    guard searchIndex >= 0, searchIndex < searchMatches.count else { return }
+    let sel = searchMatches[searchIndex]
+    pdfView.setCurrentSelection(sel, animate: true)
+    pdfView.go(to: sel)
+    listener?.engineDidEmitSearchResult(
+      openId: openId,
+      update: SearchUpdate(count: searchMatches.count, index: searchIndex, done: true)
+    )
+  }
+
+  // MARK: - PDFDocumentDelegate
+
+  public func didMatchString(_ instance: PDFSelection) {
+    guard !isDestroyed, searchActive else { return }
+    let currentOpenId = openId
+    let gen = searchGeneration
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self, !self.isStale(currentOpenId), self.searchActive, self.searchGeneration == gen else {
+        return
+      }
+      self.searchMatches.append(instance)
+      self.pdfView.highlightedSelections = self.searchMatches
+      if self.searchIndex == -1 {
+        self.searchIndex = 0
+        self.pdfView.setCurrentSelection(instance, animate: false)
+        self.pdfView.go(to: instance)
+      }
+      let now = CACurrentMediaTime()
+      if now - self.lastSearchEmitTime >= 0.1 {
+        self.lastSearchEmitTime = now
+        self.listener?.engineDidEmitSearchResult(
+          openId: currentOpenId,
+          update: SearchUpdate(count: self.searchMatches.count, index: self.searchIndex, done: false)
+        )
+      } else if !self.pendingSearchFlush {
+        self.pendingSearchFlush = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+          guard let self = self, !self.isStale(currentOpenId), self.searchActive, self.searchGeneration == gen else {
+            return
+          }
+          self.pendingSearchFlush = false
+          self.lastSearchEmitTime = CACurrentMediaTime()
+          self.listener?.engineDidEmitSearchResult(
+            openId: currentOpenId,
+            update: SearchUpdate(count: self.searchMatches.count, index: self.searchIndex, done: false)
+          )
+        }
+      }
+    }
+  }
+
+  public func documentDidEndDocumentFind(_ notification: Notification) {
+    guard !isDestroyed, searchActive else { return }
+    let currentOpenId = openId
+    let gen = searchGeneration
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self, !self.isStale(currentOpenId), self.searchActive, self.searchGeneration == gen else {
+        return
+      }
+      if let sp = self.searchSignpostId {
+        os_signpost(.end, log: self.signpostLog, name: "search", signpostID: sp)
+        self.searchSignpostId = nil
+      }
+      self.pendingSearchFlush = false
+      let count = self.searchMatches.count
+      let idx = count > 0 ? max(0, self.searchIndex) : -1
+      self.listener?.engineDidEmitSearchResult(
+        openId: currentOpenId,
+        update: SearchUpdate(count: count, index: idx, done: true)
+      )
+    }
+  }
+
+  // MARK: - PDFViewDelegate & Links
+
+  private func emitLinkOnce(_ action: LinkAction) {
+    let now = CACurrentMediaTime()
+    if lastLinkAction == action && now - lastLinkActionTime < 0.25 {
+      return
+    }
+    lastLinkAction = action
+    lastLinkActionTime = now
+    listener?.engineDidPressLink(openId: openId, action: action)
+  }
+
+  public func pdfViewWillClick(onLink sender: PDFView, with url: URL) {
+    // Never open external URLs automatically (spec A4.4).
+    guard !isDestroyed else { return }
+    emitLinkOnce(LinkAction(url: url.absoluteString, page: nil))
+  }
+
+  public func gestureRecognizer(
+    _ gestureRecognizer: UIGestureRecognizer,
+    shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+  ) -> Bool {
+    return true
+  }
+
+  @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
+    guard !isDestroyed, gesture.state == .ended, let doc = document else { return }
+    let pointInPdfView = gesture.location(in: pdfView)
+    guard let page = pdfView.page(for: pointInPdfView, nearest: false) else { return }
+    let pagePoint = pdfView.convert(pointInPdfView, to: page)
+    guard let annotation = page.annotation(at: pagePoint),
+          annotation.type == PDFAnnotationSubtype.link.rawValue else {
+      return
+    }
+    if let destPage = annotation.destination?.page {
+      let idx = doc.index(for: destPage)
+      if idx != NSNotFound {
+        emitLinkOnce(LinkAction(url: nil, page: idx))
+      }
+    } else if let action = annotation.action as? PDFActionGoTo, let destPage = action.destination.page {
+      let idx = doc.index(for: destPage)
+      if idx != NSNotFound {
+        emitLinkOnce(LinkAction(url: nil, page: idx))
+      }
+    } else if let url = annotation.url {
+      // pdfViewWillClick may also fire for external links; emitLinkOnce deduplicates.
+      emitLinkOnce(LinkAction(url: url.absoluteString, page: nil))
+    }
+  }
+
+  // MARK: - Notifications & First-Page Display Link
+
+  private func registerNotifications() {
+    let nc = NotificationCenter.default
+    nc.addObserver(self, selector: #selector(handlePageChanged), name: .PDFViewPageChanged, object: pdfView)
+    nc.addObserver(self, selector: #selector(handleVisiblePagesChanged), name: .PDFViewVisiblePagesChanged, object: pdfView)
+    nc.addObserver(self, selector: #selector(handleScaleChanged), name: .PDFViewScaleChanged, object: pdfView)
+    nc.addObserver(self, selector: #selector(handleSelectionChanged), name: .PDFViewSelectionChanged, object: pdfView)
+    nc.addObserver(self, selector: #selector(handleMemoryWarning), name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+  }
+
+  @objc private func handlePageChanged() {
+    guard !isDestroyed, let doc = document else { return }
+    let idx = currentPageIndex()
+    if idx != lastReportedPage {
+      lastReportedPage = idx
+      savedPageIndex = idx
+      listener?.engineDidChangePage(openId: openId, page: idx, pageCount: doc.pageCount)
+    }
+  }
+
+  @objc private func handleVisiblePagesChanged() {
+    if waitingForFirstPage {
+      checkFirstPageVisible()
+    }
+  }
+
+  @objc private func handleScaleChanged() {
+    guard !isDestroyed, document != nil else { return }
+    savedScaleFactor = pdfView.scaleFactor
+    listener?.engineDidChangeScale(openId: openId, scale: Double(pdfView.scaleFactor))
+  }
+
+  @objc private func handleSelectionChanged() {
+    guard !isDestroyed, document != nil else { return }
+    let has = !(pdfView.currentSelection?.string ?? "").isEmpty
+    listener?.engineDidChangeSelection(openId: openId, hasSelection: has)
+  }
+
+  @objc private func handleMemoryWarning() {
+    // Release transient search highlights? Keep active matches small; caches live in PdfThumbnailService.
+  }
+
+  private func startDisplayLink() {
+    stopDisplayLink()
+    let link = CADisplayLink(target: self, selector: #selector(onDisplayLinkTick))
+    link.add(to: .main, forMode: .common)
+    self.displayLink = link
+  }
+
+  private func stopDisplayLink() {
+    displayLink?.invalidate()
+    displayLink = nil
+  }
+
+  @objc private func onDisplayLinkTick() {
+    checkFirstPageVisible()
+  }
+
+  private func checkFirstPageVisible() {
+    guard waitingForFirstPage, !isDestroyed, let doc = document else { return }
+    let visible = pdfView.visiblePages
+    let targetIdx = min(initialPage, max(0, doc.pageCount - 1))
+    let hasTarget = visible.contains { doc.index(for: $0) == targetIdx }
+    if hasTarget || !visible.isEmpty {
+      waitingForFirstPage = false
+      stopDisplayLink()
+
+      let elapsedMs = max(0.1, ((CACurrentMediaTime() - openStartTime) * 1000.0 * 100.0).rounded() / 100.0)
+      let spId = OSSignpostID(log: signpostLog)
+      os_signpost(.event, log: signpostLog, name: "firstPage", signpostID: spId)
+      let currentOpenId = openId
+      listener?.engineDidRenderFirstPage(openId: currentOpenId, ms: elapsedMs)
+
+      let pageIdx = currentPageIndex()
+      lastReportedPage = pageIdx
+      savedPageIndex = pageIdx
+      listener?.engineDidChangePage(openId: currentOpenId, page: pageIdx, pageCount: doc.pageCount)
+    }
+  }
+
+  private func currentPageIndex() -> Int {
+    guard let doc = document, let page = pdfView.currentPage else { return 0 }
+    let idx = doc.index(for: page)
+    return idx == NSNotFound ? 0 : idx
+  }
+
+  private func applyContentInsets() {
+    let insets = UIEdgeInsets(
+      top: CGFloat(contentInsets.top),
+      left: CGFloat(contentInsets.left),
+      bottom: CGFloat(contentInsets.bottom),
+      right: CGFloat(contentInsets.right)
+    )
+    if let scrollView = findInternalScrollView(in: pdfView) {
+      scrollView.contentInset = insets
+      scrollView.scrollIndicatorInsets = insets
+    }
+  }
+
+  private func findInternalScrollView(in view: UIView) -> UIScrollView? {
+    if let sv = view as? UIScrollView {
+      return sv
+    }
+    for sub in view.subviews {
+      if let found = findInternalScrollView(in: sub) {
+        return found
+      }
+    }
+    return nil
+  }
+
+  private func restorePageAndScaleAfterResize() {
+    guard let doc = document else { return }
+    let idx = min(savedPageIndex, max(0, doc.pageCount - 1))
+    if let scale = savedScaleFactor {
+      pdfView.scaleFactor = scale
+    }
+    if let page = doc.page(at: idx) {
+      pdfView.go(to: page)
+    }
+  }
+
+  private func endOpenSignpost() {
+    if let sp = openSignpostId {
+      os_signpost(.end, log: signpostLog, name: "open", signpostID: sp)
+      openSignpostId = nil
+    }
+  }
+
+  private func isStale(_ id: Int) -> Bool {
+    return isDestroyed || id != openId
+  }
+
+  // MARK: - Teardown (A9.5)
+
+  public func destroy() {
+    guard !isDestroyed else { return }
+    isDestroyed = true
+    openId += 1
+    cancelSearchInternal(emitClear: false)
+    stopDisplayLink()
+    endOpenSignpost()
+    NotificationCenter.default.removeObserver(self)
+    lockedDocument = nil
+    document?.delegate = nil
+    document = nil
+    pdfView.delegate = nil
+    pdfView.document = nil
+    if let tap = tapGesture {
+      pdfView.removeGestureRecognizer(tap)
+      tapGesture = nil
+    }
+  }
+}
