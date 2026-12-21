@@ -66,6 +66,17 @@ PDF renders natively. DOC, DOCX, RTF, ODT, XLS, XLSX, ODS, CSV, PPT, PPTX, ODP, 
 - Truncated, zero-byte, corrupt and non-PDF files produce a typed error, never a blank view or a crash.
 - Events carry platform, size bucket and an error code. They never carry file contents, names or passwords.
 
+### R11. Performance
+Performance is a requirement, not a nice-to-have. Budgets are provisional until measured (S2) and are checked on real devices with release builds.
+- Time to first page, local file: warm p50 ≤ 1.0 s, p90 ≤ 2.5 s.
+- Scroll and pinch zoom: average ≥ 55 fps on a mid-range phone with no frozen frame over 100 ms on a 50-page fixture; the zoomed region is sharp within 250 ms and the old render stays visible meanwhile.
+- Memory: added memory on a 50-page, 20 MB scanned fixture ≤ 150 MB on a low-RAM Android phone and ≤ 200 MB on iPhone; pages outside the visible window are released and memory returns to within 10% after scrolling to the end and back.
+- Search: first match within 500 ms on a 100-page text PDF; results stream.
+- Thumbnails: lazy, strip within 300 ms, never delaying the page.
+- Idle and close: no sustained CPU while untouched; closing the view stops all work.
+- Package cost: no work at app launch; install-size increase reported per platform (provisional ≤ 8 MB per Android ABI).
+- Regression gate: a benchmark suite in the repo runs the fixtures on a documented device matrix; a regression over 10% fails CI release.
+
 ### R10. Accessibility
 - Text PDFs are readable by VoiceOver and TalkBack; every control has an accessible label; the largest font scale does not break the controls.
 
@@ -82,13 +93,14 @@ Run on a real iPhone and a real Android phone before each phase ships:
 7. Insets and swipe-back behavior in a navigation stack.
 8. VoiceOver and TalkBack on a text PDF; largest font scale.
 9. A build on the New Architecture (Fabric) of the current React Native release.
-10. One converted file per supported format opens and scrolls on both platforms, a wide spreadsheet, a non-Latin CSV and a password-protected Word file included.
+10. The R11 fixtures run through the benchmark harness on the device matrix, including a memory check after scrolling to the end and back.
+11. One converted file per supported format opens and scrolls on both platforms, a wide spreadsheet, a non-Latin CSV and a password-protected Word file included.
 
 ## Spikes before phase 2 and 3
 
 - **S1, Android:** `androidx.pdf` on an Android 13/14 device and an Android 15+ device: search, selection, passwords, highlight, notes, form fill, signature, and a marked-up file opened on iOS.
 - **S3, conversion fixtures:** run the reference converter on the full fixture set and judge fidelity against R7.
-- **S2, baseline:** time to first page against a WebView and a community library, cold and warm, on both platforms.
+- **S2, baseline:** every R11 budget measured against a WebView and a community library, cold and warm, on both platforms, with the benchmark harness published in the repo so anyone can reproduce the numbers.
 
 Each spike ends in PASS, FAIL or BLOCKED. A FAIL on either platform drops the feature from both.
 

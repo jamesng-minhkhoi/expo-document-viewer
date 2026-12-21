@@ -25,7 +25,8 @@ This module aims to wrap the platform engines directly, behind one small JavaScr
 1. **Parity.** A feature ships only if it works on both iOS and Android. If a platform can't do it, it is left out of the API on both.
 2. **On-device and private.** No file is sent to a third-party service.
 3. **Your design.** The viewer exposes insets, page-indicator and toolbar slots, and events, so it fits your app instead of imposing a chrome.
-4. **Small API.** An Expo module with a typed JS API. The engine can change underneath without breaking you.
+4. **Performance is a feature.** Budgets for open time, scroll smoothness, memory and search are in the spec and checked by a public benchmark harness on real devices; a regression fails the release.
+5. **Small API.** An Expo module with a typed JS API. The engine can change underneath without breaking you.
 
 ## How formats are handled
 
