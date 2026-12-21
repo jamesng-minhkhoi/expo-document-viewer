@@ -2,6 +2,37 @@
   "generator": "conformance/fixtures/generate.swift",
   "files": [
     {
+      "file": "compressed-outline.pdf",
+      "bytes": 1615,
+      "sha256": "5fda67840e89368f9283b908031199eef43a7bdeab52dce1c46600ef2003b3eb",
+      "generator": "conformance/fixtures/generate-compressed-outline.py",
+      "usesObjectStreams": true,
+      "usesXRefStream": true,
+      "outline": [
+        {
+          "title": "Compressed Ch 1",
+          "page": 0,
+          "children": []
+        },
+        {
+          "title": "Compressed Ch 2",
+          "page": 2,
+          "children": [
+            {
+              "title": "Compressed Sec 2.1",
+              "page": 3,
+              "children": []
+            }
+          ]
+        },
+        {
+          "title": "Compressed Ch 3",
+          "page": 3,
+          "children": []
+        }
+      ]
+    },
+    {
       "file": "corrupt.pdf",
       "bytes": 120,
       "sha256": "cf37a21e9bafc0141f6721eca7c085768661dbf01079aac5b928e0076d81c3aa"

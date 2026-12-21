@@ -150,13 +150,22 @@ class AndroidPdfEngine(
     }
   }
 
+  private var pendingTapPdfPoint: PdfPoint? = null
+
   private val tapDetector = GestureDetector(
     context,
     object : GestureDetector.SimpleOnGestureListener() {
+      override fun onDown(e: MotionEvent): Boolean {
+        // Snapshot the tapped PDF coordinates before PdfView can scroll on an internal GoTo link.
+        pendingTapPdfPoint = pdfView.viewToPdfPoint(e.x, e.y)
+        return false
+      }
+
       override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
         val doc = activeDocument ?: return false
         val id = currentOpenId
-        val pdfPoint = pdfView.viewToPdfPoint(e.x, e.y) ?: return false
+        val pdfPoint = pendingTapPdfPoint ?: pdfView.viewToPdfPoint(e.x, e.y) ?: return false
+        pendingTapPdfPoint = null
         scope.launch {
           try {
             val links = doc.getPageLinks(pdfPoint.pageNum)

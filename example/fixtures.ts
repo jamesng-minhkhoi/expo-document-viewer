@@ -7,6 +7,7 @@ const FIXTURE_MODULES: Record<string, number> = {
   'hundred-pages.pdf': require('./assets/fixtures/hundred-pages.pdf'),
   'protected.pdf': require('./assets/fixtures/protected.pdf'),
   'links-and-outline.pdf': require('./assets/fixtures/links-and-outline.pdf'),
+  'compressed-outline.pdf': require('./assets/fixtures/compressed-outline.pdf'),
   'mixed-sizes.pdf': require('./assets/fixtures/mixed-sizes.pdf'),
   'no-text.pdf': require('./assets/fixtures/no-text.pdf'),
   'corrupt.pdf': require('./assets/fixtures/corrupt.pdf'),

@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  PixelRatio,
   Platform,
   Pressable,
   ScrollView,
@@ -36,7 +37,10 @@ type ScenarioName =
   | 'links'
   | 'lifecycle'
   | 'bench'
-  | 'mixed';
+  | 'mixed'
+  | 'insets-zero'
+  | 'insets-top-120'
+  | 'selection';
 
 type TraceEvent =
   | ({ type: 'onLoad' } & LoadEvent)
@@ -73,6 +77,9 @@ function parseScenarioFromUrl(url: string | null): ScenarioName | null {
     'lifecycle',
     'bench',
     'mixed',
+    'insets-zero',
+    'insets-top-120',
+    'selection',
   ];
   return valid.includes(name) ? name : 'home';
 }
@@ -146,16 +153,19 @@ export default function App() {
     <View style={styles.container}>
       {scenario === 'home' && <HomeMenu onSelect={setScenario} status={status} />}
       {scenario === 'loading' && <LoadingScreen />}
-      {scenario === 'open' && <OpenScenario uri={fixtures['single-page.pdf']} onBack={() => setScenario('home')} />}
+      {scenario === 'open' && <OpenScenario uri={fixtures['single-page.pdf']} noTextUri={fixtures['no-text.pdf']} onBack={() => setScenario('home')} />}
       {scenario === 'open-negative' && <OpenNegativeScenario uri={fixtures['corrupt.pdf']} />}
       {scenario === 'password' && <PasswordScenario uri={fixtures['protected.pdf']} />}
       {scenario === 'errors' && <ErrorsScenario fixtures={fixtures} />}
-      {scenario === 'nav' && <NavScenario uri={fixtures['links-and-outline.pdf']} />}
+      {scenario === 'nav' && <NavScenario uri={fixtures['links-and-outline.pdf']} compressedUri={fixtures['compressed-outline.pdf']} />}
       {scenario === 'search' && <SearchScenario uri={fixtures['fifty-pages.pdf']} />}
       {scenario === 'links' && <LinksScenario uri={fixtures['links-and-outline.pdf']} />}
       {scenario === 'lifecycle' && <LifecycleScenario fixtures={fixtures} />}
       {scenario === 'bench' && <BenchScenario fixtures={fixtures} />}
       {scenario === 'mixed' && <MixedScenario uri={fixtures['mixed-sizes.pdf']} />}
+      {scenario === 'insets-zero' && <InsetsScenario uri={fixtures['single-page.pdf']} topInset={0} name="insets-zero" />}
+      {scenario === 'insets-top-120' && <InsetsScenario uri={fixtures['single-page.pdf']} topInset={120} name="insets-top-120" />}
+      {scenario === 'selection' && <SelectionScenario uri={fixtures['single-page.pdf']} />}
     </View>
   );
 }
@@ -201,22 +211,34 @@ function LoadingScreen() {
   );
 }
 
-function OpenScenario({ uri, onBack }: { uri: string; onBack: () => void }) {
+function OpenScenario({ uri, noTextUri, onBack }: { uri: string; noTextUri: string; onBack: () => void }) {
   const eventsRef = useRef<TraceEvent[]>([]);
+  const singleHasTextRef = useRef<boolean | null>(null);
   const [pageLabel, setPageLabel] = useState('Loading...');
   const [done, setDone] = useState(false);
 
   const push = useCallback(async (evt: TraceEvent, finish = false) => {
     eventsRef.current.push(evt);
     if (finish) {
+      let noTextHasText: boolean | null = null;
+      try {
+        const info = await getDocumentInfo(noTextUri);
+        noTextHasText = info.hasTextLayer;
+      } catch {
+        noTextHasText = null;
+      }
       await writeResultJson('open', {
         scenario: 'open',
         platform: Platform.OS,
         events: eventsRef.current,
+        hasTextLayerByFixture: {
+          'single-page.pdf': singleHasTextRef.current,
+          'no-text.pdf': noTextHasText,
+        },
       });
       setDone(true);
     }
-  }, []);
+  }, [noTextUri]);
 
   return (
     <View style={styles.full}>
@@ -236,6 +258,7 @@ function OpenScenario({ uri, onBack }: { uri: string; onBack: () => void }) {
         accessibilityHint="Scroll vertically to read pages"
         style={styles.viewer}
         onLoad={(e) => {
+          singleHasTextRef.current = e.hasTextLayer;
           setPageLabel(`1 / ${e.pageCount}`);
           push({ type: 'onLoad', ...e });
         }}
@@ -407,69 +430,102 @@ function ErrorsScenario({ fixtures }: { fixtures: Record<string, string> }) {
   );
 }
 
-function NavScenario({ uri }: { uri: string }) {
+function NavScenario({ uri, compressedUri }: { uri: string; compressedUri: string }) {
   const ref = useRef<DocumentViewHandle>(null);
+  const compressedRef = useRef<DocumentViewHandle>(null);
   const eventsRef = useRef<TraceEvent[]>([]);
   const startedRef = useRef(false);
+  const compressedStartedRef = useRef(false);
   const outlineRef = useRef<OutlineItem[]>([]);
+  const compressedOutlineRef = useRef<OutlineItem[]>([]);
   const thumbMetaRef = useRef<{ requestedWidth: number; width: number; height: number; file: string } | null>(null);
-  const [status, setStatus] = useState('RUN');
+  const [phase, setPhase] = useState<'main' | 'compressed' | 'done'>('main');
 
   const finish = useCallback(async () => {
+    const comp = compressedOutlineRef.current;
     await writeResultJson('nav', {
       scenario: 'nav',
       platform: Platform.OS,
       events: eventsRef.current,
       outline: outlineRef.current,
+      compressedOutline: comp,
+      compressedOutlineRoots: comp.length,
+      compressedOutlineFirstTitle: comp[0]?.title ?? null,
       thumbnail: thumbMetaRef.current,
     });
-    setStatus('DONE');
+    setPhase('done');
   }, []);
 
   return (
     <View style={styles.full}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Nav Scenario</Text>
+        <Text style={styles.headerTitle}>Nav Scenario ({phase})</Text>
         <Text accessibilityLabel="edv-scenario-status" style={styles.headerBadge}>
-          {status}
+          {phase === 'done' ? 'DONE' : 'RUN'}
         </Text>
       </View>
-      <DocumentView
-        ref={ref}
-        source={{ uri }}
-        style={styles.viewer}
-        onLoad={(e) => {
-          eventsRef.current.push({ type: 'onLoad', ...e });
-        }}
-        onFirstPageRendered={async (e) => {
-          eventsRef.current.push({ type: 'onFirstPageRendered', ms: e.ms });
-          if (startedRef.current) return;
-          startedRef.current = true;
-          try {
-            outlineRef.current = (await ref.current?.getOutline()) ?? [];
-            const thumb = await getThumbnail(uri, 0, 200);
-            await copyThumbnailResult(thumb.uri, 'thumbnail.jpg');
-            thumbMetaRef.current = {
-              requestedWidth: 200,
-              width: thumb.width,
-              height: thumb.height,
-              file: 'thumbnail.jpg',
-            };
-          } catch (err: unknown) {
-            eventsRef.current.push({
-              type: 'onError',
-              code: 'INTERNAL',
-              message: String(err),
-            });
-          }
-          ref.current?.goToPage(2, false);
-          await delay(800);
-          await finish();
-        }}
-        onPageChange={(e) => {
-          eventsRef.current.push({ type: 'onPageChange', page: e.page, pageCount: e.pageCount });
-        }}
-      />
+      {phase === 'main' && (
+        <DocumentView
+          key="nav-main"
+          ref={ref}
+          source={{ uri }}
+          style={styles.viewer}
+          onLoad={(e) => {
+            eventsRef.current.push({ type: 'onLoad', ...e });
+          }}
+          onFirstPageRendered={async (e) => {
+            eventsRef.current.push({ type: 'onFirstPageRendered', ms: e.ms });
+            if (startedRef.current) return;
+            startedRef.current = true;
+            try {
+              outlineRef.current = (await ref.current?.getOutline()) ?? [];
+              const thumb = await getThumbnail(uri, 0, 200);
+              await copyThumbnailResult(thumb.uri, 'thumbnail.jpg');
+              thumbMetaRef.current = {
+                requestedWidth: 200,
+                width: thumb.width,
+                height: thumb.height,
+                file: 'thumbnail.jpg',
+              };
+            } catch (err: unknown) {
+              eventsRef.current.push({
+                type: 'onError',
+                code: 'INTERNAL',
+                message: String(err),
+              });
+            }
+            ref.current?.goToPage(2, false);
+            await delay(800);
+            setPhase('compressed');
+          }}
+          onPageChange={(e) => {
+            eventsRef.current.push({ type: 'onPageChange', page: e.page, pageCount: e.pageCount });
+          }}
+        />
+      )}
+      {phase === 'compressed' && (
+        <DocumentView
+          key="nav-compressed"
+          ref={compressedRef}
+          source={{ uri: compressedUri }}
+          style={styles.viewer}
+          onLoad={async () => {
+            if (compressedStartedRef.current) return;
+            compressedStartedRef.current = true;
+            await delay(300);
+            try {
+              compressedOutlineRef.current = (await compressedRef.current?.getOutline()) ?? [];
+            } catch (err: unknown) {
+              eventsRef.current.push({
+                type: 'onError',
+                code: 'INTERNAL',
+                message: `compressedOutline: ${String(err)}`,
+              });
+            }
+            await finish();
+          }}
+        />
+      )}
     </View>
   );
 }
@@ -828,6 +884,88 @@ function MixedScenario({ uri }: { uri: string }) {
   );
 }
 
+function InsetsScenario({ uri, topInset, name }: { uri: string; topInset: number; name: string }) {
+  const [status, setStatus] = useState('RUN');
+  const density = PixelRatio.get();
+
+  return (
+    <View style={styles.full}>
+      <DocumentView
+        source={{ uri }}
+        contentInsets={{ top: topInset, bottom: 0, left: 0, right: 0 }}
+        style={styles.viewer}
+        onFirstPageRendered={async () => {
+          await delay(400);
+          await writeResultJson(name, {
+            scenario: name,
+            platform: Platform.OS,
+            topInsetDp: topInset,
+            pixelRatio: density,
+            expectedShiftPx: Math.round(topInset * density),
+          });
+          setStatus('DONE');
+        }}
+      />
+      <Text accessibilityLabel="edv-scenario-status" style={styles.floatingBadge}>
+        {status}
+      </Text>
+    </View>
+  );
+}
+
+function SelectionScenario({ uri }: { uri: string }) {
+  const ref = useRef<DocumentViewHandle>(null);
+  const [status, setStatus] = useState('READY');
+  const hasSelectionRef = useRef(false);
+
+  const readAndPersist = useCallback(async (reason: string) => {
+    const selectedText = (await ref.current?.getSelectedText()) ?? null;
+    await writeResultJson('selection', {
+      scenario: 'selection',
+      platform: Platform.OS,
+      reason,
+      hasSelectionEvent: hasSelectionRef.current,
+      selectedText,
+      selectedLength: selectedText ? selectedText.length : 0,
+    });
+    setStatus(selectedText && selectedText.length > 0 ? 'SELECTED' : 'EMPTY');
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (hasSelectionRef.current) {
+        readAndPersist('poll-after-event');
+      }
+    }, 600);
+    return () => clearInterval(timer);
+  }, [readAndPersist]);
+
+  return (
+    <View style={styles.full}>
+      <DocumentView
+        ref={ref}
+        source={{ uri }}
+        style={styles.viewer}
+        onFirstPageRendered={() => setStatus('READY_FOR_SELECT')}
+        onSelectionChange={({ hasSelection }) => {
+          hasSelectionRef.current = hasSelection;
+          if (hasSelection) {
+            readAndPersist('onSelectionChange');
+          }
+        }}
+      />
+      <View style={styles.selectionBar}>
+        <Text accessibilityLabel="edv-scenario-status" style={styles.headerBadge}>
+          {status}
+        </Text>
+        <Pressable style={styles.selectionBtn} onPress={() => readAndPersist('button')}>
+          <Text style={styles.selectionBtnText}>Read Selection</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#ffffff', paddingTop: Platform.OS === 'ios' ? 54 : 28 },
   full: { flex: 1, backgroundColor: '#ffffff' },
@@ -845,6 +983,9 @@ const styles = StyleSheet.create({
   headerBtn: { fontSize: 14, color: '#1e4073', fontWeight: '600' },
   headerBadge: { fontSize: 11, fontWeight: '700', color: '#1e4073', paddingHorizontal: 6, paddingVertical: 2, backgroundColor: '#dbeafe', borderRadius: 4 },
   floatingBadge: { position: 'absolute', bottom: 16, right: 16, fontSize: 11, fontWeight: '700', color: '#ffffff', backgroundColor: '#1e4073', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 },
+  selectionBar: { position: 'absolute', bottom: 16, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  selectionBtn: { backgroundColor: '#1e4073', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
+  selectionBtnText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
   statusText: { fontSize: 15, color: '#334155' },
   hiddenStatus: { fontSize: 11, color: '#64748b' },
 });
