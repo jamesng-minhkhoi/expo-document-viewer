@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { sourceTree } from './lib/sourcetree.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -59,6 +60,7 @@ fs.writeFileSync(
       endedAt: new Date().toISOString(),
       exitCode,
       gitSha,
+      sourceTree: sourceTree(),
       toolVersions: { node: process.version },
     },
     null,

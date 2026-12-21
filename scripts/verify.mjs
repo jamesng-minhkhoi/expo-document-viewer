@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { diffSourceTree, sourceTree } from './lib/sourcetree.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -120,6 +121,17 @@ function makeCtx(args, manifest) {
     }
     const logRes = verifyFile(`${gateId}/output.log`);
     if (!logRes.ok) return { ok: false, status: 'FAIL', reason: logRes.reason };
+    // Freshness: evidence must come from the source tree being verified, recorded from a clean tree.
+    if (!meta.sourceTree) {
+      return { ok: false, status: 'FAIL', reason: `${gateId}/run.json has no sourceTree: cannot tell which code this run proves` };
+    }
+    if (meta.sourceTree.dirty) {
+      return { ok: false, status: 'FAIL', reason: `${gateId} was recorded from a dirty working tree` };
+    }
+    const staleIn = diffSourceTree(meta.sourceTree, sourceTree());
+    if (staleIn.length > 0) {
+      return { ok: false, status: 'FAIL', reason: `${gateId} evidence is stale: source changed since it was recorded (${staleIn.join(', ')})` };
+    }
     if (meta.status === 'BLOCKED') {
       return {
         ok: false,
@@ -437,8 +449,8 @@ function makeLinksAssert(gateId) {
     const events = doc.events || [];
     const ext = events.find((e) => e.type === 'onLinkPress' && e.url === 'https://example.com/edv-test');
     const internal = events.find((e) => e.type === 'onLinkPress' && e.page === 3);
-    if (!ext && !internal) {
-      return { status: 'FAIL', proof: 'interactive', detail: `No expected onLinkPress event found: ${JSON.stringify(events)}` };
+    if (!ext || !internal) {
+      return { status: 'FAIL', proof: 'interactive', detail: `Both an external-URL tap and an internal page-link tap must produce onLinkPress (external=${Boolean(ext)}, internal=${Boolean(internal)}): ${JSON.stringify(events)}` };
     }
     if (doc.moduleOpenedExternal !== false) {
       return { status: 'FAIL', proof: 'interactive', detail: `Module must not open external URL itself` };
@@ -564,6 +576,10 @@ const GATES = [
     assert(ctx) {
       const rm = ctx.checkRunMeta('G-PARITY-TRACE');
       if (!rm.ok) return { status: rm.status, proof: 'none', detail: rm.reason };
+      for (const dep of ['G-IOS-OPEN', 'G-ANDROID-OPEN', 'G-IOS-PASSWORD', 'G-ANDROID-PASSWORD']) {
+        const d = ctx.checkRunMeta(dep);
+        if (!d.ok) return { status: 'FAIL', proof: 'none', detail: `parity depends on ${dep}: ${d.reason}` };
+      }
       const iosRes = ctx.verifyFile('G-IOS-OPEN/trace.json');
       const andRes = ctx.verifyFile('G-ANDROID-OPEN/trace.json');
       if (!iosRes.ok || !andRes.ok) {
@@ -614,8 +630,20 @@ const GATES = [
         if (!['PASS', 'FAIL', 'BLOCKED'].includes(row.status)) {
           return { status: 'FAIL', proof: 'declared', detail: `Invalid S1a status for ${id}: ${row.status}` };
         }
-        if (!row.evidencePath || !fs.existsSync(path.resolve(row.evidencePath))) {
-          return { status: 'FAIL', proof: 'declared', detail: `Missing evidencePath for ${id}: ${row.evidencePath}` };
+        const ep = String(row.evidencePath || '');
+        if (row.status !== 'BLOCKED') {
+          const m = /^evidence\/(G-[A-Z0-9-]+)\/(.+)$/.exec(ep);
+          if (!m) {
+            return { status: 'FAIL', proof: 'declared', detail: `S1a item ${id} cites "${ep}": a ${row.status} needs a recorded runtime artifact under evidence/<gate>/, not a source file or a claim` };
+          }
+          const art = ctx.verifyFile(`${m[1]}/${m[2]}`);
+          if (!art.ok) return { status: 'FAIL', proof: 'declared', detail: `S1a item ${id}: ${art.reason}` };
+          if (m[1] !== 'G-S1A') {
+            const dep = ctx.checkRunMeta(m[1]);
+            if (!dep.ok) return { status: 'FAIL', proof: 'declared', detail: `S1a item ${id} depends on ${m[1]}: ${dep.reason}` };
+          }
+        } else if (!row.blockedReason || String(row.blockedReason).trim().length < 5) {
+          return { status: 'FAIL', proof: 'declared', detail: `BLOCKED S1a item ${id} needs a blockedReason` };
         }
         if (row.status === 'FAIL' && (!row.contingency || row.contingency.trim().length < 5)) {
           return { status: 'FAIL', proof: 'declared', detail: `FAIL item ${id} missing contingency reference` };

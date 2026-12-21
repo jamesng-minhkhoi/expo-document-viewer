@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { sourceTree } from './lib/sourcetree.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -51,6 +52,7 @@ function writeRunJson(gateId, command, startedAt, exitCode) {
         endedAt: new Date().toISOString(),
         exitCode,
         gitSha: gitSha(),
+        sourceTree: sourceTree(),
         toolVersions: { node: process.version, android: getDeviceInfo() },
       },
       null,
