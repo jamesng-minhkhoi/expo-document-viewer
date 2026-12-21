@@ -21,5 +21,20 @@ allprojects {
   }
 }
 
+// Added by expo-document-viewer config plugin (expo.documentViewer.compileSdkExtension)
+subprojects { sub ->
+  def raiseExtension = {
+    def androidExt = sub.extensions.findByName('android')
+    if (androidExt != null && androidExt.hasProperty('compileSdkExtension')) {
+      androidExt.compileSdkExtension = Math.max(androidExt.compileSdkExtension ?: 0, 19)
+    }
+  }
+  if (sub.state.executed) {
+    raiseExtension()
+  } else {
+    sub.afterEvaluate { raiseExtension() }
+  }
+}
+
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"

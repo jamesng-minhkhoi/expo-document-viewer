@@ -9,6 +9,12 @@ const REQUIRED_COMPILE_SDK_EXTENSION = 19;
 
 function withExpoDocumentViewer(config, options = {}) {
   const minSdk = options.minSdkVersion ?? REQUIRED_MIN_SDK;
+  const compileSdk = options.compileSdkVersion ?? REQUIRED_COMPILE_SDK;
+  if (compileSdk < REQUIRED_COMPILE_SDK) {
+    throw new Error(
+      `expo-document-viewer requires Android compileSdkVersion >= ${REQUIRED_COMPILE_SDK} (got ${compileSdk}).`
+    );
+  }
   if (minSdk < REQUIRED_MIN_SDK) {
     throw new Error(
       `expo-document-viewer requires Android minSdkVersion >= ${REQUIRED_MIN_SDK} (got ${minSdk}). ` +
@@ -46,7 +52,7 @@ function withExpoDocumentViewer(config, options = {}) {
         props.push(entry);
       }
     };
-    upsertMin('android.compileSdkVersion', REQUIRED_COMPILE_SDK);
+    upsertMin('android.compileSdkVersion', compileSdk);
     upsertMin('android.minSdkVersion', minSdk);
     upsert('expo.documentViewer.compileSdkExtension', REQUIRED_COMPILE_SDK_EXTENSION);
     return cfg;
@@ -56,13 +62,20 @@ function withExpoDocumentViewer(config, options = {}) {
   return withProjectBuildGradle(config, (cfg) => {
     const marker = 'expo.documentViewer.compileSdkExtension';
     if (!cfg.modResults.contents.includes(marker)) {
+      // Set after each project is evaluated: a later `compileSdk` assignment (Expo's own modules do this)
+      // would otherwise reset the extension level that androidx.pdf needs.
       const snippet = `// Added by expo-document-viewer config plugin (${marker})
 subprojects { sub ->
-  sub.plugins.withId('com.android.application') {
-    sub.android.compileSdkExtension = Math.max(sub.android.compileSdkExtension ?: 0, ${REQUIRED_COMPILE_SDK_EXTENSION})
+  def raiseExtension = {
+    def androidExt = sub.extensions.findByName('android')
+    if (androidExt != null && androidExt.hasProperty('compileSdkExtension')) {
+      androidExt.compileSdkExtension = Math.max(androidExt.compileSdkExtension ?: 0, ${REQUIRED_COMPILE_SDK_EXTENSION})
+    }
   }
-  sub.plugins.withId('com.android.library') {
-    sub.android.compileSdkExtension = Math.max(sub.android.compileSdkExtension ?: 0, ${REQUIRED_COMPILE_SDK_EXTENSION})
+  if (sub.state.executed) {
+    raiseExtension()
+  } else {
+    sub.afterEvaluate { raiseExtension() }
   }
 }
 

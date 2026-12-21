@@ -1,137 +1,301 @@
 # expo-document-viewer
 
-One native document viewer for Expo and React Native: PDFs, Word, spreadsheets, scans, photos and animated images, with the same features and behavior on iOS and Android.
+**A native document viewer for Expo and React Native, with the same features and behavior on iOS and Android.**
 
-> **Status: Phase 0 and 1 prototype, not published to npm.** The PDF viewer runs on both platforms (PDFKit on iOS, `androidx.pdf` on Android) in a simulator and an emulator. Verdicts come from recorded evidence, not from claims: `node scripts/verify.mjs` reads `evidence/` and prints the result. At commit `318acf0`, **21 gates PASS and 4 are NOT_RUN**. See [evidence/REPORT.md](evidence/REPORT.md).
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange)
+![Platforms: iOS and Android](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-lightgrey)
+![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020)
 
-| Proven (simulator and emulator, `interactive`) | Not proven |
+PDFKit on iOS. Jetpack `androidx.pdf` on Android. One small JavaScript API on top. You draw the interface; the module gives you fast native rendering, search, selection, passwords, thumbnails and an outline.
+
+> **Status: pre-alpha.** It works end to end on an iOS simulator and an Android emulator, but it is **not published to npm** and has **not been tested on a physical device**. [What is and isn't proven](#what-works-today) is spelled out below, and every claim is backed by recorded evidence you can re-run.
+
+---
+
+## Contents
+
+- [The problem](#the-problem)
+- [Why this exists](#why-this-exists)
+- [What works today](#what-works-today)
+- [A quick look](#a-quick-look)
+- [Requirements](#requirements)
+- [Try it](#try-it)
+- [API](#api)
+- [How it works](#how-it-works)
+- [How claims are proven](#how-claims-are-proven)
+- [Roadmap](#roadmap)
+- [Project layout](#project-layout)
+- [Contributing](#contributing)
+- [FAQ](#faq)
+- [License](#license)
+
+---
+
+## The problem
+
+Showing a user's document inside a React Native app sounds like one line of code. In practice every option has a catch:
+
+| Approach | What goes wrong |
 |---|---|
-| Open and first page, passwords, error codes, page navigation, outline, thumbnails, search, external and internal link taps, unmount and race safety, identical event behavior on both platforms | Anything on a physical device (`G-DEVICE-IOS`, `G-DEVICE-ANDROID`) |
-| Android `androidx.pdf` control surface (spike S1a): 12 of 13 items pass; the library has no outline, so a small parser covers it | Screen readers (`G-A11Y-SCREENREADER`) and long-press text selection and copy (`G-SELECTION-COPY`) |
-| Compressed outlines (object streams) parse on Android | Performance budgets: timings are emulated, so they are not compared with the budgets |
-| | Encrypted-PDF outlines on Android, PDF JavaScript, rotation and background state, Android 16KB page size and API 28 to 34, native unit tests |
+| **A `WebView`** | Slow to start. Android's WebView cannot display PDFs natively, so you end up with two different code paths, or a blank screen on Android. No search, no selection hooks, no control over insets. |
+| **A community PDF library** | Fine for "show page 1", but typically no text search, no text selection, no annotations, and a thin native layer you cannot extend. Maintenance and new-architecture support vary. |
+| **A commercial SDK** | Covers everything, but adds licence cost and a large dependency, and often a heavy, opinionated interface that fights your design system. |
+| **Opening the file in another app** | The document leaves your app and your design, and may leave the device. |
+| **Doing it yourself** | You rebuild the same hard parts in Swift and Kotlin: password prompts, corrupt-file handling, cancelling a load when the user navigates away, memory, accessibility. Then you keep the two platforms in sync. |
 
-Details and every deviation from the spec: [docs/findings.md](docs/findings.md).
+The result is that most apps ship a PDF screen that is slow, behaves differently on each platform, or sends the document somewhere it shouldn't go.
 
-| Doc | What it holds |
+## Why this exists
+
+This project grew out of a production need: showing **private user documents** (medical records, contracts, receipts) quickly, with the same behavior on both platforms, and without sending them to a third party.
+
+It rests on a few convictions:
+
+1. **Use the platform's own engine.** PDFKit and `androidx.pdf` are already fast, accessible and maintained by Apple and Google. A wrapper that adds no rendering of its own cannot be slower than the platform, and it gets text selection and screen-reader support for free. (A Rust renderer was researched and set aside for this reason; see [the decision record](docs/architecture.md).)
+2. **Parity or nothing.** If a feature cannot work on both iOS and Android, it is left out of the API on both. You never write `if (Platform.OS === ...)` around the viewer.
+3. **You own the interface.** The module draws the page; you draw the page indicator, search bar, thumbnails and toolbar. It reports state through events and accepts commands, so it fits any design.
+4. **Privacy by design.** The module opens a local file and contains no networking code, so nothing is sent anywhere. You decide how a document gets onto the device.
+5. **Performance is a requirement.** The spec sets numeric budgets for open time, scroll smoothness, memory and search latency, and a benchmark harness is part of the repo. (Budgets are not yet verified on real devices; see below.)
+6. **Evidence over claims.** Nothing in this repo is "done" because someone said so. See [How claims are proven](#how-claims-are-proven).
+
+## What works today
+
+Phase 0 and 1 of the [roadmap](#roadmap) run on an **iOS 26 simulator** and an **Android 16 emulator**. The verifier currently reports **21 gates PASS and 4 NOT_RUN** (see [`evidence/REPORT.md`](evidence/REPORT.md)).
+
+| Works (proven on simulator and emulator) | Not proven yet |
 |---|---|
-| [docs/spec.md](docs/spec.md) | Requirements with acceptance criteria, formats, phases, edge-case walk, spikes, metrics |
-| [docs/sdd.md](docs/sdd.md) | Solution design: API, iOS and Android design, cross-platform contract, performance design, testing, risks |
-| [docs/architecture.md](docs/architecture.md) | Decisions: engine choice, the Rust question, who it is for |
+| Open a local PDF and show the first page, with a timing event | Any behavior on a **physical device** |
+| Password-protected PDFs: prompt, wrong password, retry | **Screen readers** (VoiceOver and TalkBack) |
+| Typed error codes for corrupt, empty, non-PDF and missing files, with no crash | **Long-press text selection and copy** (wired, not automated) |
+| Go to page, page and zoom events, vertical scroll, content insets | **Performance budgets**: timings so far are emulated, so they are not compared with the budgets |
+| Outline (table of contents), including PDFs that compress it, and thumbnails | Rotation and backgrounding, PDF JavaScript, Android 16KB pages, Android 9 to 14, native unit tests |
+| Search with streaming results, next and previous, clear | Outlines in **encrypted** PDFs on Android |
+| Link taps (external URL and internal page) delivered as events | |
+| Safe unmounting while loading or searching; stale results never reach a newer document | |
+| Identical event behavior on both platforms | |
 
-## Who it is for
+Android note: `androidx.pdf` (beta) has no outline API, so the module reads the outline itself with a small parser (plain and compressed PDFs). Details and every deviation from the spec are in [`docs/findings.md`](docs/findings.md).
 
-**Expo and React Native apps.** It is an Expo module with a typed JavaScript API, and it also works in bare React Native apps that install `expo-modules-core`.
+## A quick look
 
-It is **not** a drop-in library for apps written purely in Swift or Kotlin; those apps can already use PDFKit and `androidx.pdf` directly. The native engine code is kept free of Expo and React Native types, so a Swift package and an Android library can follow if there is demand.
+> This is the real API, but the package is not on npm yet. See [Try it](#try-it) to run it today.
 
-## Why
+```tsx
+import { useRef } from "react";
+import { DocumentView, getThumbnail, type DocumentViewHandle } from "expo-document-viewer";
 
-Document viewing in React Native today means one of:
+export function Reader({ uri }: { uri: string }) {
+  const viewer = useRef<DocumentViewHandle>(null);
 
-- a `WebView`, which is slow to start and has no built-in PDF renderer on Android;
-- a community library with basic viewing but no search, text selection or annotations;
-- a commercial SDK, which covers everything but adds cost and a large dependency;
-- handing the file to another app, which leaves your UI and sends the file elsewhere.
+  return (
+    <DocumentView
+      ref={viewer}
+      style={{ flex: 1 }}
+      source={{ uri }}                       // a local file:// URI
+      contentInsets={{ top: 96, bottom: 80, left: 0, right: 0 }}
+      onLoad={({ pageCount, hasTextLayer }) => { /* show your page indicator */ }}
+      onFirstPageRendered={({ ms }) => { /* log time to first page */ }}
+      onPageChange={({ page, pageCount }) => { /* update "3 / 12" */ }}
+      onPasswordRequired={() => viewer.current?.unlock(askUserForPassword())}
+      onSearchResult={({ count, index, done }) => { /* update your search bar */ }}
+      onLinkPress={({ url, page }) => { /* you decide what a link does */ }}
+      onError={({ code, message }) => { /* code is a closed set, see below */ }}
+    />
+  );
+}
+
+// Elsewhere: search, jump, thumbnails, outline
+viewer.current?.search("vaccination");
+viewer.current?.nextMatch();
+viewer.current?.goToPage(12);
+const outline = await viewer.current?.getOutline();
+const thumb = await getThumbnail(uri, 0, 200);   // { uri, width, height }
+```
+
+## Requirements
+
+| | Minimum |
+|---|---|
+| Expo SDK | 58 (React Native 0.88, New Architecture) |
+| iOS | 16.4 |
+| Android | `minSdkVersion` 28, `compileSdkVersion` 36, `compileSdkExtension` 19 |
+| Build | Development build or EAS build. **Not Expo Go**: the module contains native code. |
+
+The config plugin raises the Android SDK settings for you (`compileSdkVersion`, `minSdkVersion`, and the `compileSdkExtension` that `androidx.pdf` needs) and fails the build with a clear message if your `minSdkVersion` is below 28. Add it in `app.json`:
+
+```json
+{ "expo": { "plugins": [["expo-document-viewer", { "minSdkVersion": 28 }]] } }
+```
+
+Set `compileSdkVersion` in the same options if another dependency in your app needs a newer one; the plugin never lowers it. `ENGINE_UNAVAILABLE` is the error code for the viewer engine not being usable at runtime.
+
+## Try it
+
+The package is not on npm yet, so run it from source. These steps mirror [the CI workflow](.github/workflows/ci.yml).
+
+```bash
+git clone https://github.com/jamesng-minhkhoi/expo-document-viewer
+cd expo-document-viewer
+npm ci --legacy-peer-deps
+npm run build                 # compiles src/ to build/
+
+cd example
+npm install --legacy-peer-deps
+npx expo run:ios              # or: npx expo run:android
+```
+
+You need Xcode for iOS and the Android SDK for Android. The example app has a screen for each scenario (open, password, errors, navigation, search, links, lifecycle), using the fixture PDFs in [`conformance/fixtures/`](conformance/fixtures).
+
+Run the checks:
+
+```bash
+npm run typecheck && npm run lint && npm test   # TypeScript
+npm run verify                                  # read the recorded evidence and print every gate
+npm run verify:selftest                         # prove the verifier rejects tampered evidence
+```
+
+## API
+
+### `<DocumentView />` props
+
+| Prop | Type | Notes |
+|---|---|---|
+| `source` | `{ uri: string }` | A local `file://` URI. Downloading is your job. |
+| `initialPage` | `number` | Zero-based. |
+| `contentInsets` | `{ top, bottom, left, right }` | Let pages scroll under or clear of your own header and bar. |
+| `minScale`, `maxScale` | `number` | Zoom limits. |
+| `accessibilityLabel`, `accessibilityHint` | `string` | Forwarded to the native view. |
+| `style` | `StyleProp<ViewStyle>` | |
+
+### Events
+
+| Event | Payload | When |
+|---|---|---|
+| `onLoad` | `{ pageCount, hasTextLayer, hasOutline, isForm }` | The document opened. `hasTextLayer: false` means a scan: show "no searchable text". |
+| `onFirstPageRendered` | `{ ms }` | Milliseconds from open to first painted page. |
+| `onPageChange` | `{ page, pageCount }` | Zero-based page. |
+| `onScaleChange` | `{ scale }` | Zoom changed. |
+| `onPasswordRequired` | none | Fires before any page is shown. Call `unlock(password)`. |
+| `onSearchResult` | `{ count, index, done }` | Streams as matches are found; `done` is `true` exactly once. |
+| `onSelectionChange` | `{ hasSelection }` | Text selection started or cleared. |
+| `onLinkPress` | `{ url?, page? }` | A link was tapped. The module never opens a URL itself. |
+| `onError` | `{ code, message }` | `code` is one of the values below. |
+
+### Methods (on the ref)
+
+| Method | Purpose |
+|---|---|
+| `goToPage(page, animated?)` | Scroll to a page. |
+| `unlock(password)` | Answer `onPasswordRequired`. A wrong password raises `WRONG_PASSWORD` and you can try again. |
+| `search(query, { caseSensitive? })` | Start a search. Results arrive through `onSearchResult`. |
+| `nextMatch()`, `previousMatch()`, `clearSearch()` | Move between matches or clear them. |
+| `getSelectedText()` | `Promise<string \| null>` |
+| `getOutline()` | `Promise<OutlineItem[]>`: nested `{ title, page, children }`. Empty when the PDF has none. |
+
+### Functions (no mounted view needed)
+
+| Function | Returns |
+|---|---|
+| `getDocumentInfo(uri, password?)` | `{ pageCount, pageSizes, hasTextLayer }` |
+| `getThumbnail(uri, page, width, password?)` | `{ uri, width, height }`: a JPEG in the module's cache folder. |
+
+### Error codes
+
+`FILE_NOT_FOUND`, `NOT_A_PDF`, `CORRUPT`, `PASSWORD_REQUIRED`, `WRONG_PASSWORD`, `UNSUPPORTED_FORMAT`, `UNSUPPORTED_FEATURE`, `OUT_OF_MEMORY`, `ENGINE_UNAVAILABLE`, `CANCELLED`, `INTERNAL`. They are a closed set: map them to your own messages.
+
+The full design of this API, including event ordering rules, is in [`docs/sdd.md`](docs/sdd.md).
 
 ## How it works
 
-One small JS API over the platform's own PDF engine:
-
-| Platform | Engine |
-|---|---|
-| iOS | PDFKit |
-| Android | Jetpack `androidx.pdf` (Google's PDF viewer, currently beta) |
-
-**Decision:** native engines. A Rust core was researched and deferred; it adds no rendering speed, and it returns only if a defined trigger fires. See [docs/architecture.md](docs/architecture.md).
-
-## Principles
-
-1. **Parity.** A feature ships only if it works on both iOS and Android. If a platform can't do it, it is left out of the API on both.
-2. **On-device and private.** No file, text, path or password is sent to a third party.
-3. **Your design.** You draw the page indicator, search bar, thumbnails and toolbar. The module gives you state, events, commands and insets, so it fits any design system.
-4. **Performance is a feature.** Budgets for open time, scroll smoothness, memory and search are in the spec and checked by a benchmark harness on real devices; a regression fails the release.
-5. **Small, stable API.** No engine types leak through it, so the engine can change underneath without breaking you.
-
-## Planned API
-
-```tsx
-<DocumentView
-  ref={viewRef}
-  source={{ uri: "file:///.../report.pdf" }}
-  contentInsets={{ top: 96, bottom: 80, left: 0, right: 0 }}
-  onLoad={({ pageCount }) => {}}
-  onFirstPageRendered={({ ms }) => {}}
-  onPageChange={({ page, pageCount }) => {}}
-  onPasswordRequired={() => viewRef.current?.unlock(askUser())}
-  onSearchResult={({ count, index, done }) => {}}
-  onError={({ code }) => {}}
-/>
-
-viewRef.current?.search("vaccination");
-viewRef.current?.goToPage(12);
-const thumb = await getThumbnail(uri, 0, 200);
+```
+Your app (React Native)
+   │   <DocumentView>, getThumbnail, getDocumentInfo          src/ (TypeScript)
+   ▼
+Expo native module
+   ├─ iOS (Swift)                      └─ Android (Kotlin)
+   │    PDFKit                              androidx.pdf  +  PdfRenderer (thumbnails)
+   ▼                                        ▼
+ Apple's engine                          Google's engine
 ```
 
-The full API is in [docs/sdd.md](docs/sdd.md). It is a design, not shipped code.
+- The JavaScript layer is thin and typed. Importing the package does no native work until you use it.
+- Each platform has one **engine adapter** (the only code that touches PDFKit or `androidx.pdf`). It uses plain Swift and Kotlin types, so a future native-only package is possible without a rewrite.
+- Every open gets an internal token. If you open another document while one is loading, results from the first are dropped before they reach JavaScript.
+- Opening, unlocking and thumbnails run off the main thread (iOS dispatch queues, Android coroutines on `Dispatchers.IO`).
 
-## How formats are handled
+Read more: [spec](docs/spec.md) (what it must do), [SDD](docs/sdd.md) (how), [architecture decisions](docs/architecture.md) (why).
 
-PDF is the one format both platforms can render natively with rich features. Everything else has a native viewer of its own or is converted to PDF first, so one viewer and one feature set cover them.
+## How claims are proven
 
-| Format | Shown by | Notes |
-|---|---|---|
-| PDF | Native PDF viewer | All features below |
-| DOC, DOCX, RTF, ODT, XLS, XLSX, ODS, CSV, PPT, PPTX, ODP, TIFF, TXT | Native PDF viewer, after conversion | Conversion runs on **your** backend through a converter function you provide; no file goes to a third party |
-| JPG, PNG, HEIC, HEIF, WebP | Image viewer with zoom and pan | A PDF copy unlocks text and markup |
-| GIF, animated images | Image viewer (animated) | Zoom and pan only; no markup or text |
+Most repos say "it works". This one proves it, and you can check.
 
-The converter is a function `(file, format) => Promise<pdfUri>`. A reference converter may ship as a separate package; the viewer never depends on it.
+- Every requirement maps to a **gate** (for example `G-IOS-SEARCH`, `G-ANDROID-LINKS`, `G-PARITY-TRACE`).
+- Running a gate records **evidence**: command, exit code, logs, screenshots from the simulator or emulator, and an event trace from the example app, all under [`evidence/`](evidence).
+- A single script, [`scripts/verify.mjs`](scripts/verify.mjs), decides each verdict from those files only: `PASS`, `FAIL`, `BLOCKED` or `NOT_RUN`. Nothing is typed by hand. Unobserved means `NOT_RUN`, never `PASS`.
+- Evidence must be **fresh**: it records the source tree it ran against, and the verifier rejects it if the code changed or the tree was dirty.
+- Checks are real: a screenshot must not be blank and must differ from the loading screen; "no crash" means the process is alive and no crash report appeared; error gates assert the exact code.
+- Every assertion has a **negative control**, and `npm run verify:selftest` feeds tampered evidence to the verifier and expects rejection.
+- Parity is checked by comparing the iOS and Android traces, error codes, search results and outlines from the same scenario.
+
+Simulators and emulators reach the `interactive` proof level at most. Anything needing a physical device stays `NOT_RUN` until someone runs it on one.
 
 ## Roadmap
 
-| Phase | Features |
-|---|---|
-| 0 | Benchmark harness, fixtures and device matrix; baselines; Android feasibility check |
-| 1 | Open a local file, zoom, jump to page, thumbnails, outline, password-protected PDFs, search, select and copy text, links, vertical scroll |
-| 2 | Converter and the multi-format matrix; photos and animated images |
-| 3 | Photo and scan text layer, then highlights and notes saved to a new copy (the original is never altered) |
-| 4 | Form filling and a drawn signature |
+| Phase | What | State |
+|---|---|---|
+| 0 | Benchmark harness, fixtures, device matrix, Android feasibility check (S1a) | Done on simulator and emulator |
+| 1 | PDF viewer: open, navigate, passwords, search, selection, links, thumbnails, outline | Done on simulator and emulator; device walk pending |
+| 2 | Pluggable converter so Word, spreadsheets, presentations, RTF, TIFF and text open as PDF; photos and animated images | Designed |
+| 3 | Text layer for photos and scans, then highlights and notes saved to a new copy (the original is never altered) | Designed; needs an Android markup spike |
+| 4 | Form filling and a drawn signature | Designed |
 
-Phases 3 and 4 depend on an Android feasibility test. Anything that fails on either platform is dropped from both.
+In phase 2, conversion runs on **your** backend through a function you provide (`(file, format) => Promise<pdfUri>`); the viewer never uploads a file. Anything that cannot work on both platforms is dropped from both.
 
-## Performance
+## Project layout
 
-Open time, scroll smoothness, memory and search latency have numeric budgets in the spec. They are measured on release builds on real devices by a harness that will live in this repo, so anyone can reproduce the results. A regression of more than 10% fails the release. The budgets are provisional until the first baseline is recorded; **nothing has been measured yet.**
+```
+src/               TypeScript API and component
+ios/               Swift: module, view, PDFKit engine adapter
+android/           Kotlin: module, view, androidx.pdf engine adapter
+plugin/            Expo config plugin (Android SDK requirements)
+example/           Example app with one screen per scenario
+conformance/       Fixture PDFs and golden event traces
+bench/             Benchmark schema and baselines
+scripts/           Gate runners, verifier, self-test
+evidence/          Recorded proof and the generated report
+docs/              spec.md, sdd.md, architecture.md, findings.md
+```
 
-## Out of scope
+## Contributing
 
-- Cryptographic or certified digital signatures.
-- Editing a document's original text or pages, merging or splitting PDFs.
-- Hosting a conversion service for you.
-- Apps written purely in Swift or Kotlin (for now).
+Contributions are very welcome, especially while the design is still easy to shape. Start with **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+
+The most useful things right now:
+
+- **Run it on a real device** and report what you see (iPhone or Android, model and OS version).
+- **Review the [spec](docs/spec.md) and [SDD](docs/sdd.md)**: missing edge cases, platform quirks you've hit, features you need.
+- **Pick up an open item** from the "Not proven yet" column: a rotation and backgrounding scenario, an Android 16KB-page check, an API 28 to 34 matrix, native XCTest or JUnit tests, a screen-reader walk.
+- **Share what `androidx.pdf` does and doesn't let a host control.** It is beta, and field reports help.
+- **Contribute fixture documents** with no private data.
 
 ## FAQ
 
 **Why not just use a WebView?** It is slow to start, and Android's WebView has no built-in PDF renderer.
 
-**Why not `react-native-pdf`?** It covers basic viewing but has no search, text selection or annotations, which this module needs.
+**Why not an existing PDF library?** The common ones cover basic viewing but not search, text selection or annotations, which this module needs. Commercial SDKs cover them but add cost and a heavy dependency.
 
-**Will it be written in Rust?** No, not for now. Rust does not make the renderer faster, since PDFKit and PDFium are already optimized native engines. It would be used only for shared code that must behave identically on both platforms, and only if a trigger in the architecture doc fires.
+**Will it be written in Rust?** Not for now. Rust would not make rendering faster, since PDFKit and PDFium are already optimized native engines. It would be used only for shared code that must behave identically on both platforms, and only if a trigger in [the decision record](docs/architecture.md) fires.
 
 **Does it work in Expo Go?** No. It contains native code, so it needs a development build or an EAS build.
 
-**Does my file leave the device?** Never to a third party. Conversion of non-PDF formats runs on a converter you provide.
+**Does it work in a bare React Native app?** It is an Expo module, so it works in bare apps that have installed `expo-modules-core`. It has only been exercised in the Expo example app.
 
-## Contributing
+**What about apps written purely in Swift or Kotlin?** Not supported today: those apps can use PDFKit and `androidx.pdf` directly. The native code is kept free of Expo types so native packages could follow if there is demand.
 
-The most useful things right now:
+**Does my file leave the device?** Not through this module: it opens a local file and contains no networking code.
 
-- Feedback on [docs/spec.md](docs/spec.md) and [docs/sdd.md](docs/sdd.md): missing edge cases, platform quirks you've hit, features you need.
-- Real-world experience with PDFKit or `androidx.pdf` on mobile, especially what the Android library does and doesn't let a host control.
-- Sample documents (with no private data) for the benchmark fixtures.
-
-Open an issue to start a conversation.
+**Is it production ready?** No. It is pre-alpha and unproven on physical devices. Use it to evaluate, or to help build it.
 
 ## License
 

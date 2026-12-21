@@ -15,7 +15,7 @@
       "compileSdkVersion": 36
     },
     "plugins": [
-      ["expo-document-viewer", { "minSdkVersion": 28 }]
+      ["expo-document-viewer", { "minSdkVersion": 28, "compileSdkVersion": 37 }]
     ],
     "experiments": {
       "autolinkingModuleResolution": true
