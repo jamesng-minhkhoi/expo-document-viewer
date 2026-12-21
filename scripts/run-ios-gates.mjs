@@ -172,6 +172,24 @@ async function runSimple(gateId, scenario, extraFn) {
   writeRunJson(gateId, `node scripts/run-ios-gates.mjs ${scenario}`, startedAt, extraOk && okCrash ? 0 : 1);
 }
 
+async function waitForEventCount(filePath, minCount, timeoutMs = 8000) {
+  const start = Date.now();
+  let last = null;
+  while (Date.now() - start < timeoutMs) {
+    if (fs.existsSync(filePath)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        last = parsed;
+        if ((parsed.events?.length ?? 0) >= minCount) return parsed;
+      } catch {
+        // still writing
+      }
+    }
+    await sleep(300);
+  }
+  return last;
+}
+
 async function runLinks() {
   const gateId = 'G-IOS-LINKS';
   const dir = path.join(ROOT, 'evidence', gateId);
@@ -186,37 +204,45 @@ async function runLinks() {
   screenshot(path.join(dir, 'before-tap.png'));
 
   // Tap 1: blue external URL link box (centered horizontally, ~32% height on iPhone 17).
-  // Tap 2: green internal page-3 GoTo link box (centered horizontally, ~49% height on iPhone 17).
-  const flowFile = path.join(os.tmpdir(), 'edv-ios-link-tap.yaml');
+  const extFlowFile = path.join(os.tmpdir(), 'edv-ios-link-ext.yaml');
   fs.writeFileSync(
-    flowFile,
+    extFlowFile,
     [
       `appId: ${BUNDLE_ID}`,
       '---',
-      '- extendedWaitUntil:',
-      '    visible: "READY_FOR_TAP"',
-      '    timeout: 10000',
       '- tapOn:',
       '    point: "50%,32%"',
-      '- extendedWaitUntil:',
-      '    visible: "LINK_1"',
-      '    timeout: 8000',
-      '- tapOn:',
-      '    point: "50%,49%"',
-      '- extendedWaitUntil:',
-      '    visible: "LINK_2"',
-      '    timeout: 8000',
       '',
     ].join('\n')
   );
-  const mRes = spawnSync(MAESTRO, ['test', flowFile, '--device', UDID], { encoding: 'utf8', timeout: 90000 });
-  log.push('Maestro status: ' + mRes.status);
-  log.push('Maestro stdout: ' + (mRes.stdout || ''));
-  log.push('Maestro stderr: ' + (mRes.stderr || ''));
+  const mExt = spawnSync(MAESTRO, ['test', extFlowFile, '--device', UDID], { encoding: 'utf8', timeout: 60000 });
+  log.push('Maestro ext status: ' + mExt.status);
+  log.push('Maestro ext stdout: ' + (mExt.stdout || ''));
+  log.push('Maestro ext stderr: ' + (mExt.stderr || ''));
+  let data = await waitForEventCount(resultFile, 1, 8000);
+  screenshot(path.join(dir, 'after-external-tap.png'));
+  log.push(`After external tap: events=${JSON.stringify(data?.events || [])}`);
+
+  // Tap 2: green internal page-3 GoTo link box (centered horizontally, ~49% height on iPhone 17).
+  const intFlowFile = path.join(os.tmpdir(), 'edv-ios-link-int.yaml');
+  fs.writeFileSync(
+    intFlowFile,
+    [
+      `appId: ${BUNDLE_ID}`,
+      '---',
+      '- tapOn:',
+      '    point: "50%,49%"',
+      '',
+    ].join('\n')
+  );
+  const mInt = spawnSync(MAESTRO, ['test', intFlowFile, '--device', UDID], { encoding: 'utf8', timeout: 60000 });
+  log.push('Maestro int status: ' + mInt.status);
+  log.push('Maestro int stdout: ' + (mInt.stdout || ''));
+  log.push('Maestro int stderr: ' + (mInt.stderr || ''));
+  data = await waitForEventCount(resultFile, 2, 8000);
   await sleep(800);
   screenshot(path.join(dir, 'screenshot.png'));
 
-  const data = await waitForFile(resultFile, 5000);
   const events = data?.events || [];
   const hasExt = events.some((e) => e.type === 'onLinkPress' && e.url === 'https://example.com/edv-test');
   const hasInt = events.some((e) => e.type === 'onLinkPress' && e.page === 3);

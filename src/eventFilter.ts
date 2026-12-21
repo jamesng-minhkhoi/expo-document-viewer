@@ -7,7 +7,12 @@ import { VIEWER_ERROR_CODES, type ViewerErrorCode, type WithOpenId } from './typ
  */
 export class OpenEventGate {
   private activeOpenId: number | null = null;
+  private minOpenId: number;
   private unmounted = false;
+
+  constructor(initialMinOpenId = 0) {
+    this.minOpenId = initialMinOpenId;
+  }
 
   /** Accept events belonging to a new openId, ignoring any smaller id. */
   acceptFrom(openId: number): void {
@@ -21,6 +26,9 @@ export class OpenEventGate {
 
   /** Reset when source changes before the next native event arrives. */
   markSourceChanged(): void {
+    // Prevent stale events already queued on the bridge from a prior open from
+    // passing through while activeOpenId is null awaiting the new open's events.
+    this.minOpenId = Math.max(this.minOpenId + 1, (this.activeOpenId ?? 0) + 1);
     this.activeOpenId = null;
   }
 
@@ -41,6 +49,9 @@ export class OpenEventGate {
     }
     if (typeof eventOpenId !== 'number') {
       return true;
+    }
+    if (eventOpenId < this.minOpenId) {
+      return false;
     }
     if (this.activeOpenId === null) {
       this.activeOpenId = eventOpenId;

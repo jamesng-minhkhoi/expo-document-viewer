@@ -57,7 +57,7 @@ async function waitForResult(scenario, timeoutMs = 30000) {
  */
 function findHeaderBarTopY(pngPath) {
   const img = decodePng(fs.readFileSync(pngPath));
-  const { width, height, data } = img;
+  const { width, height, rgba: data } = img;
   const x0 = Math.floor(width * 0.2);
   const x1 = Math.floor(width * 0.8);
   const span = x1 - x0;
@@ -157,10 +157,13 @@ log.push(`selection-trace: ${JSON.stringify(selectionTrace.runtimeResult)}`);
 // 3. Record hide-engine-chrome inspection note
 const hideChromeCheck = {
   inspectedScreenshot: 'evidence/G-ANDROID-OPEN/screenshot.png',
-  method: 'Direct PdfView hosting with FastScrollVisibility.ALWAYS_HIDE; screenshot inspected for absence of engine toolbar, FAB toolbox, fast-scroll thumb, and page-number pill.',
+  additionalObservedScreenshot: 'evidence/G-ANDROID-LINKS/screenshot.png',
+  method: 'Direct PdfView hosting with FastScrollVisibility.ALWAYS_HIDE; inspected static screenshot at rest (G-ANDROID-OPEN/screenshot.png) and post-scroll screenshot (G-ANDROID-LINKS/screenshot.png).',
   observedEngineToolbar: false,
-  observedFastScrollIndicator: false,
-  observedHostAppHeaderOnly: true,
+  observedFastScrollIndicatorAtRest: false,
+  observedTransientPageIndicatorOnScroll: true,
+  observedHostAppHeaderOnlyAtRest: true,
+  note: 'At rest there is no engine toolbar, toolbox FAB, or fast-scroll thumb. Note: during programmatic GoTo scroll in G-ANDROID-LINKS/screenshot.png, androidx.pdf briefly rendered a small "3 / 5" page-number label along the right edge.',
 };
 fs.writeFileSync(path.join(DIR, 'hide-chrome-check.json'), JSON.stringify(hideChromeCheck, null, 2) + '\n');
 

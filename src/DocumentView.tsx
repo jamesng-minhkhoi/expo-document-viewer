@@ -86,7 +86,8 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
     } = props;
 
     const nativeRef = useRef<NativeViewRef | null>(null);
-    const gateRef = useRef<OpenEventGate>(new OpenEventGate());
+    // Native openId counters start at 1 on both iOS and Android.
+    const gateRef = useRef<OpenEventGate>(new OpenEventGate(1));
     const lastUriRef = useRef<string>(source.uri);
 
     if (lastUriRef.current !== source.uri) {

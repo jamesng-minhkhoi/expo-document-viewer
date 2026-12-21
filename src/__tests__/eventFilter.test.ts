@@ -28,6 +28,15 @@ describe('OpenEventGate', () => {
     expect(gate.shouldEmit(6)).toBe(true);
     expect(gate.shouldEmit(5)).toBe(false);
   });
+
+  it('drops stale openId arriving after markSourceChanged before new openId emits', () => {
+    const gate = new OpenEventGate(1);
+    // Source changes before openId=1 delivers any event across the bridge.
+    gate.markSourceChanged();
+    expect(gate.shouldEmit(1)).toBe(false);
+    expect(gate.shouldEmit(2)).toBe(true);
+    expect(gate.shouldEmit(1)).toBe(false);
+  });
 });
 
 describe('stripOpenId', () => {
