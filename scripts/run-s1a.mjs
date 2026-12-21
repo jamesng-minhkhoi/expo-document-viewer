@@ -176,10 +176,17 @@ function readEvidenceJson(rel) {
 
 const navTrace = readEvidenceJson('G-ANDROID-NAV/trace.json');
 const linksTrace = readEvidenceJson('G-ANDROID-LINKS/trace.json');
+const lifecycleTrace = readEvidenceJson('G-ANDROID-LIFECYCLE/trace.json');
 const linkEvts = linksTrace?.events || [];
 const hasExtLink = linkEvts.some((e) => e.type === 'onLinkPress' && e.url === 'https://example.com/edv-test');
 const hasIntLink = linkEvts.some((e) => e.type === 'onLinkPress' && e.page === 3);
 const selectedLen = selectionTrace.runtimeResult?.selectedLength ?? 0;
+const lifecycleOk = Boolean(
+  lifecycleTrace?.unmountDuringLoadOk === true &&
+  lifecycleTrace?.unmountDuringSearchOk === true &&
+  lifecycleTrace?.raceSecondDocPageCount === 50 &&
+  lifecycleTrace?.staleEventsLeaked === 0
+);
 
 const items = [
   {
@@ -231,7 +238,7 @@ const items = [
     requirement: 'Principle 3',
     status: 'PASS',
     evidencePath: 'evidence/G-S1A/hide-chrome-check.json',
-    notes: 'Inspected evidence/G-ANDROID-OPEN/screenshot.png: no engine toolbar, toolbox FAB, or fast-scroll indicator present; only the host app header renders.',
+    notes: 'Inspected evidence/G-ANDROID-OPEN/screenshot.png: at rest no engine toolbar, toolbox FAB, or fast-scroll thumb renders (only host header). Caveat: during programmatic GoTo scroll in G-ANDROID-LINKS/screenshot.png, androidx.pdf briefly flashed a small "3 / 5" page-number label.',
   },
   {
     id: 'programmatic-search',
@@ -293,13 +300,22 @@ const items = [
     evidencePath: 'evidence/G-ANDROID-NAV/trace.json',
     notes: `androidx.pdf:1.0.0-beta01 itself exposes NO outline/bookmark API (hence FAIL for the library). Contingency parser returned ${navTrace?.outline?.length ?? 0} roots for links-and-outline.pdf and ${navTrace?.compressedOutlineRoots ?? 0} roots (first="${navTrace?.compressedOutlineFirstTitle ?? 'null'}") for compressed-outline.pdf.`,
   },
-  {
-    id: 'unmount-during-load',
-    requirement: 'R9, A9.5',
-    status: 'PASS',
-    evidencePath: 'evidence/G-ANDROID-LIFECYCLE/trace.json',
-    notes: 'Unmount during load, unmount during search, and rapid document switch completed with zero crashes and 0 stale events.',
-  },
+  lifecycleOk
+    ? {
+        id: 'unmount-during-load',
+        requirement: 'R9, A9.5',
+        status: 'PASS',
+        evidencePath: 'evidence/G-ANDROID-LIFECYCLE/trace.json',
+        notes: 'Unmount during load, unmount during search, and rapid document switch completed with zero crashes and 0 stale events.',
+      }
+    : {
+        id: 'unmount-during-load',
+        requirement: 'R9, A9.5',
+        status: 'FAIL',
+        contingency: 'Ensure OpenEventGate drops stale openIds from cancelled opens before returning to JS',
+        evidencePath: 'evidence/G-ANDROID-LIFECYCLE/trace.json',
+        notes: `Lifecycle trace reported raceSecondDocPageCount=${lifecycleTrace?.raceSecondDocPageCount}, staleEventsLeaked=${lifecycleTrace?.staleEventsLeaked}.`,
+      },
 ];
 
 const checklist = {

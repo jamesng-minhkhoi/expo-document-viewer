@@ -130,6 +130,10 @@ let metroProc = null;
 let startedEmu = false;
 
 try {
+  // 0. Rebuild compiled JS package output so Metro always serves committed src/
+  console.log('\n>>> npm run build');
+  execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit' });
+
   // 1. TypeScript gate
   runNode('scripts/run-ts-gate.mjs', [], { allowFail: true });
 

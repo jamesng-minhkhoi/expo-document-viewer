@@ -467,7 +467,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
 
   private func emitLinkOnce(_ action: LinkAction) {
     let now = CACurrentMediaTime()
-    if lastLinkAction == action && now - lastLinkActionTime < 0.25 {
+    if lastLinkAction == action && now - lastLinkActionTime < 0.75 {
       return
     }
     lastLinkAction = action
