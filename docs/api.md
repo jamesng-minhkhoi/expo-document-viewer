@@ -8,7 +8,7 @@ The exact types are in [`src/types.ts`](../src/types.ts).
 |---|---|---|
 | `source` | `{ uri: string }` | A local `file://` URI. Downloading is your job. |
 | `initialPage` | `number` | Zero-based. |
-| `contentInsets` | `{ top, bottom, left, right }` | Let pages scroll under or clear of your own header and bar. On iOS the top inset is not applied when the document opens yet ([known issue](../README.md#known-issues)). |
+| `contentInsets` | `{ top, bottom, left, right }` | Let pages scroll under or clear of your own header and bar. |
 | `minScale`, `maxScale` | `number` | Zoom limits. |
 | `accessibilityLabel`, `accessibilityHint` | `string` | Forwarded to the native view. |
 | `style` | `StyleProp<ViewStyle>` | |
@@ -31,7 +31,7 @@ The exact types are in [`src/types.ts`](../src/types.ts).
 
 | Method | Purpose |
 |---|---|
-| `goToPage(page, animated?)` | Scroll to a page. iOS jumps without animating for now. |
+| `goToPage(page, animated?)` | Scroll until the top of the page sits at the top inset. Reports `onPageChange` once, for that page. Never animates when the user has turned animations off (Reduce Motion on iOS). |
 | `unlock(password)` | Answer `onPasswordRequired`. A wrong password raises `WRONG_PASSWORD` and you can try again. |
 | `search(query, { caseSensitive? })` | Start a search. Results arrive through `onSearchResult`. |
 | `nextMatch()`, `previousMatch()`, `clearSearch()` | Move between matches or clear them. |

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { getImageDimensions } from './lib/jpeg.mjs';
 import { analyzeRegion, decodePng, imageDiffRatio } from './lib/png.mjs';
 import { normalizeTrace, tracesEqual } from './lib/trace.mjs';
+import { VIEWPORT_SHOTS, checkViewport } from './lib/viewport.mjs';
 
 const VALID_ERROR_CODES = new Set([
   'FILE_NOT_FOUND',
@@ -403,6 +404,25 @@ function makeNavAssert(gateId) {
   };
 }
 
+function makeViewportAssert(gateId) {
+  return (ctx) => {
+    const rm = ctx.checkRunMeta(gateId);
+    if (!rm.ok) return { status: rm.status, proof: 'none', detail: rm.reason };
+    if (rm.meta.exitCode !== 0) return { status: 'FAIL', proof: 'interactive', detail: `exitCode=${rm.meta.exitCode}` };
+    const cc = ctx.checkCrash(gateId);
+    if (!cc.ok) return { status: 'FAIL', proof: 'interactive', detail: cc.reason };
+    const files = {};
+    for (const f of ['trace.json', ...VIEWPORT_SHOTS.map((n) => `${n}.png`)]) {
+      const res = ctx.verifyFile(`${gateId}/${f}`);
+      if (!res.ok) return { status: 'FAIL', proof: 'interactive', detail: res.reason };
+      files[f] = res.full;
+    }
+    const reason = checkViewport((f) => files[f], readJson(files['trace.json']));
+    if (reason) return { status: 'FAIL', proof: 'interactive', detail: reason };
+    return { status: 'PASS', proof: 'interactive', detail: 'inset applied at open, goToPage lands below the inset and reports once, next match visible on screen' };
+  };
+}
+
 function makeSearchAssert(gateId) {
   return (ctx) => {
     const rm = ctx.checkRunMeta(gateId);
@@ -578,6 +598,8 @@ const GATES = [
   { id: 'G-ANDROID-NAV', req: 'R2', shipped: true, assert: makeNavAssert('G-ANDROID-NAV') },
   { id: 'G-IOS-SEARCH', req: 'R4', shipped: true, assert: makeSearchAssert('G-IOS-SEARCH') },
   { id: 'G-ANDROID-SEARCH', req: 'R4', shipped: true, assert: makeSearchAssert('G-ANDROID-SEARCH') },
+  { id: 'G-IOS-VIEWPORT', req: 'R2, R4', shipped: true, assert: makeViewportAssert('G-IOS-VIEWPORT') },
+  { id: 'G-ANDROID-VIEWPORT', req: 'R2, R4', shipped: true, assert: makeViewportAssert('G-ANDROID-VIEWPORT') },
   { id: 'G-IOS-LINKS', req: 'R4', shipped: true, assert: makeLinksAssert('G-IOS-LINKS') },
   { id: 'G-ANDROID-LINKS', req: 'R4', shipped: true, assert: makeLinksAssert('G-ANDROID-LINKS') },
   { id: 'G-IOS-LIFECYCLE', req: 'A9.5, A1.5', shipped: true, assert: makeLifecycleAssert('G-IOS-LIFECYCLE') },

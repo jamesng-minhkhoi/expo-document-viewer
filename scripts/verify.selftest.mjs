@@ -63,6 +63,13 @@ const S1A_ITEMS = [
   'unmount-during-load',
 ];
 
+const pageAt = (barY, match = false) =>
+  makePng(200, 1000, (x, y) => {
+    if (y >= barY && y < barY + 40) return [31, 64, 115];
+    if (match && y >= 500 && y < 520 && x >= 40 && x < 100) return [255, 184, 77];
+    return [250, 250, 250];
+  });
+
 function seedValidBaseline(evDir) {
   const cleanTree = { ...sourceTree(ROOT), dirty: false };
   const baseRun = (exitCode = 0, overrides = {}) => ({
@@ -115,6 +122,26 @@ function seedValidBaseline(evDir) {
         { type: 'onFirstPageRendered', ms: 55 },
         { type: 'onPageChange', page: 0, pageCount: 1 },
       ],
+    })
+  );
+
+  // G-IOS-VIEWPORT valid baseline: 200x1000 "screens" at pixelRatio 1, page header bar, one highlighted match
+  const vpDir = path.join(evDir, 'G-IOS-VIEWPORT');
+  fs.mkdirSync(vpDir, { recursive: true });
+  fs.writeFileSync(path.join(vpDir, 'run.json'), JSON.stringify(baseRun(0)));
+  fs.writeFileSync(path.join(vpDir, 'output.log'), 'ok\n');
+  fs.writeFileSync(path.join(vpDir, 'crash-check.json'), JSON.stringify({ processAlive: true, newCrashReports: 0 }));
+  fs.writeFileSync(path.join(vpDir, 'viewport-top-0.png'), pageAt(100));
+  fs.writeFileSync(path.join(vpDir, 'viewport-top-120.png'), pageAt(220));
+  fs.writeFileSync(path.join(vpDir, 'viewport-goto.png'), pageAt(230));
+  fs.writeFileSync(path.join(vpDir, 'viewport-match.png'), pageAt(300, true));
+  fs.writeFileSync(
+    path.join(vpDir, 'trace.json'),
+    JSON.stringify({
+      'viewport-top-0': { pixelRatio: 1 },
+      'viewport-top-120': { pixelRatio: 1 },
+      'viewport-goto': { targetPage: 10, pageEvents: [{ type: 'onPageChange', page: 10, pageCount: 50 }] },
+      'viewport-match': { match: { count: 3, index: 1, done: true } },
     })
   );
 
@@ -205,6 +232,37 @@ function check(name, gateId, expectedStatuses, mutateFn) {
     passed: out.result.status === 'PASS' && out.exitCode === 0,
   });
 }
+
+{
+  const out = withTemp((tmp) => runVerify(tmp, 'G-IOS-VIEWPORT'));
+  cases.push({
+    name: 'baseline-valid-viewport-passes',
+    gateId: 'G-IOS-VIEWPORT',
+    expected: ['PASS'],
+    actual: out.result.status,
+    detail: out.result.detail,
+    passed: out.result.status === 'PASS' && out.exitCode === 0,
+  });
+}
+
+// Things that are right in the events but wrong on screen
+for (const [name, file, png] of [
+  ['viewport-match-off-screen', 'viewport-match.png', () => pageAt(300)],
+  ['viewport-inset-not-applied', 'viewport-top-120.png', () => pageAt(100)],
+  ['viewport-goto-under-header', 'viewport-goto.png', () => pageAt(40)],
+]) {
+  check(name, 'G-IOS-VIEWPORT', ['FAIL'], (tmp) => {
+    fs.writeFileSync(path.join(tmp, 'G-IOS-VIEWPORT', file), png());
+    writeManifest(tmp);
+  });
+}
+check('viewport-goto-reports-passing-pages', 'G-IOS-VIEWPORT', ['FAIL'], (tmp) => {
+  const f = path.join(tmp, 'G-IOS-VIEWPORT/trace.json');
+  const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+  d['viewport-goto'].pageEvents.unshift({ type: 'onPageChange', page: 9, pageCount: 50 });
+  fs.writeFileSync(f, JSON.stringify(d));
+  writeManifest(tmp);
+});
 
 // 1. Wrong hash in manifest
 check('tampered-sha256-hash', 'G-IOS-OPEN', ['FAIL'], (tmp) => {

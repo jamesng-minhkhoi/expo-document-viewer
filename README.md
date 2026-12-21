@@ -79,12 +79,6 @@ Pre-alpha. It runs on an iOS simulator and an Android emulator, and has **not be
 | **Next** | Word, spreadsheets, slides and images, through a converter you host |
 | **Later** | Highlights and notes, form filling, signatures |
 
-### Known issues
-
-- **iOS:** "next match" can scroll past the match, so it ends up off screen.
-- **iOS:** `contentInsets.top` is not applied when a document opens, and `goToPage` doesn't animate.
-- **Android:** search highlights are too dark, and the engine briefly shows its own page label while scrolling.
-
 ## Contribute
 
 Fixing a known issue or trying it on a real phone helps most. Start with [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -64,12 +64,17 @@ From `evidence/REPORT.md` (simulator and emulator runs cap at proof level `inter
 - **Not yet tested:** PDF JavaScript execution check (SDD R-A11), rotation/background state preservation (A2.7), mixed-size visual inspection (A2.8), Android 16 KB page-size check, Android API 28–34 runtime check (only API 36 emulator tested), and encrypted-PDF outlines on Android.
 - **Phase 2+ (converter, image viewer, markup, forms, Rust, npm publish):** Out of scope for this run.
 
-## 6. Found while recording the README demo (not caught by any gate)
+## 6. Found while recording the README demo
 
-Seen on an iOS 26.4 simulator and the API 36 emulator with `demo/night-sky.pdf`. None are fixed yet.
+No gate caught these: the events were right and the screen was wrong. All are fixed, and `G-IOS-VIEWPORT` and `G-ANDROID-VIEWPORT` now measure the screenshots. The old iOS engine fails the new gate.
 
-- **iOS, `nextMatch()` scrolls past the match.** The index advances (2, 3, 4 of 6) but matches on page 5 end up off screen, with page 6 in view. `G-IOS-SEARCH` asserts the index only, so it passes. The gate should also assert that the match is visible.
-- **iOS, `contentInsets.top` at open.** The first page opens partly behind a header of the inset's height. The insets check in S1a measures Android only.
-- **iOS, `goToPage(page, animated)`** ignores `animated` and always jumps.
-- **Android, highlight colors.** The semi-transparent highlight colors render as dark olive over the text.
-- **Android, engine page label.** `androidx.pdf` still shows a small "3 / 6" label while scrolling with fast scroll hidden (first noted in `evidence/G-S1A/hide-chrome-check.json`).
+| Platform | Problem | Fix | Checked by |
+|---|---|---|---|
+| iOS | `nextMatch()` scrolled past the match | Scroll offset is computed from the match and the insets, not with `PDFView.go(to:)` | viewport gate |
+| iOS | `contentInsets.top` not applied at open | Same offset helper on the first page | viewport gate |
+| iOS, Android | `goToPage(page, animated)` always jumped | Own 0.35 s animation; long jumps start near the target | recording, by eye |
+| Android | `goToPage` centered the page, and reported the page before it | Page top is aligned to the inset; pages only behind the header are not "current" | viewport gate |
+| Android | Highlights rendered dark olive | Opaque colors, because `PdfView` multiplies them onto the page | viewport gate (current match) |
+| Android | The engine's "3 / 6" label showed while scrolling | Label is moved off screen | screenshots, by eye |
+
+A document shorter than the screen is still centered by both engines, so `contentInsets.top` moves it by half the inset.

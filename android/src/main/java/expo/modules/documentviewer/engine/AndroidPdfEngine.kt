@@ -1,5 +1,8 @@
 package expo.modules.documentviewer.engine
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Color
 import android.net.Uri
@@ -9,6 +12,7 @@ import android.util.SparseArray
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import androidx.pdf.Highlight
 import androidx.pdf.PdfDocument
@@ -31,6 +35,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -86,6 +91,14 @@ class AndroidPdfEngine(
   private var searchIndex: Int = -1
   private var searchActive = false
 
+  private var scrollAnimator: ValueAnimator? = null
+
+  /** True from the start of a programmatic jump until it, or its animation, ends. */
+  private var programmaticScroll = false
+
+  /** A page PdfView could not scroll to yet because it is still measuring pages; aligned on arrival. */
+  private var pendingAlignPage: Int = -1
+
   private val firstContentListener = object : PdfView.OnFirstContentLoadListener {
     override fun onFirstContentLoad() {
       val id = currentOpenId
@@ -102,7 +115,7 @@ class AndroidPdfEngine(
       Trace.endSection()
 
       listener.onFirstPageRendered(id, elapsedMs)
-      val page = pdfView.firstVisiblePage.coerceIn(0, max(0, doc.pageCount - 1))
+      val page = currentPage(doc.pageCount)
       lastReportedPage = page
       listener.onPageChange(id, page, doc.pageCount)
     }
@@ -119,8 +132,14 @@ class AndroidPdfEngine(
       val doc = activeDocument ?: return
       if (destroyed.get()) return
       // Avoid emitting onPageChange before onFirstPageRendered for the initial open (SDD 8.2 rule 2).
-      if (!waitingForFirstPage) {
-        val clamped = firstVisiblePage.coerceIn(0, max(0, doc.pageCount - 1))
+      // Pages passed during a programmatic scroll are not reported.
+      val pending = pendingAlignPage
+      if (pending >= 0 && !programmaticScroll && isPageVisible(pending)) {
+        pendingAlignPage = -1
+        alignPageTop(pending)
+      }
+      if (!waitingForFirstPage && !programmaticScroll && pendingAlignPage < 0) {
+        val clamped = currentPage(doc.pageCount)
         if (clamped != lastReportedPage) {
           lastReportedPage = clamped
           listener.onPageChange(id, clamped, doc.pageCount)
@@ -210,7 +229,14 @@ class AndroidPdfEngine(
     pdfView.addOnSelectionChangedListener(selectionListener)
     pdfView.setLinkClickListener(linkClickListener)
 
+    // The page-number label is still drawn while scrolling with ALWAYS_HIDE; the host owns page UI, so park it off screen.
+    pdfView.fastScrollPageIndicatorMarginEnd = -OFFSCREEN_PX
+
     pdfView.setOnTouchListener { _: View, event: MotionEvent ->
+      if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+        pendingAlignPage = -1
+        stopScrollAnimation()
+      }
       tapDetector.onTouchEvent(event)
       false
     }
@@ -274,6 +300,7 @@ class AndroidPdfEngine(
     pendingPasswordFile = null
     cachedOutline = emptyList()
     lastReportedPage = -1
+    pendingAlignPage = -1
     waitingForFirstPage = false
     firstPageListenerFired = false
     openStartElapsedNanos = SystemClock.elapsedRealtimeNanos()
@@ -391,7 +418,7 @@ class AndroidPdfEngine(
       firstPageListenerFired = false
       pdfView.pdfDocument = doc
       if (initialPage > 0 && initialPage < doc.pageCount) {
-        pdfView.scrollToPage(initialPage)
+        jumpToPage(initialPage)
       }
       // SDD section 8.2 rule 2: onLoad -> onFirstPageRendered -> onPageChange(0)
       listener.onLoad(id, metadata)
@@ -407,14 +434,98 @@ class AndroidPdfEngine(
 
   // MARK: - Navigation & Outline
 
-  fun goToPage(page: Int, @Suppress("UNUSED_PARAMETER") animated: Boolean) {
+  fun goToPage(page: Int, animated: Boolean) {
     val doc = activeDocument ?: return
     val id = currentOpenId
     if (destroyed.get() || page < 0 || page >= doc.pageCount) return
-    pdfView.scrollToPage(page)
+    scroll(animated) { jumpToPage(page) }
     if (lastReportedPage != page) {
       lastReportedPage = page
       listener.onPageChange(id, page, doc.pageCount)
+    }
+  }
+
+  /** PdfView.scrollToPage centers the page; put its top edge at the content inset instead, as on iOS. */
+  private fun jumpToPage(page: Int) {
+    pdfView.scrollToPage(page)
+    if (isPageVisible(page)) {
+      alignPageTop(page)
+    } else {
+      pendingAlignPage = page
+    }
+  }
+
+  private fun isPageVisible(page: Int): Boolean {
+    val first = pdfView.firstVisiblePage
+    return page >= first && page < first + pdfView.visiblePagesCount
+  }
+
+  private fun alignPageTop(page: Int) {
+    val top = pdfView.pdfToViewPoint(PdfPoint(page, 0f, 0f))?.y ?: return
+    pdfView.scrollBy(0, top.roundToInt() - pdfView.paddingTop)
+  }
+
+  /** The first page with something below the top inset; pages only behind the host's header do not count. */
+  private fun currentPage(pageCount: Int): Int {
+    var page = pdfView.firstVisiblePage
+    val last = page + pdfView.visiblePagesCount - 1
+    while (page < last) {
+      val nextTop = pdfView.pdfToViewPoint(PdfPoint(page + 1, 0f, 0f))?.y ?: break
+      if (nextTop > pdfView.paddingTop + PAGE_EDGE_TOLERANCE_PX) break
+      page++
+    }
+    return page.coerceIn(0, max(0, pageCount - 1))
+  }
+
+  /**
+   * PdfView only jumps. To animate, let it jump to find the destination, then return to the start
+   * (or near the destination for long distances) and scroll there within the same frame.
+   */
+  private fun scroll(animated: Boolean, onEnd: () -> Unit = {}, jump: () -> Unit) {
+    stopScrollAnimation()
+    pendingAlignPage = -1
+    programmaticScroll = true
+    val from = pdfView.scrollY
+    jump()
+    val to = pdfView.scrollY
+    if (!animated || from == to || !pdfView.isAttachedToWindow || !ValueAnimator.areAnimatorsEnabled()) {
+      programmaticScroll = false
+      onEnd()
+      return
+    }
+    val maxTravel = (pdfView.height * 1.5f).roundToInt()
+    val start = if (abs(to - from) <= maxTravel) from else if (to > from) to - maxTravel else to + maxTravel
+    val animator = ValueAnimator.ofInt(start, to)
+    animator.duration = SCROLL_DURATION_MS
+    animator.interpolator = DecelerateInterpolator(1.5f)
+    animator.addUpdateListener { pdfView.scrollTo(pdfView.scrollX, it.animatedValue as Int) }
+    animator.addListener(object : AnimatorListenerAdapter() {
+      override fun onAnimationEnd(animation: Animator) {
+        if (scrollAnimator !== animation) return
+        scrollAnimator = null
+        programmaticScroll = false
+        onEnd()
+      }
+    })
+    scrollAnimator = animator
+    pdfView.scrollTo(pdfView.scrollX, start)
+    animator.start()
+  }
+
+  private fun stopScrollAnimation() {
+    val running = scrollAnimator ?: return
+    scrollAnimator = null
+    programmaticScroll = false
+    running.cancel()
+  }
+
+  private fun reportVisiblePage() {
+    val doc = activeDocument ?: return
+    if (destroyed.get() || waitingForFirstPage) return
+    val page = currentPage(doc.pageCount)
+    if (page != lastReportedPage) {
+      lastReportedPage = page
+      listener.onPageChange(currentOpenId, page, doc.pageCount)
     }
   }
 
@@ -523,10 +634,10 @@ class AndroidPdfEngine(
     }
   }
 
-  private fun applySearchHighlights() {
+  private fun applySearchHighlights(animated: Boolean = false) {
     val highlights = ArrayList<Highlight>()
     searchMatches.forEachIndexed { idx, match ->
-      val color = if (idx == searchIndex) Color.argb(140, 255, 165, 0) else Color.argb(90, 255, 255, 0)
+      val color = if (idx == searchIndex) CURRENT_MATCH_COLOR else MATCH_COLOR
       for (rect in match.bounds.bounds) {
         highlights.add(Highlight(PdfRect(match.page, rect), color))
       }
@@ -535,16 +646,18 @@ class AndroidPdfEngine(
     if (searchIndex in searchMatches.indices) {
       val current = searchMatches[searchIndex]
       val firstRect = current.bounds.bounds.firstOrNull()
-      if (firstRect != null) {
-        pdfView.scrollToPosition(PdfPoint(current.page, firstRect.left, firstRect.top))
-      } else {
-        pdfView.scrollToPage(current.page)
+      scroll(animated, onEnd = { reportVisiblePage() }) {
+        if (firstRect != null) {
+          pdfView.scrollToPosition(PdfPoint(current.page, firstRect.left, firstRect.top))
+        } else {
+          jumpToPage(current.page)
+        }
       }
     }
   }
 
   private fun focusCurrentMatch() {
-    applySearchHighlights()
+    applySearchHighlights(animated = true)
     listener.onSearchResult(
       currentOpenId,
       SearchUpdate(count = searchMatches.size, index = searchIndex, done = true)
@@ -560,6 +673,7 @@ class AndroidPdfEngine(
   }
 
   private fun closeCurrentDocument() {
+    stopScrollAnimation()
     pdfView.pdfDocument = null
     activeDocument?.let { doc ->
       scope.launch { runCatching { doc.close() } }
@@ -574,6 +688,7 @@ class AndroidPdfEngine(
     if (!destroyed.compareAndSet(false, true)) return
     currentOpenId = openIdCounter.incrementAndGet()
     cancelSearchInternal()
+    stopScrollAnimation()
     openJob?.cancel()
     pdfView.removeOnFirstContentLoadListener(firstContentListener)
     pdfView.removeOnViewportChangedListener(viewportListener)
@@ -587,5 +702,17 @@ class AndroidPdfEngine(
     if (docToClose != null) {
       Thread { runCatching { docToClose.close() } }.start()
     }
+  }
+
+  private companion object {
+    /** Rounding slack when comparing a page edge with the inset. */
+    private const val PAGE_EDGE_TOLERANCE_PX = 2f
+
+    const val SCROLL_DURATION_MS = 350L
+    const val OFFSCREEN_PX = 10_000
+
+    // Opaque on purpose: PdfView multiplies highlights onto the page, so alpha darkens them.
+    val MATCH_COLOR = Color.rgb(255, 240, 140)
+    val CURRENT_MATCH_COLOR = Color.rgb(255, 184, 77)
   }
 }

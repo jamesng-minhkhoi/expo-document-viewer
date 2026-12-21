@@ -55,6 +55,17 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
   private var lastSearchEmitTime: CFTimeInterval = 0
   private var pendingSearchFlush = false
 
+  // Programmatic scrolling
+  private var scrollLink: CADisplayLink?
+  private var scrollStartTime: CFTimeInterval = 0
+  private var scrollFrom: CGPoint = .zero
+  private var scrollTo: CGPoint = .zero
+  private var scrollCompletion: (() -> Void)?
+  private static let scrollDuration: CFTimeInterval = 0.35
+
+  private static let matchColor = UIColor(red: 1.0, green: 0.94, blue: 0.55, alpha: 1.0)
+  private static let currentMatchColor = UIColor(red: 1.0, green: 0.72, blue: 0.3, alpha: 1.0)
+
   private var tapGesture: UITapGestureRecognizer?
   private var pendingTapLink: LinkAction?
   private var lastLinkAction: LinkAction?
@@ -123,8 +134,13 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
   }
 
   public func setContentInsets(_ insets: EdgeInsetsValue) {
+    let topDelta = CGFloat(insets.top - contentInsets.top)
     self.contentInsets = insets
     applyContentInsets()
+    // Keep the same content under the header when the host changes its inset on an open document.
+    if topDelta != 0, document != nil, !waitingForFirstPage, let sv = findInternalScrollView(in: pdfView) {
+      sv.contentOffset = clampedOffset(CGPoint(x: sv.contentOffset.x, y: sv.contentOffset.y - topDelta), in: sv)
+    }
   }
 
   public func setAccessibility(label: String?, hint: String?) {
@@ -155,6 +171,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     let currentOpenId = openId
 
     cancelSearchInternal(emitClear: false)
+    stopScrollAnimation()
     stopDisplayLink()
     lockedDocument = nil
     document?.delegate = nil
@@ -277,11 +294,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     applyContentInsets()
     pdfView.autoScales = true
 
-    if initialPage > 0 && initialPage < doc.pageCount, let p = doc.page(at: initialPage) {
-      pdfView.go(to: p)
-    } else if let first = doc.page(at: 0) {
-      pdfView.go(to: first)
-    }
+    scrollToInitialPage()
 
     isAttachingDocument = false
 
@@ -299,10 +312,9 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     guard !isDestroyed, let doc = document else { return }
     guard pageIndex >= 0, pageIndex < doc.pageCount, let page = doc.page(at: pageIndex) else { return }
     let currentOpenId = openId
-    pdfView.go(to: page)
-    // Emit deterministically if PDFViewPageChanged notification is coalesced/suppressed.
-    let actual = currentPageIndex()
-    if actual == pageIndex && lastReportedPage != pageIndex {
+    scroll(to: page, rect: nil, animated: animated)
+    // Report the destination once, up front; pages passed on the way are not reported.
+    if lastReportedPage != pageIndex {
       lastReportedPage = pageIndex
       savedPageIndex = pageIndex
       listener?.engineDidChangePage(openId: currentOpenId, page: pageIndex, pageCount: doc.pageCount)
@@ -391,13 +403,109 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
 
   private func focusCurrentMatch() {
     guard searchIndex >= 0, searchIndex < searchMatches.count else { return }
-    let sel = searchMatches[searchIndex]
-    pdfView.setCurrentSelection(sel, animate: true)
-    pdfView.go(to: sel)
+    applySearchHighlights()
+    scroll(to: searchMatches[searchIndex], animated: true)
     listener?.engineDidEmitSearchResult(
       openId: openId,
       update: SearchUpdate(count: searchMatches.count, index: searchIndex, done: true)
     )
+  }
+
+  private func applySearchHighlights() {
+    for (i, match) in searchMatches.enumerated() {
+      match.color = i == searchIndex ? Self.currentMatchColor : Self.matchColor
+    }
+    pdfView.highlightedSelections = searchMatches
+  }
+
+  private func scroll(to selection: PDFSelection, animated: Bool) {
+    guard let page = selection.pages.first else { return }
+    scroll(to: page, rect: selection.bounds(for: page), animated: animated) { [weak self] in
+      self?.handlePageChanged()
+    }
+  }
+
+  // MARK: - Programmatic scrolling
+  //
+  // PDFView.go(to:) ignores the content insets we set on its scroll view, so it can leave the destination
+  // under the host's header or off screen. These helpers compute the offset themselves.
+
+  /// Puts the top of `page` just below the top inset, or `rect` (page space) a third of the way down the visible area.
+  private func scroll(to page: PDFPage, rect: CGRect?, animated: Bool, completion: (() -> Void)? = nil) {
+    guard let sv = findInternalScrollView(in: pdfView) else { return }
+    stopScrollAnimation()
+    sv.setContentOffset(sv.contentOffset, animated: false) // stop any deceleration
+    pdfView.layoutIfNeeded()
+
+    let target = pdfView.convert(rect ?? page.bounds(for: pdfView.displayBox), from: page)
+    let inset = sv.contentInset
+    let visibleHeight = max(0, sv.bounds.height - inset.top - inset.bottom)
+    let gap = rect == nil ? 0 : visibleHeight / 3
+    var offset = sv.contentOffset
+    offset.y += target.minY - inset.top - gap
+    if rect != nil && (target.minX < 0 || target.maxX > sv.bounds.width) {
+      offset.x += target.midX - sv.bounds.width / 2
+    }
+    offset = clampedOffset(offset, in: sv)
+
+    guard animated, !UIAccessibility.isReduceMotionEnabled, containerView.window != nil else {
+      sv.contentOffset = offset
+      completion?()
+      return
+    }
+    // Long jumps start nearby, so the motion shows direction without flying past every page.
+    var from = sv.contentOffset
+    let maxTravel = sv.bounds.height * 1.5
+    if abs(offset.y - from.y) > maxTravel {
+      from.y = offset.y + (offset.y > from.y ? -maxTravel : maxTravel)
+      from = clampedOffset(from, in: sv)
+    }
+    scrollFrom = from
+    scrollTo = offset
+    scrollCompletion = completion
+    scrollStartTime = CACurrentMediaTime()
+    let link = CADisplayLink(target: self, selector: #selector(onScrollTick))
+    link.add(to: .main, forMode: .common)
+    scrollLink = link
+  }
+
+  @objc private func onScrollTick() {
+    guard !isDestroyed, let sv = findInternalScrollView(in: pdfView), !sv.isTracking else {
+      stopScrollAnimation() // the user took over
+      return
+    }
+    let t = min(1, (CACurrentMediaTime() - scrollStartTime) / Self.scrollDuration)
+    let eased = CGFloat(1 - pow(1 - t, 3))
+    sv.contentOffset = CGPoint(
+      x: scrollFrom.x + (scrollTo.x - scrollFrom.x) * eased,
+      y: scrollFrom.y + (scrollTo.y - scrollFrom.y) * eased
+    )
+    if t >= 1 {
+      let done = scrollCompletion
+      stopScrollAnimation()
+      done?()
+    }
+  }
+
+  private func stopScrollAnimation() {
+    scrollLink?.invalidate()
+    scrollLink = nil
+    scrollCompletion = nil
+  }
+
+  private func clampedOffset(_ offset: CGPoint, in sv: UIScrollView) -> CGPoint {
+    let inset = sv.contentInset
+    let maxX = max(-inset.left, sv.contentSize.width + inset.right - sv.bounds.width)
+    let maxY = max(-inset.top, sv.contentSize.height + inset.bottom - sv.bounds.height)
+    return CGPoint(
+      x: min(max(offset.x, -inset.left), maxX),
+      y: min(max(offset.y, -inset.top), maxY)
+    )
+  }
+
+  private func scrollToInitialPage() {
+    guard let doc = document, let page = doc.page(at: min(initialPage, max(0, doc.pageCount - 1))) else { return }
+    scroll(to: page, rect: nil, animated: false)
   }
 
   // MARK: - PDFDocumentDelegate
@@ -411,11 +519,13 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
         return
       }
       self.searchMatches.append(instance)
-      self.pdfView.highlightedSelections = self.searchMatches
-      if self.searchIndex == -1 {
+      let isFirst = self.searchIndex == -1
+      if isFirst {
         self.searchIndex = 0
-        self.pdfView.setCurrentSelection(instance, animate: false)
-        self.pdfView.go(to: instance)
+      }
+      self.applySearchHighlights()
+      if isFirst {
+        self.scroll(to: instance, animated: false)
       }
       let now = CACurrentMediaTime()
       if now - self.lastSearchEmitTime >= 0.1 {
@@ -544,7 +654,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
   }
 
   @objc private func handlePageChanged() {
-    guard !isDestroyed, !isAttachingDocument, !waitingForFirstPage, let doc = document else { return }
+    guard scrollLink == nil, !isDestroyed, !isAttachingDocument, !waitingForFirstPage, let doc = document else { return }
     let idx = currentPageIndex()
     if idx != lastReportedPage {
       lastReportedPage = idx
@@ -597,6 +707,8 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     let targetIdx = min(initialPage, max(0, doc.pageCount - 1))
     let hasTarget = visible.contains { doc.index(for: $0) == targetIdx }
     if hasTarget || !visible.isEmpty {
+      // Page sizes and scale settle during layout, so place the first page again before reporting it.
+      scrollToInitialPage()
       waitingForFirstPage = false
       stopDisplayLink()
 
@@ -627,6 +739,9 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
       right: CGFloat(contentInsets.right)
     )
     if let scrollView = findInternalScrollView(in: pdfView) {
+      // The host owns the insets; don't let UIKit add the safe area on top of them.
+      scrollView.contentInsetAdjustmentBehavior = .never
+      guard scrollView.contentInset != insets else { return }
       scrollView.contentInset = insets
       scrollView.scrollIndicatorInsets = insets
     }
@@ -651,7 +766,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
       pdfView.scaleFactor = scale
     }
     if let page = doc.page(at: idx) {
-      pdfView.go(to: page)
+      scroll(to: page, rect: nil, animated: false)
     }
   }
 
@@ -673,6 +788,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     isDestroyed = true
     openId += 1
     cancelSearchInternal(emitClear: false)
+    stopScrollAnimation()
     stopDisplayLink()
     endOpenSignpost()
     NotificationCenter.default.removeObserver(self)

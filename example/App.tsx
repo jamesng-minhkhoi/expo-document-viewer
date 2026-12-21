@@ -40,7 +40,11 @@ type ScenarioName =
   | 'mixed'
   | 'insets-zero'
   | 'insets-top-120'
-  | 'selection';
+  | 'selection'
+  | 'viewport-top-0'
+  | 'viewport-top-120'
+  | 'viewport-match'
+  | 'viewport-goto';
 
 type TraceEvent =
   | ({ type: 'onLoad' } & LoadEvent)
@@ -80,6 +84,10 @@ function parseScenarioFromUrl(url: string | null): ScenarioName | null {
     'insets-zero',
     'insets-top-120',
     'selection',
+    'viewport-top-0',
+    'viewport-top-120',
+    'viewport-match',
+    'viewport-goto',
   ];
   return valid.includes(name) ? name : 'home';
 }
@@ -165,6 +173,10 @@ export default function App() {
       {scenario === 'mixed' && <MixedScenario uri={fixtures['mixed-sizes.pdf']} />}
       {scenario === 'insets-zero' && <InsetsScenario uri={fixtures['single-page.pdf']} topInset={0} name="insets-zero" />}
       {scenario === 'insets-top-120' && <InsetsScenario uri={fixtures['single-page.pdf']} topInset={120} name="insets-top-120" />}
+      {scenario === 'viewport-top-0' && <InsetsScenario uri={fixtures['fifty-pages.pdf']} topInset={0} name="viewport-top-0" />}
+      {scenario === 'viewport-top-120' && <InsetsScenario uri={fixtures['fifty-pages.pdf']} topInset={120} name="viewport-top-120" />}
+      {scenario === 'viewport-match' && <ViewportScenario uri={fixtures['fifty-pages.pdf']} name="viewport-match" />}
+      {scenario === 'viewport-goto' && <ViewportScenario uri={fixtures['fifty-pages.pdf']} name="viewport-goto" />}
       {scenario === 'selection' && <SelectionScenario uri={fixtures['single-page.pdf']} />}
     </View>
   );
@@ -913,6 +925,66 @@ function InsetsScenario({ uri, topInset, name }: { uri: string; topInset: number
   );
 }
 
+const VIEWPORT_INSET = 120;
+const VIEWPORT_TARGET_PAGE = 10;
+
+/** Covers the inset with an opaque bar, so anything scrolled under the host's header is invisible in the screenshot. */
+function ViewportScenario({ uri, name }: { uri: string; name: 'viewport-match' | 'viewport-goto' }) {
+  const ref = useRef<DocumentViewHandle>(null);
+  const events = useRef<TraceEvent[]>([]);
+  const started = useRef(false);
+  const stepped = useRef(false);
+  const result = useRef<SearchResultEvent | null>(null);
+
+  const finish = useCallback(async () => {
+    await delay(1200);
+    await writeResultJson(name, {
+      scenario: name,
+      platform: Platform.OS,
+      insetDp: VIEWPORT_INSET,
+      pixelRatio: PixelRatio.get(),
+      targetPage: VIEWPORT_TARGET_PAGE,
+      pageEvents: events.current,
+      match: result.current,
+    });
+  }, [name]);
+
+  return (
+    <View style={styles.full}>
+      <DocumentView
+        ref={ref}
+        source={{ uri }}
+        contentInsets={{ top: VIEWPORT_INSET, bottom: 0, left: 0, right: 0 }}
+        style={styles.viewer}
+        onFirstPageRendered={async () => {
+          await delay(600);
+          started.current = true;
+          if (name === 'viewport-goto') {
+            ref.current?.goToPage(VIEWPORT_TARGET_PAGE);
+            await finish();
+          } else {
+            ref.current?.search(SEARCH_TERM);
+          }
+        }}
+        onPageChange={(e) => {
+          if (started.current) events.current.push({ type: 'onPageChange', ...e });
+        }}
+        onSearchResult={(e) => {
+          result.current = e;
+          if (e.done && !stepped.current) {
+            stepped.current = true;
+            setTimeout(() => {
+              ref.current?.nextMatch();
+              void finish();
+            }, 300);
+          }
+        }}
+      />
+      <View style={styles.viewportBar} />
+    </View>
+  );
+}
+
 function SelectionScenario({ uri }: { uri: string }) {
   const ref = useRef<DocumentViewHandle>(null);
   const [status, setStatus] = useState('READY');
@@ -983,6 +1055,7 @@ const styles = StyleSheet.create({
   headerBtn: { fontSize: 14, color: '#1e4073', fontWeight: '600' },
   headerBadge: { fontSize: 11, fontWeight: '700', color: '#1e4073', paddingHorizontal: 6, paddingVertical: 2, backgroundColor: '#dbeafe', borderRadius: 4 },
   floatingBadge: { position: 'absolute', bottom: 16, right: 16, fontSize: 11, fontWeight: '700', color: '#ffffff', backgroundColor: '#1e4073', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 },
+  viewportBar: { position: 'absolute', top: 0, left: 0, right: 0, height: VIEWPORT_INSET, backgroundColor: '#d1d5db' },
   selectionBar: { position: 'absolute', bottom: 16, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   selectionBtn: { backgroundColor: '#1e4073', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
   selectionBtnText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
