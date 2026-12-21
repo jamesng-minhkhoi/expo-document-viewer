@@ -11,7 +11,7 @@
     },
     {
       "type": "onFirstPageRendered",
-      "ms": 49.39
+      "ms": 19.35
     },
     {
       "type": "onPageChange",
@@ -31,43 +31,43 @@
       "title": "Chapter 1"
     },
     {
-      "page": 2,
       "title": "Chapter 2",
       "children": [
         {
-          "children": [],
           "page": 3,
-          "title": "Section 2.1"
+          "title": "Section 2.1",
+          "children": []
         }
-      ]
+      ],
+      "page": 2
     },
     {
-      "page": 4,
       "title": "Chapter 3",
-      "children": []
+      "children": [],
+      "page": 4
     }
   ],
   "compressedOutline": [
     {
-      "title": "Compressed Ch 1",
+      "children": [],
       "page": 0,
-      "children": []
+      "title": "Compressed Ch 1"
     },
     {
-      "title": "Compressed Ch 2",
-      "page": 2,
       "children": [
         {
           "title": "Compressed Sec 2.1",
           "page": 3,
           "children": []
         }
-      ]
+      ],
+      "page": 2,
+      "title": "Compressed Ch 2"
     },
     {
-      "title": "Compressed Ch 3",
+      "children": [],
       "page": 3,
-      "children": []
+      "title": "Compressed Ch 3"
     }
   ],
   "compressedOutlineRoots": 3,

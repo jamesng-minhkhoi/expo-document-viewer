@@ -51,5 +51,18 @@
       "index": 1,
       "done": true
     }
+  },
+  "viewport-match-same-page": {
+    "scenario": "viewport-match-same-page",
+    "platform": "android",
+    "insetDp": 120,
+    "pixelRatio": 2.625,
+    "targetPage": 10,
+    "pageEvents": [],
+    "match": {
+      "count": 100,
+      "index": 1,
+      "done": true
+    }
   }
 }

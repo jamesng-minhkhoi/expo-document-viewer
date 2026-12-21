@@ -41,6 +41,26 @@
       "passed": true
     },
     {
+      "name": "viewport-current-match-color-not-moved",
+      "gateId": "G-IOS-VIEWPORT",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "nextMatch did not move the current-match color down the page (current {\"count\":1200,\"topY\":400}, other {\"count\":1200,\"topY\":440})",
+      "passed": true
+    },
+    {
+      "name": "viewport-current-match-not-marked",
+      "gateId": "G-IOS-VIEWPORT",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "nextMatch did not move the current-match color down the page (current {\"count\":0,\"topY\":null}, other {\"count\":2400,\"topY\":400})",
+      "passed": true
+    },
+    {
       "name": "viewport-goto-under-header",
       "gateId": "G-IOS-VIEWPORT",
       "expected": [
@@ -202,6 +222,6 @@
       "passed": true
     }
   ],
-  "passedCount": 20,
-  "totalCount": 20
+  "passedCount": 22,
+  "totalCount": 22
 }

@@ -2,6 +2,8 @@ PASS baseline-valid-open-passes actual=PASS (firstPageMs=42ms, nonWhite=34.4%, d
 PASS baseline-valid-viewport-passes actual=PASS (inset applied at open, goToPage lands below the inset and reports once, next match visible on screen)
 PASS viewport-match-off-screen actual=FAIL (current match is not visible on screen after nextMatch (0 highlight pixels))
 PASS viewport-inset-not-applied actual=FAIL (contentInsets.top=120 moved the page 0px, expected 120px)
+PASS viewport-current-match-color-not-moved actual=FAIL (nextMatch did not move the current-match color down the page (current {"count":1200,"topY":400}, other {"count":1200,"topY":440}))
+PASS viewport-current-match-not-marked actual=FAIL (nextMatch did not move the current-match color down the page (current {"count":0,"topY":null}, other {"count":2400,"topY":400}))
 PASS viewport-goto-under-header actual=FAIL (goToPage left the page header at 40px, expected near 220px)
 PASS viewport-goto-reports-passing-pages actual=FAIL (goToPage(10) must report that page once, got [9,10])
 PASS tampered-sha256-hash actual=FAIL (SHA256 mismatch for G-IOS-OPEN/output.log: expected dc51b8c96c2d..., got cedfae0c86c2...)

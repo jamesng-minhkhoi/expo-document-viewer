@@ -1,17 +1,17 @@
 {
   "command": "node scripts/run-android-gates.mjs nav",
   "cwd": "~/Documents/GitHub/edv-fix",
-  "startedAt": "2026-12-21T20:12:56.757Z",
-  "endedAt": "2026-12-21T20:13:01.827Z",
+  "startedAt": "2026-12-21T20:26:06.165Z",
+  "endedAt": "2026-12-21T20:26:11.176Z",
   "exitCode": 0,
-  "gitSha": "509408679d97ef2eeb57bceb60d69292bb43de14",
+  "gitSha": "4d078fe1877ef2300a82c2a5d13f362dfcac38fd",
   "sourceTree": {
     "trees": {
       "src": "c43ac5a6b4e06e3c82d88e02e4382f56f43cbbd2",
-      "ios": "f12bb73c8eda14adbe2549035fd72634b05f8c95",
+      "ios": "f95f9dc54f060fbff2db5458529b15f23fa41406",
       "android": "733cde2e97c74e5bdf931cee9571f43d7f12e928",
       "plugin": "e597196a07e4769b6670d07cb4a7584e36b91bad",
-      "example": "5da051477e83d5849877274f729a3fe456141537",
+      "example": "0a5091e107ed045bdb45b512378d0d50c90ca395",
       "conformance/fixtures": "7bc6a46c8e5f9cd9341609ed4704fa27a7b20362",
       "package.json": "4b216bdda3e4a7f53556d0d95ceb30af249fb0a4"
     },

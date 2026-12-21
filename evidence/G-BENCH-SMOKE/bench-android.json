@@ -5,28 +5,28 @@
   "device": "Android Emulator (API 36 arm64)",
   "osVersion": "36",
   "buildType": "debug",
-  "recordedAt": "2026-12-21T20:13:24.881Z",
+  "recordedAt": "2026-12-21T20:26:34.505Z",
   "scenarios": [
     {
       "name": "open-cold",
       "fixture": "single-page.pdf",
       "unit": "ms",
       "samples": [
-        288.15
+        290.18
       ],
-      "p50": 288.15,
-      "p90": 288.15
+      "p50": 290.18,
+      "p90": 290.18
     },
     {
       "name": "open-warm",
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        287.68,
-        263.61
+        270.8,
+        251.29
       ],
-      "p50": 263.61,
-      "p90": 287.68
+      "p50": 251.29,
+      "p90": 270.8
     },
     {
       "name": "scroll-to-end-and-back",
@@ -67,10 +67,10 @@
       "fixture": "hundred-pages.pdf",
       "unit": "ms",
       "samples": [
-        46
+        35
       ],
-      "p50": 46,
-      "p90": 46,
+      "p50": 35,
+      "p90": 35,
       "memoryMb": null
     },
     {
@@ -78,10 +78,10 @@
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        22
+        21
       ],
-      "p50": 22,
-      "p90": 22
+      "p50": 21,
+      "p90": 21
     }
   ]
 }
