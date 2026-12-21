@@ -1,0 +1,6 @@
+{
+  "corrupt": "CORRUPT",
+  "zeroByte": "CORRUPT",
+  "notAPdf": "NOT_A_PDF",
+  "missing": "FILE_NOT_FOUND"
+}

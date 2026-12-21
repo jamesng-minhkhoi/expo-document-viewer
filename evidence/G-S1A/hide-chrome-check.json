@@ -1,0 +1,10 @@
+{
+  "inspectedScreenshot": "evidence/G-ANDROID-OPEN/screenshot.png",
+  "additionalObservedScreenshot": "evidence/G-ANDROID-LINKS/screenshot.png",
+  "method": "Direct PdfView hosting with FastScrollVisibility.ALWAYS_HIDE; inspected static screenshot at rest (G-ANDROID-OPEN/screenshot.png) and post-scroll screenshot (G-ANDROID-LINKS/screenshot.png).",
+  "observedEngineToolbar": false,
+  "observedFastScrollIndicatorAtRest": false,
+  "observedTransientPageIndicatorOnScroll": true,
+  "observedHostAppHeaderOnlyAtRest": true,
+  "note": "At rest there is no engine toolbar, toolbox FAB, or fast-scroll thumb. Note: during programmatic GoTo scroll in G-ANDROID-LINKS/screenshot.png, androidx.pdf briefly rendered a small \"3 / 5\" page-number label along the right edge."
+}

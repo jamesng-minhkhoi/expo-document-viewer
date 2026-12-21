@@ -1,10 +1,22 @@
 {
   "command": "node scripts/run-android-gates.mjs nav",
   "cwd": "/Users/khoinguyen/Documents/GitHub/edv-build",
-  "startedAt": "2026-12-21T17:59:34.479Z",
-  "endedAt": "2026-12-21T17:59:46.331Z",
+  "startedAt": "2026-12-21T18:33:04.931Z",
+  "endedAt": "2026-12-21T18:33:10.390Z",
   "exitCode": 0,
-  "gitSha": "76077c81cef8ea95853e1c8dd4afc6887dd17431",
+  "gitSha": "35a5901f7c25adcd69dee4e6e472141c884ad826",
+  "sourceTree": {
+    "trees": {
+      "src": "c43ac5a6b4e06e3c82d88e02e4382f56f43cbbd2",
+      "ios": "0d7ef016fde353283d272aa8aed42540e8e13490",
+      "android": "878bbff8bbc9297b476a0109add92a3c299c73fd",
+      "plugin": "ee660532351a4bbc21f056a64667b68ae161ab2b",
+      "example": "0af1887a10e3648ecb256932f499ddd92abb5059",
+      "conformance/fixtures": "7bc6a46c8e5f9cd9341609ed4704fa27a7b20362",
+      "package.json": "0733bcf1dd89b971c63599d678fef00925a329ae"
+    },
+    "dirty": false
+  },
   "toolVersions": {
     "node": "v22.17.0",
     "android": {

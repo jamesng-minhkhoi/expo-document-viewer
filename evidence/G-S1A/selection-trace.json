@@ -1,0 +1,18 @@
+{
+  "attemptedLongPress": {
+    "x": 432,
+    "y": 1006,
+    "durationMs": 1200,
+    "screenWidth": 1080,
+    "screenHeight": 2400
+  },
+  "screenshot": "evidence/G-S1A/selection.png",
+  "runtimeResult": {
+    "scenario": "selection",
+    "platform": "android",
+    "reason": "poll-after-event",
+    "hasSelectionEvent": true,
+    "selectedText": "EDV_SINGLE_PAGE_OK",
+    "selectedLength": 18
+  }
+}

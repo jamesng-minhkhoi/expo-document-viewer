@@ -1,1 +1,6 @@
-Recorded G-PARITY-TRACE at 2026-12-21T18:01:35Z (node scripts/verify.mjs --only G-PARITY-TRACE)
+openTrace: EQUAL (3 vs 3)
+textLayer: EQUAL ios={"single-page.pdf":true,"no-text.pdf":false} android={"single-page.pdf":true,"no-text.pdf":false}
+passwordTrace: EQUAL (5 vs 5)
+errorsSummary: EQUAL ios={"corrupt":"CORRUPT","zeroByte":"CORRUPT","notAPdf":"NOT_A_PDF","missing":"FILE_NOT_FOUND"} android={"corrupt":"CORRUPT","zeroByte":"CORRUPT","notAPdf":"NOT_A_PDF","missing":"FILE_NOT_FOUND"}
+searchSummary: EQUAL ios={"knownCount":3,"absentCount":0,"nextMatchFrom":0,"nextMatchTo":1,"afterClear":0} android={"knownCount":3,"absentCount":0,"nextMatchFrom":0,"nextMatchTo":1,"afterClear":0}
+navSummary: EQUAL ios={"goToPageResult":2,"outlineRoots":3,"outlineFirstTitle":"Chapter 1","compressedOutlineRoots":3,"compressedOutlineFirstTitle":"Compressed Ch 1","thumbnailWidth":200,"thumbnailHeight":259} android={"goToPageResult":2,"outlineRoots":3,"outlineFirstTitle":"Chapter 1","compressedOutlineRoots":3,"compressedOutlineFirstTitle":"Compressed Ch 1","thumbnailWidth":200,"thumbnailHeight":259}

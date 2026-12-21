@@ -1,1 +1,4 @@
-Recorded G-BENCH-SMOKE at 2026-12-21T18:01:35Z (run-ios-gates bench && run-android-gates bench)
+bench-ios.json present: true
+bench-android.json present: true
+ios scenarios=7 env=emulated
+android scenarios=7 env=emulated

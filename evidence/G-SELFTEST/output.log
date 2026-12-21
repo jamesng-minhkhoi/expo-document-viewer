@@ -8,3 +8,7 @@ PASS missing-gate-dir actual=NOT_RUN (No evidence directory: evidence/G-IOS-OPEN
 PASS password-secret-leak actual=FAIL (Password secret leaked in G-IOS-PASSWORD/output.log)
 PASS negative-control-violated actual=FAIL (Negative control did not fail as expected: {"corruptEmittedOnLoad":true,"assertionFailedAsExpected":false})
 PASS crash-report-detected actual=FAIL (Detected 1 new crash report(s))
+PASS stale-source-tree actual=FAIL (G-IOS-OPEN evidence is stale: source changed since it was recorded (src))
+PASS dirty-source-tree actual=FAIL (G-IOS-OPEN was recorded from a dirty working tree)
+PASS s1a-pass-cites-source-file actual=FAIL (S1a item host-supplied-insets cites "android/src/main/java/expo/modules/documentviewer/engine/AndroidPdfEngine.kt": a PASS needs a recorded runtime artifact under evidence/<gate>/, not a source file or a claim)
+PASS links-single-tap-only actual=FAIL (Both an external-URL tap and an internal page-link tap must produce onLinkPress (external=true, internal=false): [{"type":"onLinkPress","url":"https://example.com/edv-test"}])

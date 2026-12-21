@@ -11,7 +11,7 @@
     },
     {
       "type": "onFirstPageRendered",
-      "ms": 14.27
+      "ms": 16.46
     },
     {
       "type": "onPageChange",
@@ -47,6 +47,31 @@
       "title": "Chapter 3"
     }
   ],
+  "compressedOutline": [
+    {
+      "title": "Compressed Ch 1",
+      "page": 0,
+      "children": []
+    },
+    {
+      "title": "Compressed Ch 2",
+      "page": 2,
+      "children": [
+        {
+          "title": "Compressed Sec 2.1",
+          "children": [],
+          "page": 3
+        }
+      ]
+    },
+    {
+      "title": "Compressed Ch 3",
+      "page": 3,
+      "children": []
+    }
+  ],
+  "compressedOutlineRoots": 3,
+  "compressedOutlineFirstTitle": "Compressed Ch 1",
   "thumbnail": {
     "requestedWidth": 200,
     "width": 200,

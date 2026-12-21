@@ -19,12 +19,16 @@
     },
     {
       "type": "onFirstPageRendered",
-      "ms": 1467.78
+      "ms": 703.93
     },
     {
       "type": "onPageChange",
       "page": 0,
       "pageCount": 1
     }
-  ]
+  ],
+  "hasTextLayerByFixture": {
+    "single-page.pdf": true,
+    "no-text.pdf": false
+  }
 }

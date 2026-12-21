@@ -100,8 +100,48 @@
       "actual": "FAIL",
       "detail": "Detected 1 new crash report(s)",
       "passed": true
+    },
+    {
+      "name": "stale-source-tree",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "G-IOS-OPEN evidence is stale: source changed since it was recorded (src)",
+      "passed": true
+    },
+    {
+      "name": "dirty-source-tree",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "G-IOS-OPEN was recorded from a dirty working tree",
+      "passed": true
+    },
+    {
+      "name": "s1a-pass-cites-source-file",
+      "gateId": "G-S1A",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "S1a item host-supplied-insets cites \"android/src/main/java/expo/modules/documentviewer/engine/AndroidPdfEngine.kt\": a PASS needs a recorded runtime artifact under evidence/<gate>/, not a source file or a claim",
+      "passed": true
+    },
+    {
+      "name": "links-single-tap-only",
+      "gateId": "G-IOS-LINKS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "Both an external-URL tap and an internal page-link tap must produce onLinkPress (external=true, internal=false): [{\"type\":\"onLinkPress\",\"url\":\"https://example.com/edv-test\"}]",
+      "passed": true
     }
   ],
-  "passedCount": 10,
-  "totalCount": 10
+  "passedCount": 14,
+  "totalCount": 14
 }

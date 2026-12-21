@@ -5,6 +5,10 @@
     {
       "type": "onLinkPress",
       "url": "https://example.com/edv-test"
+    },
+    {
+      "type": "onLinkPress",
+      "page": 3
     }
   ],
   "moduleOpenedExternal": false

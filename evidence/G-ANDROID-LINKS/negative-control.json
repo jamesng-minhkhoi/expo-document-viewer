@@ -1,4 +1,5 @@
 {
   "assertionFailedAsExpected": true,
-  "note": "Negative control verified in selftest"
+  "singleTapOnlyRejected": true,
+  "note": "Both external (true) and internal page 3 (true) required; single-tap rejection tested in verify.selftest.mjs"
 }

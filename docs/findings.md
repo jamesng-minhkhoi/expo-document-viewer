@@ -1,58 +1,65 @@
 # Findings, deviations, and open items
 
-Recorded during the Phase 0 / Phase 1 build run (2026-12-22). Every item cites evidence in this repo; nothing is softened or omitted.
+Updated after Brief 2 evidence regeneration (2026-12-22) against clean source commit `35a5901` (`35a5901f7c25adcd69dee4e6e472141c884ad826`). Every item cites evidence in this repo; nothing is softened or omitted.
 
 ## 1. Spike S1a (`androidx.pdf:1.0.0-beta01`) findings
 
-Bytecode inspection of `androidx.pdf:1.0.0-beta01` (`pdf-viewer-fragment`, `pdf-viewer`, `pdf-document-service`, `pdf-core`) and runtime testing on the Android API 36 arm64 emulator (`edv-api36`) showed that **using `PdfView` + `SandboxedPdfLoader` directly** (instead of hosting `PdfViewerFragment` inside a Fabric view) satisfies **12 of 13** S1a checklist items natively, avoiding fragment-hosting risk (SDD R-A3) altogether.
+Using `PdfView` + `SandboxedPdfLoader` directly (instead of hosting `PdfViewerFragment` inside a Fabric view) satisfies **12 of 13** S1a checklist items with fresh runtime artifacts under `evidence/`, and **1 item (`outline`) fails on the library itself** (mitigated by the pure-Kotlin contingency parser):
 
 - **FAIL — Outline (`outline`, A2.5):** Neither `androidx.pdf:1.0.0-beta01` (`PdfDocument`, `PdfView`, `PdfViewerFragment`) nor platform `PdfRenderer` exposes PDF outlines/bookmarks.
-  - *Contingency applied:* pure-Kotlin `PdfOutlineParser` (`android/src/main/java/expo/modules/documentviewer/engine/PdfOutlineParser.kt`) parses standard uncompressed `/Catalog -> /Outlines -> /First -> /Next` trees with zero third-party dependencies. It passed `G-ANDROID-NAV` on `links-and-outline.pdf`.
-  - *Known limitation:* encrypted PDFs and PDFs whose catalog/outline objects reside inside compressed `/ObjStm` streams currently return `[]` on Android (iOS PDFKit handles all of them). This is a parity gap for encrypted/compressed-object PDFs that should be resolved before GA.
-- **Evidence:** `evidence/G-S1A/s1a-checklist.json`, `evidence/G-ANDROID-NAV/trace.json`.
+  - *Contingency applied:* pure-Kotlin `PdfOutlineParser` (`android/src/main/java/expo/modules/documentviewer/engine/PdfOutlineParser.kt`) extracts classic uncompressed `/Catalog -> /Outlines -> /First -> /Next` trees **and** PDF 1.5+ cross-reference streams (`/Type /XRef`, FlateDecode, optional PNG predictors 10–15, `/Prev` chains) plus FlateDecode `/Type /ObjStm` compressed object streams using `java.util.zip.Inflater`.
+  - *Observed parity:* On both `links-and-outline.pdf` (3 roots, first `"Chapter 1"`, nested `"Section 2.1"` -> page 3) and deterministic `compressed-outline.pdf` (3 roots, first `"Compressed Ch 1"`, `/A /GoTo` action -> page 2, nested `"Compressed Sec 2.1"` -> page 3), Android matched iOS PDFKit (`evidence/G-IOS-NAV/summary.json`, `evidence/G-ANDROID-NAV/summary.json`).
+  - *Remaining limitations:* encrypted PDFs (`/Encrypt` present) return `[]`; non-FlateDecode stream filters (e.g. LZWDecode, ASCII85Decode) are skipped; named destinations (`/Dest (name)` via `/Names /Dests` tree) are not resolved (default page 0).
+- **PASS — Host-supplied insets (`host-supplied-insets`, A2.3):** Runtime measurement of `contentInsets.top = 120` vs `0` on `single-page.pdf` shifted the PDF page header bar from `Y=608px` to `Y=923px`, a measured shift of **315 px** (expected `120dp * 2.625 = 315px`, `evidence/G-S1A/insets-measurement.json`).
+- **PASS — Get selected text (`get-selected-text`, A4.3):** Runtime long-press over `"EDV_SINGLE_PAGE_OK"` at `(432, 1006)` on `1080x2400` triggered `onSelectionChange(hasSelection=true)` and `getSelectedText()` returned `"EDV_SINGLE_PAGE_OK"` (18 chars), with the native Copy / Select all menu visible (`evidence/G-S1A/selection-trace.json`, `evidence/G-S1A/selection.png`).
+- **PASS (with caveat) — Hide engine chrome (`hide-engine-chrome`, Principle 3):** At rest (`evidence/G-ANDROID-OPEN/screenshot.png`) no engine toolbar, toolbox FAB, or fast-scroll thumb renders. *Caveat:* during programmatic GoTo scroll in `evidence/G-ANDROID-LINKS/screenshot.png`, `androidx.pdf` briefly rendered a small `"3 / 5"` page-number label along the right edge (`evidence/G-S1A/hide-chrome-check.json`).
+- **Evidence:** `evidence/G-S1A/s1a-checklist.json` (13 items: PASS=12, FAIL=1, BLOCKED=0; every PASS/FAIL row cites a hashed, fresh runtime artifact under `evidence/<gate>/`).
 
-## 2. Real engine & SDK quirks encountered and resolved
+## 2. Real engine, harness, & SDK quirks encountered and resolved
 
-1. **`androidx.pdf:1.0.0-beta01` requires `compileSdk >= 36` with `compileSdkExtension >= 19` and AGP `>= 8.9.1`** (from `META-INF/com/android/build/gradle/aar-metadata.properties`).
-   - Expo SDK 58's precompiled Android modules additionally require `compileSdk = 37`, so the initial config plugin value of `36` caused `:expo:checkDebugAarMetadata` to fail. Fixed in `plugin/withExpoDocumentViewer.js` (only raises `compileSdkVersion`/`minSdkVersion`, never downgrades) and `android/build.gradle` (follows host `compileSdk >= 36`, adding `compileSdkExtension 19` when host is 36).
-   - *Evidence:* `evidence/G-BUILD-ANDROID/output.log`.
-2. **`PdfView.setHighlights(emptyList())` throws `IllegalStateException: Can't highlightAreas without PdfDocument`** when called while `pdfView.pdfDocument == null` (during `open()` reset or teardown).
-   - Fixed by guarding `pdfView.setHighlights(emptyList())` with `pdfView.pdfDocument != null`.
-3. **iOS PDFKit emits `PDFViewPageChanged` and `PDFViewScaleChanged` synchronously during `pdfView.document = doc`**, before `onLoad` was emitted.
-   - Caught by `G-IOS-OPEN` trace check. Fixed with `isAttachingDocument` and `waitingForFirstPage` guards in `ios/Engine/PdfKitEngine.swift`.
-4. **React Native synthetic event metadata (`target`, `timeStamp`) leaked into JS callbacks** when using `{ ...event.nativeEvent }` spread.
-   - Fixed in `src/DocumentView.tsx` by explicitly forwarding only documented API fields.
-5. **CoreGraphics/AppKit split underscored search token `QUARTZ_NEEDLE_9847`** across text-extraction lines (`QUARTZ_\nNEEDLE\n_\n9847`), causing PDFKit to return 0 matches.
-   - Switched the fixture search token to `QUARTZNEEDLE`; both PDFKit and `androidx.pdf` returned all 3 matches on pages 6, 22, and 44.
-6. **Android `PdfView` does not visually stroke link annotation border rectangles** (seen in `evidence/G-ANDROID-LINKS/screenshot.png`), although the hit target is active and fires `LinkClickListener` (`onLinkPress { url: "https://example.com/edv-test" }`).
-7. **Android `PdfView` ignores `caseSensitive` flag in `PdfDocument.searchDocument`** (`androidx.pdf` does not expose a case-sensitivity parameter on `searchDocument`). Documented as a minor parity gap; phase 1 conformance uses an uppercase token.
+1. **`androidx.pdf:1.0.0-beta01` requires `compileSdk >= 36` with `compileSdkExtension >= 19` and AGP `>= 8.9.1`** (Expo SDK 58 precompiled modules require `compileSdk = 37`). Handled in `plugin/withExpoDocumentViewer.js` and `android/build.gradle`.
+2. **`PdfView.setHighlights(emptyList())` throws `IllegalStateException` when `pdfView.pdfDocument == null`.** Guarded in `AndroidPdfEngine.kt`.
+3. **iOS PDFKit emits `PDFViewPageChanged` and `PDFViewScaleChanged` synchronously during `pdfView.document = doc`.** Guarded with `isAttachingDocument` and `waitingForFirstPage` in `PdfKitEngine.swift`.
+4. **React Native synthetic event metadata (`target`, `timeStamp`) leaked into JS callbacks.** Fixed in `src/DocumentView.tsx` by explicitly forwarding only documented API fields.
+5. **CoreGraphics/AppKit split underscored token `QUARTZ_NEEDLE_9847` across lines.** Fixture uses `QUARTZNEEDLE`; both engines find all 3 matches on pages 6, 22, and 44.
+6. **Android `PdfView` does not visually stroke link annotation border rectangles**, though both external and internal hit targets work (`evidence/G-ANDROID-LINKS/trace.json`).
+7. **Android `PdfView` ignores `caseSensitive` flag in `PdfDocument.searchDocument`** (`androidx.pdf` does not expose a case-sensitivity parameter).
+8. **[Brief 2] iOS `PdfKitEngine` missed internal GoTo link taps for two reasons:**
+   - `annotation.type` in PDFKit is `"Link"` (no leading slash), whereas `PDFAnnotationSubtype.link.rawValue` is `"/Link"`, so equality was always `false`. (The same bug existed for `Widget`/`/Widget` in `isForm`.)
+   - PDFKit jumped to page 4 before `handleTap` ran at `.ended`, so `pdfView.page(for:)` hit the destination page instead of page 1.
+   - *Fix:* resolve GoTo link actions at touch-down in `gestureRecognizer(_:shouldReceive:)` and compare against both `"Link"` and `PDFAnnotationSubtype.link.rawValue`; leave external URL links solely to `pdfViewWillClick(onLink:with:)` to prevent duplicate emissions.
+9. **[Brief 2] Android `AndroidPdfEngine` internal link tap race:** captured `pendingTapPdfPoint` in `onDown` before `PdfView` could scroll on a GoTo link.
+10. **[Brief 2] `OpenEventGate` allowed a stale `openId=1` event through during rapid source switch** because `markSourceChanged()` reset `activeOpenId = null` without advancing a `minOpenId` floor (and `run-all-gates.mjs` had not rebuilt `build/` before starting Metro). *Fix:* track `minOpenId` in `OpenEventGate` (initialized to `1` in `DocumentView.tsx`), add unit regression test (Jest 11/11), and run `npm run build` inside `scripts/run-all-gates.mjs`.
+11. **[Brief 2] Android emulator boot timed out under low disk (~1.9G free) with a stale 2.5G `default_boot` RAM snapshot.** Removed the stale AVD snapshot and added `-no-snapshot` to `scripts/run-all-gates.mjs`.
+12. **[Brief 2] Maestro iOS `visible: "READY_FOR_TAP"` failed** because `accessibilityLabel="edv-scenario-status"` replaced the text node label in iOS 26.4 accessibility output. Switched `run-ios-gates.mjs` to two Maestro tap flows with trace-file polling.
 
 ## 3. Environment & tooling
 
-- **Android SDK installed** at `/opt/homebrew/share/android-commandlinetools` (`platform-tools`, `emulator`, `build-tools;36.0.0`, `platforms;android-36`, `platforms;android-36-ext19`, `platforms;android-37.0`, `ndk;27.1.12297006`, `cmake;3.22.1`, `system-images;android-36;google_apis;arm64-v8a`). Total size: **9.0 GB** (within the 12 GB budget).
-- **JDK 17** installed via Homebrew (`openjdk@17`) because Gradle/AGP needed Java 17 alongside system Java 25.
-- **Full install log:** `evidence/G-ENV/android-install.log`.
-- **Android Gradle daemon quirk:** First Gradle run threw `org/jetbrains/kotlin/util/UtilKt` under the Kotlin daemon on Gradle 9.4.1; running with `-Pkotlin.compiler.execution.strategy=in-process` built reliably.
-- **Native unit tests (XCTest, JUnit):** Not created in this run; JS unit tests (Jest 10/10) cover `OpenEventGate`, `stripOpenId`, `normalizeErrorCode`, `getDocumentInfo`, and `getThumbnail`.
+- **Android SDK:** `/opt/homebrew/share/android-commandlinetools` (`edv-api36`, API 36 arm64).
+- **iOS Simulator:** `3D3EA7B1-31C6-489A-A6B8-2E9C7DB7CD97` (iPhone 17, iOS 26.4).
+- **JDK 17:** `/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home`.
+- **Android Gradle daemon quirk:** built reliably with `-Pkotlin.compiler.execution.strategy=in-process`.
+- **Clean-tree runner:** `node scripts/run-all-gates.mjs` refuses to run on a dirty source tree, rebuilds `build/`, executes `G-TS`, real `xcodebuild` (`G-BUILD-IOS`), real `./gradlew assembleDebug` (`G-BUILD-ANDROID`), all iOS and Android gates, `G-S1A`, `G-BENCH-SMOKE`, `G-PARITY-TRACE`, `G-SELFTEST` (14/14 tamper cases), regenerates `evidence/MANIFEST.json`, and runs `node scripts/verify.mjs`.
+- **Verifier extension requests:** pending owner review in [docs/verifier-requests.md](verifier-requests.md) (compressed outline assertions, cross-platform summary comparisons, and `hasTextLayerByFixture` assertions).
+- **Native unit tests (XCTest, JUnit):** Not created in this run; JS unit tests (Jest 11/11) cover `OpenEventGate`, `stripOpenId`, `normalizeErrorCode`, `getDocumentInfo`, and `getThumbnail`.
 
 ## 4. Unmet requirements / `NOT_RUN` gates
 
-Per the verification rules, simulator and emulator runs cap at proof level `interactive`:
+From `evidence/REPORT.md` (simulator and emulator runs cap at proof level `interactive`):
 
 | Gate | Status | Reason |
 |---|---|---|
-| `G-DEVICE-IOS` | `NOT_RUN` | No physical iPhone attached; R11 budgets cannot be verified on simulator. |
-| `G-DEVICE-ANDROID` | `NOT_RUN` | No physical Android device attached; R11 budgets cannot be verified on emulator. |
-| `G-A11Y-SCREENREADER` | `NOT_RUN` | VoiceOver and TalkBack speech/focus order (A10.1) require manual/device verification. Labels/hints (A10.4) are wired on both platforms. |
-| `G-SELECTION-COPY` | `NOT_RUN` | Long-press selection handles and system copy menu (A4.3) were not driven automatically; `getSelectedText()` and `onSelectionChange` are wired on both platforms. |
+| `G-DEVICE-IOS` | `NOT_RUN` | No physical iPhone attached in this run; simulator max proof is interactive. |
+| `G-DEVICE-ANDROID` | `NOT_RUN` | No physical Android device attached in this run; emulator max proof is interactive. |
+| `G-A11Y-SCREENREADER` | `NOT_RUN` | VoiceOver/TalkBack speech and focus order cannot be asserted reliably in headless simulator/emulator runs. |
+| `G-SELECTION-COPY` | `NOT_RUN` | Long-press selection handle drag and system copy menu require manual or physical-device interaction; labels/API are wired. |
 
-## 5. Additional gaps & Phase 1 edge cases not yet run
+## 5. Additional gaps & Phase 1 notes
 
-- **Internal GoTo link tap:** Both `G-IOS-LINKS` and `G-ANDROID-LINKS` tapped and verified the **external URL** link (`https://example.com/edv-test`) with `moduleOpenedExternal: false`. The green internal GoTo link tap (`page: 3`) was wired on both platforms (`handleTap` on iOS, `GestureDetector` + `getPageLinks` on Android) but not separately tapped in automation.
-- **PDF JavaScript execution check (SDD R-A11):** Not yet tested with a malicious JS fixture.
-- **Rotation/background state preservation (A2.7), mixed-size visual inspection (A2.8), `no-text.pdf` (`hasTextLayer: false`, A4.5), and `contentInsets` overlap walk (A2.3):** Implemented in native code and fixture set exists; not yet covered by automated gates.
-- **Benchmarks (`G-BENCH-SMOKE`):** Recorded **emulated, debug-build** smoke timings only (`environment: "emulated"`). `pinch-zoom` fps and `memoryMb` are `null` because headless emulator/simulator runs do not measure real display refresh or physical RSS budgets. **Do not compare emulated numbers with R11 device budgets.**
-  - iOS Simulator (iPhone 17, debug): `open-cold` 17.76 ms, `open-warm` p50 4.28 ms, `search-first-match` (100p) 5 ms, `thumbnail-first` 5 ms.
-  - Android Emulator (API 36 arm64, debug): `open-cold` 1394.23 ms, `open-warm` p50 1114.88 ms, `search-first-match` (100p) 56 ms, `thumbnail-first` 66 ms.
-- **Android 16 KB memory page check & Android 28–34 runtime check:** Only tested on API 36 arm64 emulator (`minSdk 28` is declared, not runtime-tested on API 28–34).
+- **Benchmarks (`G-BENCH-SMOKE`, `environment: "emulated"`, debug build, commit `35a5901`):** `pinch-zoom` fps and `memoryMb` are `null`. **Do not compare emulated debug numbers with R11 device budgets.**
+  - iOS Simulator (iPhone 17, OS 26.4.1, debug): `open-cold` 10.81 ms, `open-warm` p50 4.85 ms (p90 6.32 ms), `scroll-to-end-and-back` 659 ms, `search-first-match` (100p) 6 ms, `memory-sweep` 22 ms, `thumbnail-first` 15 ms.
+  - Android Emulator (API 36 arm64, debug): `open-cold` 292.66 ms, `open-warm` p50 272.15 ms (p90 417.73 ms), `scroll-to-end-and-back` 666 ms, `search-first-match` (100p) 18 ms, `memory-sweep` 66 ms, `thumbnail-first` 25 ms.
+- **Text-layer flag (`no-text.pdf` vs `single-page.pdf`):** recorded in `evidence/G-IOS-OPEN/trace.json` and `evidence/G-ANDROID-OPEN/trace.json` (`single-page.pdf: true`, `no-text.pdf: false` on both). Verifier assertion requested in `docs/verifier-requests.md`.
+- **Parity summaries (`errors`, `search`, `navigation`):** normalized `summary.json` files emitted under both platforms and verified equal by `scripts/run-parity.mjs` (`evidence/G-PARITY-TRACE/parity-summary.json`). Verifier assertion requested in `docs/verifier-requests.md`.
+- **Not yet tested:** PDF JavaScript execution check (SDD R-A11), rotation/background state preservation (A2.7), mixed-size visual inspection (A2.8), Android 16 KB page-size check, Android API 28–34 runtime check (only API 36 emulator tested), and encrypted-PDF outlines on Android.
 - **Phase 2+ (converter, image viewer, markup, forms, Rust, npm publish):** Out of scope for this run.

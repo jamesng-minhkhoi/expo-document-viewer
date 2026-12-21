@@ -1,0 +1,76 @@
+{
+  "openTrace": {
+    "ok": true,
+    "iosCount": 3,
+    "androidCount": 3
+  },
+  "textLayer": {
+    "ok": true,
+    "ios": {
+      "single-page.pdf": true,
+      "no-text.pdf": false
+    },
+    "android": {
+      "single-page.pdf": true,
+      "no-text.pdf": false
+    }
+  },
+  "passwordTrace": {
+    "ok": true,
+    "iosCount": 5,
+    "androidCount": 5
+  },
+  "errorsSummary": {
+    "ok": true,
+    "ios": {
+      "corrupt": "CORRUPT",
+      "zeroByte": "CORRUPT",
+      "notAPdf": "NOT_A_PDF",
+      "missing": "FILE_NOT_FOUND"
+    },
+    "android": {
+      "corrupt": "CORRUPT",
+      "zeroByte": "CORRUPT",
+      "notAPdf": "NOT_A_PDF",
+      "missing": "FILE_NOT_FOUND"
+    }
+  },
+  "searchSummary": {
+    "ok": true,
+    "ios": {
+      "knownCount": 3,
+      "absentCount": 0,
+      "nextMatchFrom": 0,
+      "nextMatchTo": 1,
+      "afterClear": 0
+    },
+    "android": {
+      "knownCount": 3,
+      "absentCount": 0,
+      "nextMatchFrom": 0,
+      "nextMatchTo": 1,
+      "afterClear": 0
+    }
+  },
+  "navSummary": {
+    "ok": true,
+    "ios": {
+      "goToPageResult": 2,
+      "outlineRoots": 3,
+      "outlineFirstTitle": "Chapter 1",
+      "compressedOutlineRoots": 3,
+      "compressedOutlineFirstTitle": "Compressed Ch 1",
+      "thumbnailWidth": 200,
+      "thumbnailHeight": 259
+    },
+    "android": {
+      "goToPageResult": 2,
+      "outlineRoots": 3,
+      "outlineFirstTitle": "Chapter 1",
+      "compressedOutlineRoots": 3,
+      "compressedOutlineFirstTitle": "Compressed Ch 1",
+      "thumbnailWidth": 200,
+      "thumbnailHeight": 259
+    }
+  }
+}
