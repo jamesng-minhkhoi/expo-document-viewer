@@ -6,6 +6,10 @@ Claim status: `verified` (inspected), `attributed` (source named), `inferred`, `
 
 Every requirement must pass on **both** iOS and Android at the stated proof level. A feature that works on one platform only is removed from scope until parity exists.
 
+## Formats
+
+PDF renders natively. DOC, DOCX, RTF, XLSX, CSV, TIFF and TXT are converted to PDF by a pluggable converter the host app supplies (on its own backend, never a third party), then shown in the same viewer. JPG, PNG, HEIC, HEIF and WebP use an image viewer with zoom and pan, with a PDF copy for text and markup. GIF and animated images play and zoom, with no markup or text. The original file is never altered; converted and annotated copies are separate files.
+
 ## Engines
 
 - **iOS:** PDFKit. Stable. Covers search, selection, outline, thumbnails, passwords, annotations and form widgets. `attributed` (Apple documentation).
