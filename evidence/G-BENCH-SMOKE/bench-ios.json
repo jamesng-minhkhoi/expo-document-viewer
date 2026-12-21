@@ -5,38 +5,38 @@
   "device": "iOS Simulator (iPhone 17)",
   "osVersion": "26.4.1",
   "buildType": "debug",
-  "recordedAt": "2026-12-21T18:44:42.367Z",
+  "recordedAt": "2026-12-21T19:11:15.519Z",
   "scenarios": [
     {
       "name": "open-cold",
       "fixture": "single-page.pdf",
       "unit": "ms",
       "samples": [
-        12.83
+        21.22
       ],
-      "p50": 12.83,
-      "p90": 12.83
+      "p50": 21.22,
+      "p90": 21.22
     },
     {
       "name": "open-warm",
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        10.61,
-        4.23
+        77.53,
+        4.97
       ],
-      "p50": 4.23,
-      "p90": 10.61
+      "p50": 4.97,
+      "p90": 77.53
     },
     {
       "name": "scroll-to-end-and-back",
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        659
+        658
       ],
-      "p50": 659,
-      "p90": 659,
+      "p50": 658,
+      "p90": 658,
       "fps": null,
       "memoryMb": null
     },
@@ -57,20 +57,20 @@
       "fixture": "hundred-pages.pdf",
       "unit": "ms",
       "samples": [
-        5
+        8
       ],
-      "p50": 5,
-      "p90": 5
+      "p50": 8,
+      "p90": 8
     },
     {
       "name": "memory-sweep",
       "fixture": "hundred-pages.pdf",
       "unit": "ms",
       "samples": [
-        10
+        23
       ],
-      "p50": 10,
-      "p90": 10,
+      "p50": 23,
+      "p90": 23,
       "memoryMb": null
     },
     {
@@ -78,10 +78,10 @@
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        10
+        53
       ],
-      "p50": 10,
-      "p90": 10
+      "p50": 53,
+      "p90": 53
     }
   ]
 }

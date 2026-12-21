@@ -8,8 +8,8 @@
   "pixelRatio": 2.625,
   "expectedShiftPx": 315,
   "tolerancePx": 79,
-  "baselineBarTopY": 608,
+  "baselineBarTopY": null,
   "insetBarTopY": 923,
-  "measuredShiftPx": 315,
-  "matchesExpected": true
+  "measuredShiftPx": null,
+  "matchesExpected": false
 }

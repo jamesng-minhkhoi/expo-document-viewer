@@ -5,38 +5,38 @@
   "device": "Android Emulator (API 36 arm64)",
   "osVersion": "36",
   "buildType": "debug",
-  "recordedAt": "2026-12-21T18:46:17.579Z",
+  "recordedAt": "2026-12-21T19:13:11.225Z",
   "scenarios": [
     {
       "name": "open-cold",
       "fixture": "single-page.pdf",
       "unit": "ms",
       "samples": [
-        367.7
+        498.26
       ],
-      "p50": 367.7,
-      "p90": 367.7
+      "p50": 498.26,
+      "p90": 498.26
     },
     {
       "name": "open-warm",
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        669.3,
-        309.85
+        492.6,
+        758.76
       ],
-      "p50": 309.85,
-      "p90": 669.3
+      "p50": 492.6,
+      "p90": 758.76
     },
     {
       "name": "scroll-to-end-and-back",
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        661
+        703
       ],
-      "p50": 661,
-      "p90": 661,
+      "p50": 703,
+      "p90": 703,
       "fps": null,
       "memoryMb": null
     },
@@ -57,20 +57,20 @@
       "fixture": "hundred-pages.pdf",
       "unit": "ms",
       "samples": [
-        62
+        73
       ],
-      "p50": 62,
-      "p90": 62
+      "p50": 73,
+      "p90": 73
     },
     {
       "name": "memory-sweep",
       "fixture": "hundred-pages.pdf",
       "unit": "ms",
       "samples": [
-        324
+        383
       ],
-      "p50": 324,
-      "p90": 324,
+      "p50": 383,
+      "p90": 383,
       "memoryMb": null
     },
     {
@@ -78,10 +78,10 @@
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        42
+        79
       ],
-      "p50": 42,
-      "p90": 42
+      "p50": 79,
+      "p90": 79
     }
   ]
 }

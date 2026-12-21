@@ -1,20 +1,20 @@
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors UP-TO-DATE
 > Task :gradle-plugin:settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors UP-TO-DATE
 > Task :gradle-plugin:settings-plugin:processResources UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources UP-TO-DATE
-> Task :gradle-plugin:shared:compileKotlin UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:shared:compileKotlin UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
 > Task :gradle-plugin:shared:compileJava NO-SOURCE
+> Task :gradle-plugin:shared:processResources NO-SOURCE
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
-> Task :gradle-plugin:shared:processResources NO-SOURCE
 > Task :gradle-plugin:shared:classes UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar UP-TO-DATE
 > Task :gradle-plugin:shared:jar UP-TO-DATE
@@ -26,19 +26,19 @@ Daemon will be stopped at the end of the build
 > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
 > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar UP-TO-DATE
-> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-module-gradle-plugin:pluginDescriptors UP-TO-DATE
 > Task :expo-module-gradle-plugin:processResources UP-TO-DATE
 > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin UP-TO-DATE
-> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
 > Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin UP-TO-DATE
-> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
-> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources UP-TO-DATE
 > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-plugin:processResources UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-plugin:classes UP-TO-DATE
@@ -126,99 +126,104 @@ Using expo modules
   - [33m[📦][0m [32mexpo-linking[0m (58.0.17)
 
 
-> Task :expo-constants:preBuild UP-TO-DATE
 > Task :expo-document-viewer:preBuild UP-TO-DATE
-> Task :expo-dom-webview:preBuild UP-TO-DATE
 > Task :expo-modules-core:preBuild UP-TO-DATE
+> Task :expo-constants:preBuild UP-TO-DATE
+> Task :expo-dom-webview:preBuild UP-TO-DATE
 > Task :expo-log-box:preBuild UP-TO-DATE
+> Task :expo-document-viewer:preDebugBuild UP-TO-DATE
+> Task :expo-dom-webview:preDebugBuild UP-TO-DATE
 > Task :expo-modules-core:preDebugBuild UP-TO-DATE
 > Task :expo-log-box:preDebugBuild UP-TO-DATE
-> Task :expo-dom-webview:preDebugBuild UP-TO-DATE
-> Task :expo-document-viewer:preDebugBuild UP-TO-DATE
+> Task :expo-document-viewer:processDebugNavigationResources UP-TO-DATE
+> Task :expo-dom-webview:processDebugNavigationResources UP-TO-DATE
 > Task :expo-log-box:processDebugNavigationResources UP-TO-DATE
 > Task :expo-modules-core:processDebugNavigationResources UP-TO-DATE
-> Task :expo-dom-webview:processDebugNavigationResources UP-TO-DATE
-> Task :expo-document-viewer:processDebugNavigationResources UP-TO-DATE
-> Task :expo-dom-webview:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-log-box:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-document-viewer:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-dom-webview:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-dom-webview:generateDebugResources UP-TO-DATE
 > Task :expo-document-viewer:generateDebugResources UP-TO-DATE
-> Task :app:generateAutolinkingNewArchitectureFiles UP-TO-DATE
-> Task :expo-log-box:generateDebugBuildConfig UP-TO-DATE
 > Task :expo-modules-core:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-log-box:generateDebugBuildConfig UP-TO-DATE
 > Task :expo-modules-core:generateDebugResources UP-TO-DATE
+> Task :app:generateAutolinkingNewArchitectureFiles UP-TO-DATE
 > Task :expo-log-box:generateDebugResources UP-TO-DATE
 > Task :expo-document-viewer:packageDebugResources UP-TO-DATE
 > Task :expo-dom-webview:packageDebugResources UP-TO-DATE
-> Task :expo-modules-core:packageDebugResources UP-TO-DATE
 > Task :expo-log-box:packageDebugResources UP-TO-DATE
 > Task :expo-document-viewer:parseDebugLocalResources UP-TO-DATE
-> Task :expo-log-box:parseDebugLocalResources UP-TO-DATE
 > Task :expo-dom-webview:parseDebugLocalResources UP-TO-DATE
-> Task :expo-modules-core:parseDebugLocalResources UP-TO-DATE
+> Task :expo-modules-core:packageDebugResources UP-TO-DATE
 > Task :app:generateAutolinkingPackageList UP-TO-DATE
 > Task :app:generateCodegenSchemaFromJavaScript SKIPPED
+> Task :expo-log-box:parseDebugLocalResources UP-TO-DATE
+> Task :expo-modules-core:parseDebugLocalResources UP-TO-DATE
 > Task :app:generateCodegenArtifactsFromSchema SKIPPED
-> Task :expo-dom-webview:generateDebugRFile UP-TO-DATE
 > Task :expo-document-viewer:generateDebugRFile UP-TO-DATE
-> Task :expo-modules-core:generateDebugRFile UP-TO-DATE
 > Task :expo-log-box:generateDebugRFile UP-TO-DATE
+> Task :expo-dom-webview:generateDebugRFile UP-TO-DATE
 > Task :app:generateReactNativeEntryPoint UP-TO-DATE
+> Task :expo-document-viewer:javaPreCompileDebug UP-TO-DATE
+> Task :expo-document-viewer:generateDebugAssets UP-TO-DATE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-log-box:javaPreCompileDebug UP-TO-DATE
 > Task :expo-log-box:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:generateDebugRFile UP-TO-DATE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :expo-document-viewer:javaPreCompileDebug UP-TO-DATE
 > Task :expo-dom-webview:javaPreCompileDebug UP-TO-DATE
-> Task :expo-document-viewer:generateDebugAssets UP-TO-DATE
 > Task :expo-dom-webview:generateDebugAssets UP-TO-DATE
-> Task :expo-dom-webview:mergeDebugAssets UP-TO-DATE
 > Task :expo-document-viewer:mergeDebugAssets UP-TO-DATE
 > Task :expo-log-box:mergeDebugAssets UP-TO-DATE
-> Task :expo-log-box:writeDebugAarMetadata UP-TO-DATE
-> Task :expo-dom-webview:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugAssets UP-TO-DATE
 > Task :expo-document-viewer:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:writeDebugAarMetadata UP-TO-DATE
 > Task :expo-document-viewer:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-log-box:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:extractDeepLinksDebug UP-TO-DATE
 > Task :expo-log-box:extractDeepLinksDebug UP-TO-DATE
 > Task :expo-document-viewer:processDebugManifest UP-TO-DATE
-> Task :expo-log-box:processDebugManifest UP-TO-DATE
+> Task :expo-dom-webview:processDebugManifest UP-TO-DATE
 > Task :expo-document-viewer:mapDebugSourceSetPaths UP-TO-DATE
-> Task :expo-log-box:mapDebugSourceSetPaths UP-TO-DATE
-> Task :expo-log-box:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-dom-webview:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-log-box:processDebugManifest UP-TO-DATE
 > Task :expo-document-viewer:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-dom-webview:compileDebugLibraryResources UP-TO-DATE
 > Task :expo-document-viewer:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-log-box:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-dom-webview:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-log-box:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-dom-webview:copyDebugJniLibsProjectOnly UP-TO-DATE
 > Task :expo-log-box:mergeDebugJniLibFolders UP-TO-DATE
 > Task :expo-log-box:mergeDebugNativeLibs NO-SOURCE
-> Task :expo-document-viewer:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-dom-webview:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:stripDebugDebugSymbols NO-SOURCE
 > Task :expo-log-box:copyDebugJniLibsProjectOnly UP-TO-DATE
-> Task :expo-dom-webview:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-dom-webview:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo-dom-webview:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-dom-webview:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-dom-webview:prepareLintJarForPublish UP-TO-DATE
 > Task :expo-document-viewer:copyDebugJniLibsProjectOnly UP-TO-DATE
-> Task :expo-dom-webview:processDebugManifest UP-TO-DATE
 > Task :expo:generateInlineModules
-> Task :expo-dom-webview:mapDebugSourceSetPaths UP-TO-DATE
 > Task :expo:generatePackagesList UP-TO-DATE
 > Task :expo:preBuild
 > Task :app:preBuild
-> Task :expo-dom-webview:compileDebugLibraryResources UP-TO-DATE
-> Task :expo:preDebugBuild
 > Task :app:preDebugBuild
-> Task :expo:processDebugNavigationResources UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :expo:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :expo:generateDebugResources UP-TO-DATE
 > Task :app:generateDebugBuildConfig UP-TO-DATE
 > Task :app:generateDebugResValues UP-TO-DATE
+> Task :expo:preDebugBuild
+> Task :expo:processDebugNavigationResources UP-TO-DATE
+> Task :expo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo:generateDebugResources UP-TO-DATE
 > Task :expo:packageDebugResources UP-TO-DATE
 > Task :expo:parseDebugLocalResources UP-TO-DATE
 > Task :expo:generateDebugRFile UP-TO-DATE
-> Task :app:generateDebugResources UP-TO-DATE
 > Task :expo:javaPreCompileDebug UP-TO-DATE
 > Task :expo:generateDebugAssets UP-TO-DATE
-> Task :app:packageDebugResources UP-TO-DATE
-> Task :app:javaPreCompileDebug UP-TO-DATE
-> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
 > Task :expo:mergeDebugAssets UP-TO-DATE
 > Task :expo:writeDebugAarMetadata UP-TO-DATE
 > Task :expo:extractDeepLinksDebug UP-TO-DATE
@@ -228,35 +233,30 @@ Using expo modules
 > Task :expo:mergeDebugJniLibFolders UP-TO-DATE
 > Task :expo:mergeDebugNativeLibs NO-SOURCE
 > Task :expo:copyDebugJniLibsProjectOnly UP-TO-DATE
-> Task :expo-dom-webview:mergeDebugJniLibFolders UP-TO-DATE
-> Task :expo-dom-webview:mergeDebugNativeLibs NO-SOURCE
-> Task :expo-dom-webview:copyDebugJniLibsProjectOnly UP-TO-DATE
 > Task :expo:stripDebugDebugSymbols NO-SOURCE
 > Task :expo:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
 > Task :expo:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
 > Task :expo-constants:createDebugExpoConfig
-> Task :expo-dom-webview:checkDebugAarMetadata UP-TO-DATE
-> Task :expo-dom-webview:stripDebugDebugSymbols NO-SOURCE
-> Task :expo-dom-webview:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
-> Task :expo-dom-webview:extractDeepLinksForAarDebug UP-TO-DATE
-> Task :expo-dom-webview:prepareDebugArtProfile UP-TO-DATE
-> Task :expo-dom-webview:prepareLintJarForPublish UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
 > Task :expo:prepareDebugArtProfile UP-TO-DATE
 > Task :expo:prepareLintJarForPublish UP-TO-DATE
-> Task :app:checkDebugDuplicateClasses UP-TO-DATE
 > Task :expo-document-viewer:checkDebugAarMetadata UP-TO-DATE
-> Task :app:desugarDebugFileDependencies UP-TO-DATE
 > Task :expo-document-viewer:stripDebugDebugSymbols NO-SOURCE
 > Task :expo-document-viewer:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
 > Task :expo-document-viewer:extractDeepLinksForAarDebug UP-TO-DATE
 > Task :expo-document-viewer:prepareDebugArtProfile UP-TO-DATE
 > Task :expo-log-box:checkDebugAarMetadata UP-TO-DATE
-> Task :expo-document-viewer:prepareLintJarForPublish UP-TO-DATE
 > Task :expo-log-box:stripDebugDebugSymbols NO-SOURCE
+> Task :expo-document-viewer:prepareLintJarForPublish UP-TO-DATE
 > Task :expo-log-box:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
 > Task :expo-log-box:extractDeepLinksForAarDebug UP-TO-DATE
 > Task :expo-log-box:prepareDebugArtProfile UP-TO-DATE
 > Task :expo-log-box:prepareLintJarForPublish UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
 > Task :app:mergeExtDexDebug UP-TO-DATE
 > Task :app:mapDebugSourceSetPaths UP-TO-DATE
 > Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
@@ -268,38 +268,38 @@ Using expo modules
 > Task :expo-modules-core:generateDebugAssets UP-TO-DATE
 > Task :expo-modules-core:mergeDebugAssets UP-TO-DATE
 > Task :expo-modules-core:processDebugJavaRes UP-TO-DATE
-> Task :expo-dom-webview:compileDebugKotlin UP-TO-DATE
 > Task :expo-document-viewer:compileDebugKotlin UP-TO-DATE
+> Task :expo-dom-webview:compileDebugKotlin UP-TO-DATE
 > Task :expo-document-viewer:compileDebugJavaWithJavac NO-SOURCE
 > Task :expo-dom-webview:compileDebugJavaWithJavac NO-SOURCE
 > Task :expo-document-viewer:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :expo-dom-webview:bundleLibCompileToJarDebug UP-TO-DATE
-> Task :expo-log-box:compileDebugKotlin UP-TO-DATE
-> Task :expo-dom-webview:processDebugJavaRes UP-TO-DATE
 > Task :expo-document-viewer:processDebugJavaRes UP-TO-DATE
-> Task :expo-log-box:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-dom-webview:processDebugJavaRes UP-TO-DATE
 > Task :expo-dom-webview:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-document-viewer:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-log-box:compileDebugKotlin UP-TO-DATE
+> Task :expo-log-box:compileDebugJavaWithJavac UP-TO-DATE
 > Task :expo-log-box:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :expo-log-box:processDebugJavaRes UP-TO-DATE
-> Task :expo-log-box:bundleLibRuntimeToDirDebug UP-TO-DATE
-> Task :expo-document-viewer:bundleLibRuntimeToDirDebug UP-TO-DATE
-> Task :expo-dom-webview:extractDebugAnnotations UP-TO-DATE
-> Task :expo-log-box:extractDebugAnnotations UP-TO-DATE
 > Task :expo-document-viewer:extractDebugAnnotations UP-TO-DATE
-> Task :expo-dom-webview:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-dom-webview:extractDebugAnnotations UP-TO-DATE
 > Task :expo-document-viewer:mergeDebugGeneratedProguardFiles UP-TO-DATE
-> Task :expo-log-box:mergeDebugGeneratedProguardFiles UP-TO-DATE
-> Task :expo-log-box:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugGeneratedProguardFiles UP-TO-DATE
 > Task :expo-document-viewer:mergeDebugConsumerProguardFiles UP-TO-DATE
-> Task :expo-dom-webview:mergeDebugConsumerProguardFiles UP-TO-DATE
-> Task :expo-log-box:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-log-box:bundleLibRuntimeToDirDebug UP-TO-DATE
 > Task :expo-document-viewer:mergeDebugJavaResource UP-TO-DATE
-> Task :expo-log-box:syncDebugLibJars UP-TO-DATE
-> Task :expo-dom-webview:mergeDebugJavaResource UP-TO-DATE
 > Task :expo-document-viewer:syncDebugLibJars UP-TO-DATE
-> Task :expo-dom-webview:syncDebugLibJars UP-TO-DATE
+> Task :expo-log-box:extractDebugAnnotations UP-TO-DATE
 > Task :expo-document-viewer:bundleDebugAar UP-TO-DATE
 > Task :expo-document-viewer:assembleDebug UP-TO-DATE
+> Task :expo-log-box:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-log-box:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-log-box:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-log-box:syncDebugLibJars UP-TO-DATE
+> Task :expo-dom-webview:syncDebugLibJars UP-TO-DATE
 > Task :expo-log-box:bundleDebugAar UP-TO-DATE
 > Task :expo-log-box:assembleDebug UP-TO-DATE
 > Task :expo-dom-webview:bundleDebugAar UP-TO-DATE
@@ -314,22 +314,22 @@ Using expo modules
 > Task :expo-modules-core:configureCMakeDebug[arm64-v8a]
 > Task :app:configureCMakeDebug[arm64-v8a]
 > Task :app:buildCMakeDebug[arm64-v8a]
-> Task :expo-modules-core:buildCMakeDebug[arm64-v8a]
 > Task :app:configureCMakeDebug[armeabi-v7a]
+> Task :expo-modules-core:buildCMakeDebug[arm64-v8a]
 > Task :expo-modules-core:configureCMakeDebug[armeabi-v7a]
 > Task :app:buildCMakeDebug[armeabi-v7a]
 > Task :app:configureCMakeDebug[x86]
 > Task :expo-modules-core:buildCMakeDebug[armeabi-v7a]
-> Task :expo-modules-core:configureCMakeDebug[x86]
 > Task :app:buildCMakeDebug[x86]
+> Task :expo-modules-core:configureCMakeDebug[x86]
 > Task :app:configureCMakeDebug[x86_64]
-> Task :expo-modules-core:buildCMakeDebug[x86]
-> Task :expo-modules-core:configureCMakeDebug[x86_64]
 > Task :app:buildCMakeDebug[x86_64]
 > Task :app:mergeDebugJniLibFolders UP-TO-DATE
 > Task :app:validateSigningDebug UP-TO-DATE
 > Task :app:writeDebugAppMetadata UP-TO-DATE
 > Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :expo-modules-core:buildCMakeDebug[x86]
+> Task :expo-modules-core:configureCMakeDebug[x86_64]
 > Task :expo-modules-core:buildCMakeDebug[x86_64]
 > Task :expo-modules-core:mergeDebugJniLibFolders UP-TO-DATE
 > Task :expo-modules-core:mergeDebugNativeLibs UP-TO-DATE
@@ -344,30 +344,31 @@ Using expo modules
 > Task :expo-modules-core:prepareDebugArtProfile UP-TO-DATE
 > Task :expo-modules-core:prepareLintJarForPublish UP-TO-DATE
 > Task :expo-modules-core:mergeDebugJavaResource UP-TO-DATE
-> Task :expo-modules-core:syncDebugLibJars UP-TO-DATE
-> Task :expo-modules-core:bundleDebugAar UP-TO-DATE
-> Task :expo-modules-core:assembleDebug UP-TO-DATE
 > Task :expo-constants:createExpoFingerprint
+> Task :expo-modules-core:syncDebugLibJars UP-TO-DATE
 > Task :expo-constants:preDebugBuild
 > Task :expo-constants:processDebugNavigationResources UP-TO-DATE
 > Task :expo-constants:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-modules-core:bundleDebugAar UP-TO-DATE
+> Task :expo-modules-core:assembleDebug UP-TO-DATE
 > Task :expo-constants:generateDebugResources UP-TO-DATE
 > Task :expo-constants:packageDebugResources UP-TO-DATE
 > Task :expo-constants:parseDebugLocalResources UP-TO-DATE
 > Task :expo-constants:generateDebugRFile UP-TO-DATE
 > Task :expo-constants:compileDebugKotlin UP-TO-DATE
 > Task :expo-constants:javaPreCompileDebug UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
 > Task :expo-constants:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:parseDebugLocalResources UP-TO-DATE
 > Task :expo-constants:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
 > Task :expo-constants:generateDebugAssets UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
 > Task :expo-constants:mergeDebugAssets UP-TO-DATE
 > Task :expo-constants:processDebugJavaRes UP-TO-DATE
 > Task :expo-constants:bundleLibRuntimeToDirDebug UP-TO-DATE
 > Task :expo-constants:writeDebugAarMetadata UP-TO-DATE
-> Task :app:processDebugNavigationResources UP-TO-DATE
 > Task :expo-constants:extractDeepLinksDebug UP-TO-DATE
-> Task :app:parseDebugLocalResources UP-TO-DATE
-> Task :app:generateDebugRFile UP-TO-DATE
 > Task :expo-constants:processDebugManifest UP-TO-DATE
 > Task :expo-constants:mapDebugSourceSetPaths UP-TO-DATE
 > Task :expo-constants:compileDebugLibraryResources UP-TO-DATE
@@ -384,11 +385,11 @@ Using expo modules
 > Task :expo-constants:prepareDebugArtProfile UP-TO-DATE
 > Task :expo-constants:prepareLintJarForPublish UP-TO-DATE
 > Task :expo-constants:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
 > Task :expo-constants:syncDebugLibJars UP-TO-DATE
 > Task :expo-constants:bundleDebugAar UP-TO-DATE
-> Task :expo-constants:assembleDebug UP-TO-DATE
-> Task :app:mergeDebugAssets UP-TO-DATE
 > Task :app:compressDebugAssets UP-TO-DATE
+> Task :expo-constants:assembleDebug UP-TO-DATE
 > Task :expo:compileDebugKotlin UP-TO-DATE
 > Task :expo:compileDebugJavaWithJavac NO-SOURCE
 > Task :expo:bundleLibCompileToJarDebug UP-TO-DATE
@@ -396,19 +397,18 @@ Using expo modules
 > Task :expo:bundleLibRuntimeToDirDebug UP-TO-DATE
 > Task :app:checkDebugAarMetadata UP-TO-DATE
 > Task :expo:checkDebugAarMetadata UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
 > Task :expo:extractDebugAnnotations UP-TO-DATE
 > Task :expo:mergeDebugGeneratedProguardFiles UP-TO-DATE
 > Task :expo:mergeDebugConsumerProguardFiles UP-TO-DATE
-> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
 > Task :expo:mergeDebugJavaResource UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
 > Task :expo:syncDebugLibJars UP-TO-DATE
 > Task :expo:bundleDebugAar UP-TO-DATE
-> Task :app:compileDebugJavaWithJavac UP-TO-DATE
 > Task :expo:assembleDebug UP-TO-DATE
-> Task :app:processDebugJavaRes UP-TO-DATE
 > Task :app:mergeDebugJavaResource UP-TO-DATE
 > Task :app:mergeLibDexDebug UP-TO-DATE
-> Task :app:compileDebugNavigationResources UP-TO-DATE
 > Task :app:mergeDebugResources UP-TO-DATE
 > Task :app:processDebugMainManifest UP-TO-DATE
 > Task :app:expoDebugOverrideMaxSdkConflicts UP-TO-DATE
@@ -431,5 +431,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 12s
 272 actionable tasks: 19 executed, 253 up-to-date

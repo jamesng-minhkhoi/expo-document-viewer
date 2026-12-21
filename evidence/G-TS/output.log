@@ -8,6 +8,6 @@ $ npx jest --json --outputFile ~/Documents/GitHub/edv-build/evidence/G-TS/jest-r
 Test Suites: 2 passed, 2 total
 Tests:       11 passed, 11 total
 Snapshots:   0 total
-Time:        0.278 s, estimated 1 s
+Time:        0.354 s, estimated 1 s
 Ran all test suites.
 Test results written to: evidence/G-TS/jest-raw.json
