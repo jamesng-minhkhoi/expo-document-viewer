@@ -85,6 +85,14 @@ npm run verify
 - [ ] No file contents, names, paths or passwords logged or put in events
 - [ ] Docs updated (spec, SDD, or findings) where behavior changed
 
+## Releasing (maintainers)
+
+1. All gates pass on the commit you release (`npm run verify`).
+2. Remove native build output and rebuild the JavaScript: `rm -rf android/build build && npm run build`.
+3. `npm pack --dry-run`: expect about 30 files and no `android/build`.
+4. Bump `version` in `package.json`, re-run the gates (it is part of the source tree), then `npm publish`.
+5. Install the published version in a new Expo app and build it for iOS and Android.
+
 ## Code style
 
 - TypeScript: strict, no `any` in the public API. Lint with `npm run lint`.
