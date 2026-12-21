@@ -23,7 +23,7 @@ This module uses Apple's and Google's own engines, **PDFKit** and **androidx.pdf
 <table>
 <tr>
 <td width="33%"><img src="docs/media/contents.png" alt="Contents list open over a PDF on iOS"></td>
-<td width="33%"><img src="docs/media/search.png" alt="Search showing match 1 of 6 on iOS"></td>
+<td width="33%"><img src="docs/media/search.png" alt="Search showing match 2 of 6 on iOS"></td>
 <td width="33%"><img src="docs/media/password.png" alt="Password screen for a locked PDF on Android"></td>
 </tr>
 <tr>
