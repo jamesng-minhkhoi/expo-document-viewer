@@ -97,7 +97,7 @@ async function startEmulator() {
   console.log(`Starting Android emulator AVD=${AVD_NAME}...`);
   const proc = spawn(
     EMULATOR,
-    ['-avd', AVD_NAME, '-no-window', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect'],
+    ['-avd', AVD_NAME, '-no-window', '-no-audio', '-no-boot-anim', '-no-snapshot', '-gpu', 'swiftshader_indirect'],
     {
       stdio: 'ignore',
       detached: true,

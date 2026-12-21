@@ -518,9 +518,8 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
       if idx != NSNotFound {
         return LinkAction(url: nil, page: idx)
       }
-    } else if let url = annotation.url {
-      return LinkAction(url: url.absoluteString, page: nil)
     }
+    // External URL links are reported via pdfViewWillClick(onLink:with:).
     return nil
   }
 
