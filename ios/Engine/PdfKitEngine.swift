@@ -56,6 +56,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
   private var pendingSearchFlush = false
 
   private var tapGesture: UITapGestureRecognizer?
+  private var pendingTapLink: LinkAction?
   private var lastLinkAction: LinkAction?
   private var lastLinkActionTime: CFTimeInterval = 0
 
@@ -482,33 +483,53 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
 
   public func gestureRecognizer(
     _ gestureRecognizer: UIGestureRecognizer,
+    shouldReceive touch: UITouch
+  ) -> Bool {
+    guard gestureRecognizer === tapGesture, !isDestroyed, let doc = document else {
+      return true
+    }
+    let pointInPdfView = touch.location(in: pdfView)
+    pendingTapLink = resolveLinkAction(at: pointInPdfView, in: doc)
+    return true
+  }
+
+  public func gestureRecognizer(
+    _ gestureRecognizer: UIGestureRecognizer,
     shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
   ) -> Bool {
     return true
   }
 
-  @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
-    guard !isDestroyed, gesture.state == .ended, let doc = document else { return }
-    let pointInPdfView = gesture.location(in: pdfView)
-    guard let page = pdfView.page(for: pointInPdfView, nearest: false) else { return }
+  private func resolveLinkAction(at pointInPdfView: CGPoint, in doc: PDFDocument) -> LinkAction? {
+    guard let page = pdfView.page(for: pointInPdfView, nearest: false) else { return nil }
     let pagePoint = pdfView.convert(pointInPdfView, to: page)
     guard let annotation = page.annotation(at: pagePoint),
-          annotation.type == PDFAnnotationSubtype.link.rawValue else {
-      return
+          let annotType = annotation.type,
+          annotType == "Link" || annotType == PDFAnnotationSubtype.link.rawValue else {
+      return nil
     }
     if let destPage = annotation.destination?.page {
       let idx = doc.index(for: destPage)
       if idx != NSNotFound {
-        emitLinkOnce(LinkAction(url: nil, page: idx))
+        return LinkAction(url: nil, page: idx)
       }
     } else if let action = annotation.action as? PDFActionGoTo, let destPage = action.destination.page {
       let idx = doc.index(for: destPage)
       if idx != NSNotFound {
-        emitLinkOnce(LinkAction(url: nil, page: idx))
+        return LinkAction(url: nil, page: idx)
       }
     } else if let url = annotation.url {
-      // pdfViewWillClick may also fire for external links; emitLinkOnce deduplicates.
-      emitLinkOnce(LinkAction(url: url.absoluteString, page: nil))
+      return LinkAction(url: url.absoluteString, page: nil)
+    }
+    return nil
+  }
+
+  @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
+    guard !isDestroyed, gesture.state == .ended, let doc = document else { return }
+    let action = pendingTapLink ?? resolveLinkAction(at: gesture.location(in: pdfView), in: doc)
+    pendingTapLink = nil
+    if let action = action {
+      emitLinkOnce(action)
     }
   }
 

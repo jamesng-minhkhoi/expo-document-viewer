@@ -68,7 +68,7 @@ public enum PdfMetadataHelper {
     for i in 0..<limit {
       guard let page = document.page(at: i) else { continue }
       for annotation in page.annotations {
-        if annotation.type == PDFAnnotationSubtype.widget.rawValue {
+        if let t = annotation.type, t == "Widget" || t == PDFAnnotationSubtype.widget.rawValue {
           return true
         }
       }

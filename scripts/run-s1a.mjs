@@ -133,9 +133,9 @@ const wm = adb(['shell', 'wm', 'size']).trim();
 const match = wm.match(/(\d+)x(\d+)/);
 const sw = match ? Number(match[1]) : 1080;
 const sh = match ? Number(match[2]) : 2400;
-// Long-press over "selectable" text in single-page.pdf (~x=35%, y=40%).
-const sx = Math.round(sw * 0.35);
-const sy = Math.round(sh * 0.40);
+// Long-press over "EDV_SINGLE_PAGE_OK" text in single-page.pdf (measured at y=1005/2400 = 0.419).
+const sx = Math.round(sw * 0.40);
+const sy = Math.round(sh * 0.419);
 log.push(`Long-pressing at (${sx}, ${sy}) on ${sw}x${sh}`);
 adb(['shell', 'input', 'swipe', String(sx), String(sy), String(sx), String(sy), '1200']);
 await sleep(1200);
