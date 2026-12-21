@@ -44,6 +44,7 @@ type ScenarioName =
   | 'viewport-top-0'
   | 'viewport-top-120'
   | 'viewport-match'
+  | 'viewport-match-same-page'
   | 'viewport-goto';
 
 type TraceEvent =
@@ -87,6 +88,7 @@ function parseScenarioFromUrl(url: string | null): ScenarioName | null {
     'viewport-top-0',
     'viewport-top-120',
     'viewport-match',
+    'viewport-match-same-page',
     'viewport-goto',
   ];
   return valid.includes(name) ? name : 'home';
@@ -176,6 +178,9 @@ export default function App() {
       {scenario === 'viewport-top-0' && <InsetsScenario uri={fixtures['fifty-pages.pdf']} topInset={0} name="viewport-top-0" />}
       {scenario === 'viewport-top-120' && <InsetsScenario uri={fixtures['fifty-pages.pdf']} topInset={120} name="viewport-top-120" />}
       {scenario === 'viewport-match' && <ViewportScenario uri={fixtures['fifty-pages.pdf']} name="viewport-match" />}
+      {scenario === 'viewport-match-same-page' && (
+        <ViewportScenario uri={fixtures['fifty-pages.pdf']} name="viewport-match-same-page" />
+      )}
       {scenario === 'viewport-goto' && <ViewportScenario uri={fixtures['fifty-pages.pdf']} name="viewport-goto" />}
       {scenario === 'selection' && <SelectionScenario uri={fixtures['single-page.pdf']} />}
     </View>
@@ -929,7 +934,7 @@ const VIEWPORT_INSET = 120;
 const VIEWPORT_TARGET_PAGE = 10;
 
 /** Covers the inset with an opaque bar, so anything scrolled under the host's header is invisible in the screenshot. */
-function ViewportScenario({ uri, name }: { uri: string; name: 'viewport-match' | 'viewport-goto' }) {
+function ViewportScenario({ uri, name }: { uri: string; name: 'viewport-match' | 'viewport-match-same-page' | 'viewport-goto' }) {
   const ref = useRef<DocumentViewHandle>(null);
   const events = useRef<TraceEvent[]>([]);
   const started = useRef(false);
@@ -963,7 +968,8 @@ function ViewportScenario({ uri, name }: { uri: string; name: 'viewport-match' |
             ref.current?.goToPage(VIEWPORT_TARGET_PAGE);
             await finish();
           } else {
-            ref.current?.search(SEARCH_TERM);
+            // "dolor" is on two lines of every page ("dolor sit", then "dolore").
+            ref.current?.search(name === 'viewport-match' ? SEARCH_TERM : 'dolor');
           }
         }}
         onPageChange={(e) => {

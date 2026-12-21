@@ -2,14 +2,21 @@
 import fs from 'node:fs';
 import { decodePng } from './png.mjs';
 
-/** Number of pixels in the current-match highlight color (#ffb84d, with tolerance for display color profiles). */
-export function countCurrentMatchPixels(pngPath) {
+const CURRENT_MATCH = [184, 77]; // #ffb84d
+const OTHER_MATCH = [240, 140]; // #fff08c
+
+/** Pixels in a highlight color (with tolerance for display color profiles), and the first row that has them. */
+export function highlightPixels(pngPath, [green, blue]) {
   const { width, height, rgba } = decodePng(fs.readFileSync(pngPath));
-  let n = 0;
+  let count = 0;
+  let topY = null;
   for (let i = 0; i < width * height * 4; i += 4) {
-    if (rgba[i] > 235 && Math.abs(rgba[i + 1] - 184) < 22 && Math.abs(rgba[i + 2] - 77) < 35) n++;
+    if (rgba[i] > 235 && Math.abs(rgba[i + 1] - green) < 22 && Math.abs(rgba[i + 2] - blue) < 35) {
+      count++;
+      topY ??= Math.floor(i / 4 / width);
+    }
   }
-  return n;
+  return { count, topY };
 }
 
 /** Top Y of the first dark-blue page header bar below `fromY`, or null. */
@@ -29,7 +36,7 @@ export function headerBarTopY(pngPath, fromY = 0) {
 }
 
 // Measured on a long document: engines center a document that is shorter than the screen.
-export const VIEWPORT_SHOTS = ['viewport-top-0', 'viewport-top-120', 'viewport-goto', 'viewport-match'];
+export const VIEWPORT_SHOTS = ['viewport-top-0', 'viewport-top-120', 'viewport-goto', 'viewport-match', 'viewport-match-same-page'];
 
 /** Returns null when everything on screen is where the API promises, otherwise the reason. */
 export function checkViewport(file, meta) {
@@ -49,7 +56,16 @@ export function checkViewport(file, meta) {
 
   const match = meta['viewport-match']?.match;
   if (!match || match.index !== 1) return `nextMatch should be on index 1, got ${JSON.stringify(match)}`;
-  const px = countCurrentMatchPixels(file('viewport-match.png'));
+  const px = highlightPixels(file('viewport-match.png'), CURRENT_MATCH).count;
   if (px < 400) return `current match is not visible on screen after nextMatch (${px} highlight pixels)`;
+
+  // Second match on a page that is already drawn: the first turns yellow, the one on the line below turns orange.
+  const same = meta['viewport-match-same-page']?.match;
+  if (!same || same.index !== 1) return `nextMatch on the same page should be on index 1, got ${JSON.stringify(same)}`;
+  const current = highlightPixels(file('viewport-match-same-page.png'), CURRENT_MATCH);
+  const other = highlightPixels(file('viewport-match-same-page.png'), OTHER_MATCH);
+  if (current.count < 400 || other.count < 400 || other.topY >= current.topY) {
+    return `nextMatch did not move the current-match color down the page (current ${JSON.stringify(current)}, other ${JSON.stringify(other)})`;
+  }
   return null;
 }

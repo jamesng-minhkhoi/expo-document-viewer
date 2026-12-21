@@ -75,6 +75,7 @@ No gate caught these: the events were right and the screen was wrong. All are fi
 | iOS, Android | `goToPage(page, animated)` always jumped | Own 0.35 s animation; long jumps start near the target | recording, by eye |
 | Android | `goToPage` centered the page, and reported the page before it | Page top is aligned to the inset; pages only behind the header are not "current" | viewport gate |
 | Android | Highlights rendered dark olive | Opaque colors, because `PdfView` multiplies them onto the page | viewport gate (current match) |
+| iOS | Current match kept its old color when the next one was on the same page (`PDFView` skips the redraw) | Highlights are cleared and set again as new selections | viewport gate |
 | Android | The engine's "3 / 6" label showed while scrolling | Label is moved off screen | screenshots, by eye |
 
 A document shorter than the screen is centered by PDFKit in the space the insets leave, so on iOS `contentInsets.top` moves it by half the inset. On Android it moves by the full inset.

@@ -63,10 +63,20 @@ const S1A_ITEMS = [
   'unmount-during-load',
 ];
 
+const YELLOW = [255, 240, 140];
+const ORANGE = [255, 184, 77];
+/** Two highlighted lines on a white page. */
+const twoMatches = (first, second) =>
+  makePng(200, 1000, (x, y) => {
+    if (x < 40 || x >= 100) return [250, 250, 250];
+    if (y >= 400 && y < 420) return first;
+    return y >= 440 && y < 460 ? second : [250, 250, 250];
+  });
+
 const pageAt = (barY, match = false) =>
   makePng(200, 1000, (x, y) => {
     if (y >= barY && y < barY + 40) return [31, 64, 115];
-    if (match && y >= 500 && y < 520 && x >= 40 && x < 100) return [255, 184, 77];
+    if (match && y >= 500 && y < 520 && x >= 40 && x < 100) return ORANGE;
     return [250, 250, 250];
   });
 
@@ -135,6 +145,7 @@ function seedValidBaseline(evDir) {
   fs.writeFileSync(path.join(vpDir, 'viewport-top-120.png'), pageAt(220));
   fs.writeFileSync(path.join(vpDir, 'viewport-goto.png'), pageAt(230));
   fs.writeFileSync(path.join(vpDir, 'viewport-match.png'), pageAt(300, true));
+  fs.writeFileSync(path.join(vpDir, 'viewport-match-same-page.png'), twoMatches(YELLOW, ORANGE));
   fs.writeFileSync(
     path.join(vpDir, 'trace.json'),
     JSON.stringify({
@@ -142,6 +153,7 @@ function seedValidBaseline(evDir) {
       'viewport-top-120': { pixelRatio: 1 },
       'viewport-goto': { targetPage: 10, pageEvents: [{ type: 'onPageChange', page: 10, pageCount: 50 }] },
       'viewport-match': { match: { count: 3, index: 1, done: true } },
+      'viewport-match-same-page': { match: { count: 100, index: 1, done: true } },
     })
   );
 
@@ -249,6 +261,8 @@ function check(name, gateId, expectedStatuses, mutateFn) {
 for (const [name, file, png] of [
   ['viewport-match-off-screen', 'viewport-match.png', () => pageAt(300)],
   ['viewport-inset-not-applied', 'viewport-top-120.png', () => pageAt(100)],
+  ['viewport-current-match-color-not-moved', 'viewport-match-same-page.png', () => twoMatches(ORANGE, YELLOW)],
+  ['viewport-current-match-not-marked', 'viewport-match-same-page.png', () => twoMatches(YELLOW, YELLOW)],
   ['viewport-goto-under-header', 'viewport-goto.png', () => pageAt(40)],
 ]) {
   check(name, 'G-IOS-VIEWPORT', ['FAIL'], (tmp) => {

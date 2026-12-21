@@ -412,10 +412,14 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
   }
 
   private func applySearchHighlights() {
-    for (i, match) in searchMatches.enumerated() {
-      match.color = i == searchIndex ? Self.currentMatchColor : Self.matchColor
+    // PDFView doesn't redraw a page it has already drawn when only the color of a selection changes,
+    // so clear the highlights and hand it new selections.
+    pdfView.highlightedSelections = nil
+    pdfView.highlightedSelections = searchMatches.enumerated().map { i, match in
+      let highlight = (match.copy() as? PDFSelection) ?? match
+      highlight.color = i == searchIndex ? Self.currentMatchColor : Self.matchColor
+      return highlight
     }
-    pdfView.highlightedSelections = searchMatches
   }
 
   private func scroll(to selection: PDFSelection, animated: Bool) {
