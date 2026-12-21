@@ -8,7 +8,7 @@ Every requirement must pass on **both** iOS and Android at the stated proof leve
 
 ## Formats
 
-PDF renders natively. DOC, DOCX, RTF, XLSX, CSV, TIFF and TXT are converted to PDF by a pluggable converter the host app supplies (on its own backend, never a third party), then shown in the same viewer. JPG, PNG, HEIC, HEIF and WebP use an image viewer with zoom and pan, with a PDF copy for text and markup. GIF and animated images play and zoom, with no markup or text. The original file is never altered; converted and annotated copies are separate files.
+PDF renders natively. DOC, DOCX, RTF, ODT, XLS, XLSX, ODS, CSV, PPT, PPTX, ODP, TIFF and TXT are converted to PDF by a pluggable converter the host app supplies (on its own backend, never a third party), then shown in the same viewer. JPG, PNG, HEIC, HEIF and WebP use an image viewer with zoom and pan, with a PDF copy for text and markup. GIF and animated images play and zoom, with no markup or text. The original file is never altered; converted and annotated copies are separate files.
 
 ## Engines
 
@@ -50,11 +50,23 @@ PDF renders natively. DOC, DOCX, RTF, XLSX, CSV, TIFF and TXT are converted to P
 - A drawn signature that can be placed, moved, resized and removed.
 - Saved to a new file; filled values and the signature appear in common PDF readers.
 
-### R7. Failure behavior
+### R7. Non-PDF documents
+- The host app supplies a converter: `(file, format) => Promise<pdfUri>`. The viewer never uploads a file itself and never calls a third party.
+- Supported inputs: DOC, DOCX, RTF, ODT; XLS, XLSX, ODS, CSV; PPT, PPTX, ODP; multi-page TIFF; TXT. Macro-enabled Office files are not accepted.
+- Fidelity the reference converter must meet: text, tables, images, headers, footers and page breaks kept; a missing font falls back to a metric-compatible one without dropping text; every visible spreadsheet sheet appears in order with its name, formulas show saved values, columns are not cut across pages; CSV and TXT encodings and delimiters are detected; presentations give one slide per page without notes.
+- States: preparing, ready, failed with retry, and protected file (password-protected Office files are not converted; the password is never handled by the viewer).
+- Converted files are separate files; the original is never altered; a converted copy is replaced when the converter version changes.
+- Formats the app has not enabled return a typed "unsupported format" error with the file kept for sharing.
+
+### R8. Photos and animated images
+- JPG, PNG, HEIC, HEIF and WebP: zoom and pan; HEIC and HEIF open on both platforms; text and markup go through a PDF copy.
+- GIF and animated images play and zoom; markup and text controls are absent, not disabled.
+
+### R9. Failure behavior
 - Truncated, zero-byte, corrupt and non-PDF files produce a typed error, never a blank view or a crash.
 - Events carry platform, size bucket and an error code. They never carry file contents, names or passwords.
 
-### R8. Accessibility
+### R10. Accessibility
 - Text PDFs are readable by VoiceOver and TalkBack; every control has an accessible label; the largest font scale does not break the controls.
 
 ## Edge-case walk
@@ -70,10 +82,12 @@ Run on a real iPhone and a real Android phone before each phase ships:
 7. Insets and swipe-back behavior in a navigation stack.
 8. VoiceOver and TalkBack on a text PDF; largest font scale.
 9. A build on the New Architecture (Fabric) of the current React Native release.
+10. One converted file per supported format opens and scrolls on both platforms, a wide spreadsheet, a non-Latin CSV and a password-protected Word file included.
 
 ## Spikes before phase 2 and 3
 
 - **S1, Android:** `androidx.pdf` on an Android 13/14 device and an Android 15+ device: search, selection, passwords, highlight, notes, form fill, signature, and a marked-up file opened on iOS.
+- **S3, conversion fixtures:** run the reference converter on the full fixture set and judge fidelity against R7.
 - **S2, baseline:** time to first page against a WebView and a community library, cold and warm, on both platforms.
 
 Each spike ends in PASS, FAIL or BLOCKED. A FAIL on either platform drops the feature from both.
