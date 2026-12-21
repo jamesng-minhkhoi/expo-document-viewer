@@ -94,6 +94,7 @@ function seedValidBaseline(evDir) {
         { type: 'onFirstPageRendered', ms: 42 },
         { type: 'onPageChange', page: 0, pageCount: 1 },
       ],
+      hasTextLayerByFixture: { 'single-page.pdf': true, 'no-text.pdf': false },
     })
   );
 
@@ -208,6 +209,15 @@ function check(name, gateId, expectedStatuses, mutateFn) {
 // 1. Wrong hash in manifest
 check('tampered-sha256-hash', 'G-IOS-OPEN', ['FAIL'], (tmp) => {
   fs.appendFileSync(path.join(tmp, 'G-IOS-OPEN/output.log'), 'tampered!\n');
+});
+
+// 1b. Text-layer flag wrong for the image-only fixture
+check('open-no-text-flag-wrong', 'G-IOS-OPEN', ['FAIL'], (tmp) => {
+  const f = path.join(tmp, 'G-IOS-OPEN/trace.json');
+  const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+  d.hasTextLayerByFixture['no-text.pdf'] = true;
+  fs.writeFileSync(f, JSON.stringify(d));
+  writeManifest(tmp);
 });
 
 // 2. Blank screenshot

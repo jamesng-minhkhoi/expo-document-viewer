@@ -184,6 +184,12 @@ function makeOpenAssert(gateId, expectedGoldenName) {
     const cc = ctx.checkCrash(gateId);
     if (!cc.ok) return { status: 'FAIL', proof: 'interactive', detail: cc.reason };
 
+    const openTraceRes = ctx.verifyFile(`${gateId}/trace.json`);
+    if (!openTraceRes.ok) return { status: 'FAIL', proof: 'interactive', detail: openTraceRes.reason };
+    const htl = readJson(openTraceRes.full).hasTextLayerByFixture;
+    if (!htl || htl['single-page.pdf'] !== true || htl['no-text.pdf'] !== false) {
+      return { status: 'FAIL', proof: 'interactive', detail: `hasTextLayer must be true for single-page.pdf and false for no-text.pdf: ${JSON.stringify(htl)}` };
+    }
     const shotRes = ctx.verifyFile(`${gateId}/screenshot.png`);
     if (!shotRes.ok) return { status: 'FAIL', proof: 'interactive', detail: shotRes.reason };
     const loadRes = ctx.verifyFile(`${gateId}/loading.png`);
@@ -360,6 +366,13 @@ function makeNavAssert(gateId) {
     const ch2 = doc.outline.find((n) => n.title === 'Chapter 2' && n.page === 2);
     if (!ch2 || !Array.isArray(ch2.children) || ch2.children.length === 0 || ch2.children[0].page !== 3) {
       return { status: 'FAIL', proof: 'interactive', detail: `Outline hierarchy mismatch: ${JSON.stringify(doc.outline)}` };
+    }
+    const co = doc.compressedOutline;
+    if (!Array.isArray(co) || co.length !== 3 || co[0].title !== 'Compressed Ch 1') {
+      return { status: 'FAIL', proof: 'interactive', detail: `Compressed-outline fixture (object streams) must yield 3 roots starting "Compressed Ch 1": ${JSON.stringify(co)}` };
+    }
+    if (!co[1].children || co[1].children[0]?.page !== 3) {
+      return { status: 'FAIL', proof: 'interactive', detail: `Compressed-outline hierarchy mismatch: ${JSON.stringify(co)}` };
     }
     if (!doc.thumbnail || typeof doc.thumbnail.requestedWidth !== 'number') {
       return { status: 'FAIL', proof: 'interactive', detail: `Missing thumbnail metadata` };
@@ -609,7 +622,48 @@ const GATES = [
           detail: `PASSWORD trace mismatch: iOS=${JSON.stringify(iosPw)} vs Android=${JSON.stringify(andPw)}`,
         };
       }
-      return { status: 'PASS', proof: 'interactive', detail: `open(${iosOpen.length} evts) & password(${iosPw.length} evts) equal across iOS and Android` };
+      // Everything below is derived from each gate's own trace.json (hashed, fresh), never from agent-written summaries.
+      const load = (g, f) => {
+        const r = ctx.verifyFile(`${g}/${f}`);
+        return r.ok ? { ok: true, full: r.full, doc: f.endsWith('.json') ? readJson(r.full) : null } : { ok: false, reason: r.reason };
+      };
+      for (const dep of ['G-IOS-ERRORS', 'G-ANDROID-ERRORS', 'G-IOS-SEARCH', 'G-ANDROID-SEARCH', 'G-IOS-NAV', 'G-ANDROID-NAV']) {
+        const d = ctx.checkRunMeta(dep);
+        if (!d.ok) return { status: 'FAIL', proof: 'none', detail: `parity depends on ${dep}: ${d.reason}` };
+      }
+      const pairs = {};
+      for (const [kind, gate] of [['errors', 'ERRORS'], ['search', 'SEARCH'], ['nav', 'NAV'], ['open', 'OPEN']]) {
+        const i = load(`G-IOS-${gate}`, 'trace.json');
+        const a = load(`G-ANDROID-${gate}`, 'trace.json');
+        if (!i.ok || !a.ok) return { status: 'FAIL', proof: 'interactive', detail: `Missing ${kind} trace for parity: ${i.reason || a.reason}` };
+        pairs[kind] = [i.doc, a.doc];
+      }
+      const errCodes = (d) => Object.fromEntries(Object.entries(d.cases || {}).map(([k, v]) => [k, v.code]));
+      const searchSummary = (d) => ({
+        known: (d.knownTermEvents || []).filter((e) => e.done === true).map((e) => e.count),
+        absent: (d.absentTermEvents || []).filter((e) => e.done === true).map((e) => e.count),
+        step: d.indexAfterNext - d.indexBeforeNext,
+        afterClear: d.eventsAfterClear,
+      });
+      const thumbDims = (g, d) => {
+        const r = load(g, d.thumbnail.file || 'thumbnail.jpg');
+        return r.ok ? getImageDimensions(fs.readFileSync(r.full)) : null;
+      };
+      const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
+      const stable = (o) => JSON.stringify(canon(o));
+      const mismatches = [];
+      if (stable(errCodes(pairs.errors[0])) !== stable(errCodes(pairs.errors[1]))) mismatches.push('error codes');
+      if (stable(searchSummary(pairs.search[0])) !== stable(searchSummary(pairs.search[1]))) mismatches.push('search results');
+      if (stable(pairs.nav[0].outline) !== stable(pairs.nav[1].outline)) mismatches.push('outline');
+      if (stable(pairs.nav[0].compressedOutline) !== stable(pairs.nav[1].compressedOutline)) mismatches.push('compressed outline');
+      const ti = thumbDims('G-IOS-NAV', pairs.nav[0]);
+      const ta = thumbDims('G-ANDROID-NAV', pairs.nav[1]);
+      if (!ti || !ta || ti.width !== ta.width || Math.abs(ti.height - ta.height) > 1) mismatches.push('thumbnail dimensions');
+      if (stable(pairs.open[0].hasTextLayerByFixture) !== stable(pairs.open[1].hasTextLayerByFixture)) mismatches.push('hasTextLayer');
+      if (mismatches.length > 0) {
+        return { status: 'FAIL', proof: 'interactive', detail: `Cross-platform mismatch in: ${mismatches.join(', ')}` };
+      }
+      return { status: 'PASS', proof: 'interactive', detail: `open(${iosOpen.length} evts), password(${iosPw.length} evts), error codes, search results, outlines (plain and compressed), thumbnail size and text-layer flags equal across iOS and Android` };
     },
   },
   {
