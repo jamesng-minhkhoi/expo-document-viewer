@@ -1,10 +1,10 @@
 {
   "command": "xcodebuild -workspace ios/EDVExample.xcworkspace -scheme EDVExample -configuration Debug -sdk iphonesimulator -destination id=3D3EA7B1-31C6-489A-A6B8-2E9C7DB7CD97 -derivedDataPath DerivedData build",
-  "cwd": "/Users/khoinguyen/Documents/GitHub/edv-build/example",
-  "startedAt": "2026-12-21T18:30:43.791Z",
-  "endedAt": "2026-12-21T18:30:53.473Z",
+  "cwd": "~/Documents/GitHub/edv-build/example",
+  "startedAt": "2026-12-21T18:37:04.752Z",
+  "endedAt": "2026-12-21T18:37:16.245Z",
   "exitCode": 0,
-  "gitSha": "35a5901f7c25adcd69dee4e6e472141c884ad826",
+  "gitSha": "318acf06deab01bb6c52affa2d733c0c26caafe3",
   "sourceTree": {
     "trees": {
       "src": "c43ac5a6b4e06e3c82d88e02e4382f56f43cbbd2",

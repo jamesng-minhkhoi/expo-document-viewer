@@ -21,6 +21,16 @@
       "passed": true
     },
     {
+      "name": "open-no-text-flag-wrong",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "hasTextLayer must be true for single-page.pdf and false for no-text.pdf: {\"single-page.pdf\":true,\"no-text.pdf\":true}",
+      "passed": true
+    },
+    {
       "name": "blank-white-screenshot",
       "gateId": "G-IOS-OPEN",
       "expected": [
@@ -47,7 +57,7 @@
         "FAIL"
       ],
       "actual": "FAIL",
-      "detail": "Trace mismatch: got [{\"type\":\"onFirstPageRendered\",\"hasPositiveMs\":true},{\"type\":\"onLoad\",\"pageCount\":1,\"hasTextLayer\":true,\"hasOutline\":false,\"isForm\":false},{\"type\":\"onPageChange\",\"page\":0,\"pageCount\":1}], expected [{\"type\":\"onLoad\",\"pageCount\":1,\"hasTextLayer\":true,\"hasOutline\":false,\"isForm\":false},{\"type\":\"onFirstPageRendered\",\"hasPositiveMs\":true},{\"type\":\"onPageChange\",\"page\":0,\"pageCount\":1}]",
+      "detail": "hasTextLayer must be true for single-page.pdf and false for no-text.pdf: undefined",
       "passed": true
     },
     {
@@ -142,6 +152,6 @@
       "passed": true
     }
   ],
-  "passedCount": 14,
-  "totalCount": 14
+  "passedCount": 15,
+  "totalCount": 15
 }

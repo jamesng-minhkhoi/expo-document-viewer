@@ -26,7 +26,7 @@ Error: /opt/homebrew/share/android-commandlinetools/system-images/android-36/goo
 Available Android Virtual Devices:
     Name: edv-api36
   Device: pixel_6 (Google)
-    Path: /Users/khoinguyen/.android/avd/edv-api36.avd
+    Path: ~/.android/avd/edv-api36.avd
   Target: Google APIs (Google Inc.)
           Based on: Android 16.0 ("Baklava") Tag/ABI: google_apis/arm64-v8a
   Sdcard: 512 MB
