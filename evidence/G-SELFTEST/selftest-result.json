@@ -11,6 +11,56 @@
       "passed": true
     },
     {
+      "name": "baseline-valid-viewport-passes",
+      "gateId": "G-IOS-VIEWPORT",
+      "expected": [
+        "PASS"
+      ],
+      "actual": "PASS",
+      "detail": "inset applied at open, goToPage lands below the inset and reports once, next match visible on screen",
+      "passed": true
+    },
+    {
+      "name": "viewport-match-off-screen",
+      "gateId": "G-IOS-VIEWPORT",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "current match is not visible on screen after nextMatch (0 highlight pixels)",
+      "passed": true
+    },
+    {
+      "name": "viewport-inset-not-applied",
+      "gateId": "G-IOS-VIEWPORT",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "contentInsets.top=120 moved the page 0px, expected 120px",
+      "passed": true
+    },
+    {
+      "name": "viewport-goto-under-header",
+      "gateId": "G-IOS-VIEWPORT",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "goToPage left the page header at 40px, expected near 220px",
+      "passed": true
+    },
+    {
+      "name": "viewport-goto-reports-passing-pages",
+      "gateId": "G-IOS-VIEWPORT",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "goToPage(10) must report that page once, got [9,10]",
+      "passed": true
+    },
+    {
       "name": "tampered-sha256-hash",
       "gateId": "G-IOS-OPEN",
       "expected": [
@@ -152,6 +202,6 @@
       "passed": true
     }
   ],
-  "passedCount": 15,
-  "totalCount": 15
+  "passedCount": 20,
+  "totalCount": 20
 }

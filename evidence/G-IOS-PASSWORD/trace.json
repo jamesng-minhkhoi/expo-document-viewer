@@ -19,7 +19,7 @@
     },
     {
       "type": "onFirstPageRendered",
-      "ms": 5.73
+      "ms": 11.55
     },
     {
       "type": "onPageChange",

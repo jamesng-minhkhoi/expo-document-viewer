@@ -33,10 +33,9 @@
     {
       "id": "host-supplied-insets",
       "requirement": "R2, A2.3",
-      "status": "FAIL",
-      "contingency": "Wrap PdfView or translate/apply top margin spacer instead of PdfView.setPadding if padding does not shift page layout",
+      "status": "PASS",
       "evidencePath": "evidence/G-S1A/insets-measurement.json",
-      "notes": "Measured PDF header bar shift was nullpx (baseline Y=nullpx -> inset Y=923px) vs expected ~315px at density 2.625."
+      "notes": "Measured PDF header bar top shifted by 315px (baseline Y=608px -> inset Y=923px) for contentInsets.top=120dp (expected ~315px at density 2.625, tolerance +/-79px)."
     },
     {
       "id": "hide-engine-chrome",

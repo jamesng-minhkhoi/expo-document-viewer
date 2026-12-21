@@ -1,0 +1,55 @@
+{
+  "viewport-top-0": {
+    "scenario": "viewport-top-0",
+    "platform": "android",
+    "topInsetDp": 0,
+    "pixelRatio": 2.625,
+    "expectedShiftPx": 0
+  },
+  "viewport-top-120": {
+    "scenario": "viewport-top-120",
+    "platform": "android",
+    "topInsetDp": 120,
+    "pixelRatio": 2.625,
+    "expectedShiftPx": 315
+  },
+  "viewport-goto": {
+    "scenario": "viewport-goto",
+    "platform": "android",
+    "insetDp": 120,
+    "pixelRatio": 2.625,
+    "targetPage": 10,
+    "pageEvents": [
+      {
+        "type": "onPageChange",
+        "page": 10,
+        "pageCount": 50
+      }
+    ],
+    "match": null
+  },
+  "viewport-match": {
+    "scenario": "viewport-match",
+    "platform": "android",
+    "insetDp": 120,
+    "pixelRatio": 2.625,
+    "targetPage": 10,
+    "pageEvents": [
+      {
+        "type": "onPageChange",
+        "page": 5,
+        "pageCount": 50
+      },
+      {
+        "type": "onPageChange",
+        "page": 21,
+        "pageCount": 50
+      }
+    ],
+    "match": {
+      "count": 3,
+      "index": 1,
+      "done": true
+    }
+  }
+}

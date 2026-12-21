@@ -77,4 +77,4 @@ No gate caught these: the events were right and the screen was wrong. All are fi
 | Android | Highlights rendered dark olive | Opaque colors, because `PdfView` multiplies them onto the page | viewport gate (current match) |
 | Android | The engine's "3 / 6" label showed while scrolling | Label is moved off screen | screenshots, by eye |
 
-A document shorter than the screen is still centered by both engines, so `contentInsets.top` moves it by half the inset.
+A document shorter than the screen is centered by PDFKit in the space the insets leave, so on iOS `contentInsets.top` moves it by half the inset. On Android it moves by the full inset.

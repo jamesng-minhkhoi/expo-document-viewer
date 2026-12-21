@@ -11,16 +11,11 @@
     },
     {
       "type": "onFirstPageRendered",
-      "ms": 301.18
+      "ms": 293.66
     },
     {
       "type": "onPageChange",
       "page": 0,
-      "pageCount": 5
-    },
-    {
-      "type": "onPageChange",
-      "page": 1,
       "pageCount": 5
     },
     {

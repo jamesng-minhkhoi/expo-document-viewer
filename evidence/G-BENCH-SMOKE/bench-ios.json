@@ -5,28 +5,28 @@
   "device": "iOS Simulator (iPhone 17)",
   "osVersion": "26.4.1",
   "buildType": "debug",
-  "recordedAt": "2026-12-21T19:11:15.519Z",
+  "recordedAt": "2026-12-21T20:17:01.683Z",
   "scenarios": [
     {
       "name": "open-cold",
       "fixture": "single-page.pdf",
       "unit": "ms",
       "samples": [
-        21.22
+        21.66
       ],
-      "p50": 21.22,
-      "p90": 21.22
+      "p50": 21.66,
+      "p90": 21.66
     },
     {
       "name": "open-warm",
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        77.53,
-        4.97
+        8.72,
+        4.52
       ],
-      "p50": 4.97,
-      "p90": 77.53
+      "p50": 4.52,
+      "p90": 8.72
     },
     {
       "name": "scroll-to-end-and-back",
@@ -67,10 +67,10 @@
       "fixture": "hundred-pages.pdf",
       "unit": "ms",
       "samples": [
-        23
+        8
       ],
-      "p50": 23,
-      "p90": 23,
+      "p50": 8,
+      "p90": 8,
       "memoryMb": null
     },
     {
@@ -78,10 +78,10 @@
       "fixture": "fifty-pages.pdf",
       "unit": "ms",
       "samples": [
-        53
+        6
       ],
-      "p50": 53,
-      "p90": 53
+      "p50": 6,
+      "p90": 6
     }
   ]
 }
