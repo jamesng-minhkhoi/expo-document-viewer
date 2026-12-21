@@ -1,0 +1,38 @@
+=== START 2026-12-21T17:32:48Z ===
+Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1s1   228Gi    12Gi    23Gi    34%    458k  246M    0%   /
+Licenses accepted: 0
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+
+=== DISK AFTER SDK INSTALL ===
+6.2G	/opt/homebrew/share/android-commandlinetools
+188M	/opt/homebrew/share/android-commandlinetools/build-tools
+173M	/opt/homebrew/share/android-commandlinetools/cmdline-tools
+1.2G	/opt/homebrew/share/android-commandlinetools/emulator
+ 32K	/opt/homebrew/share/android-commandlinetools/licenses
+ 38M	/opt/homebrew/share/android-commandlinetools/platform-tools
+268M	/opt/homebrew/share/android-commandlinetools/platforms
+4.3G	/opt/homebrew/share/android-commandlinetools/system-images
+Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1s1   228Gi    12Gi    12Gi    49%    458k  130M    0%   /
+=== CREATING AVD ===
+Auto-selecting single ABI arm64-v8a
+Error: Could not load devices from /opt/homebrew/share/android-commandlinetools/system-images/android-36/google_apis/arm64-v8a/devices.xml
+Error: /opt/homebrew/share/android-commandlinetools/system-images/android-36/google_apis/arm64-v8a/devices.xml
+=== AVD LIST ===
+Available Android Virtual Devices:
+    Name: edv-api36
+  Device: pixel_6 (Google)
+    Path: /Users/khoinguyen/.android/avd/edv-api36.avd
+  Target: Google APIs (Google Inc.)
+          Based on: Android 16.0 ("Baklava") Tag/ABI: google_apis/arm64-v8a
+  Sdcard: 512 MB
+=== END 2026-12-21T17:40:17Z ===
+=== NDK/CMAKE INSTALL 2026-12-21T17:44:36Z ===
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+

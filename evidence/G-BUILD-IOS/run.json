@@ -1,0 +1,12 @@
+{
+  "command": "xcodebuild -workspace ios/EDVExample.xcworkspace -scheme EDVExample -configuration Debug -sdk iphonesimulator -destination id=3D3EA7B1-31C6-489A-A6B8-2E9C7DB7CD97 build",
+  "cwd": "/Users/khoinguyen/Documents/GitHub/edv-build/example",
+  "startedAt": "2026-12-21T17:40:41Z",
+  "endedAt": "2026-12-21T17:41:03Z",
+  "exitCode": 0,
+  "gitSha": "94731311ff6145f712b686e5642cbf5400d6fd5e",
+  "toolVersions": {
+    "xcode": "Xcode 26.4.1 Build version 17E202",
+    "node": "v22.17.0"
+  }
+}

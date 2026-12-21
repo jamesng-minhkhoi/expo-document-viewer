@@ -110,7 +110,7 @@ let singleData = makeTextPDFData(
 _ = try writeFile("single-page.pdf", data: singleData)
 
 // 2. fifty-pages.pdf (known unique term on pages 7, 23, 45 — 0-based: 6, 22, 44)
-let uniqueTerm = "QUARTZ_NEEDLE_9847"
+let uniqueTerm = "QUARTZNEEDLE"
 let fiftyPages: [(String, String, CGRect, Int?)] = (0..<50).map { i in
     let hasTerm = (i == 6 || i == 22 || i == 44)
     let body = "Page \(i + 1) of 50.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\n" +

@@ -1,10 +1,10 @@
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Linking from 'expo-linking';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -52,7 +52,7 @@ type TraceEvent =
 
 // Fixture test password from conformance/fixtures/manifest.json (never written to logs or traces).
 const FIXTURE_USER_PASSWORD = ['test', 'open', 'pw'].join('-');
-const SEARCH_TERM = 'QUARTZ_NEEDLE_9847';
+const SEARCH_TERM = 'QUARTZNEEDLE';
 const ABSENT_TERM = 'DOES_NOT_EXIST_XYZ_999';
 
 function parseScenarioFromUrl(url: string | null): ScenarioName | null {
@@ -96,8 +96,23 @@ export default function App() {
     let mounted = true;
     (async () => {
       const f = await ensureFixtures();
-      const initialUrl = await Linking.getInitialURL();
-      const parsed = parseScenarioFromUrl(initialUrl);
+      let parsed: ScenarioName | null = null;
+      // Optional file-based scenario trigger (bypasses iOS openurl confirmation dialog).
+      const triggerPath = `${FileSystem.documentDirectory}edv-scenario.txt`;
+      try {
+        const info = await FileSystem.getInfoAsync(triggerPath);
+        if (info.exists) {
+          const raw = (await FileSystem.readAsStringAsync(triggerPath)).trim();
+          await FileSystem.deleteAsync(triggerPath, { idempotent: true });
+          parsed = parseScenarioFromUrl(`edvexample://scenario/${raw}`);
+        }
+      } catch {
+        // Ignore and fall back to Linking URL.
+      }
+      if (!parsed) {
+        const initialUrl = await Linking.getInitialURL();
+        parsed = parseScenarioFromUrl(initialUrl);
+      }
       if (!mounted) return;
       setFixtures(f);
       if (parsed) {
@@ -120,15 +135,15 @@ export default function App() {
 
   if (!fixtures) {
     return (
-      <SafeAreaView style={styles.center}>
+      <View style={styles.center}>
         <ActivityIndicator size="large" color="#1e4073" />
         <Text style={styles.statusText}>Preparing fixtures...</Text>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       {scenario === 'home' && <HomeMenu onSelect={setScenario} status={status} />}
       {scenario === 'loading' && <LoadingScreen />}
       {scenario === 'open' && <OpenScenario uri={fixtures['single-page.pdf']} onBack={() => setScenario('home')} />}
@@ -141,7 +156,7 @@ export default function App() {
       {scenario === 'lifecycle' && <LifecycleScenario fixtures={fixtures} />}
       {scenario === 'bench' && <BenchScenario fixtures={fixtures} />}
       {scenario === 'mixed' && <MixedScenario uri={fixtures['mixed-sizes.pdf']} />}
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -814,7 +829,7 @@ function MixedScenario({ uri }: { uri: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#ffffff' },
+  container: { flex: 1, backgroundColor: '#ffffff', paddingTop: Platform.OS === 'ios' ? 54 : 28 },
   full: { flex: 1, backgroundColor: '#ffffff' },
   viewer: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: '#ffffff' },

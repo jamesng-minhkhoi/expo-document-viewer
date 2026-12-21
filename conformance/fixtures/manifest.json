@@ -8,9 +8,9 @@
     },
     {
       "file": "fifty-pages.pdf",
-      "bytes": 60663,
-      "sha256": "3b536997b621b4be6deea1730088fa8977b60e407c6dfdc16fae795feb0d99cf",
-      "searchTerm": "QUARTZ_NEEDLE_9847",
+      "bytes": 60400,
+      "sha256": "b648a7211ba92f5c7e03df06f26e50cf113138c5fa5b79d71f9be15b97bfac26",
+      "searchTerm": "QUARTZNEEDLE",
       "expectedMatches": 3,
       "expectedPages": [
         6,
@@ -20,9 +20,9 @@
     },
     {
       "file": "hundred-pages.pdf",
-      "bytes": 95087,
-      "sha256": "601b210d9c7ebbbca0aebcea5ad988e7a36b1c64349d9a740687a6cadf58468f",
-      "searchTerm": "QUARTZ_NEEDLE_9847",
+      "bytes": 94839,
+      "sha256": "2c108c3c6d1e97c59b432aa55cb254f3d9ac79b1fc53d2d5f86d5c5504088694",
+      "searchTerm": "QUARTZNEEDLE",
       "expectedMatches": 3,
       "expectedPages": [
         12,
@@ -33,7 +33,7 @@
     {
       "file": "links-and-outline.pdf",
       "bytes": 23383,
-      "sha256": "81ccb47cac1bcad8ad0b0c2720f6324e5c3db560da5fbe470a0a560efeacd9b5",
+      "sha256": "476b0db97f23e9056305eb520e82b9da24e48f776c31766b35f4eed33d82d9ac",
       "externalUrl": "https://example.com/edv-test",
       "internalPage": 3,
       "outline": [
@@ -63,12 +63,12 @@
     {
       "file": "mixed-sizes.pdf",
       "bytes": 16035,
-      "sha256": "96f230471279f8893a1adca83de1ed7316fb8adcb3fac787e66e9b39598a6242"
+      "sha256": "7b89dfe435b0943b670031e072a38fc7a577b7150932dc91b8ab747f693bcb83"
     },
     {
       "file": "no-text.pdf",
       "bytes": 11759,
-      "sha256": "cd4ca36de0b8881bfd295bae299f150ecb1ba10223f11f8dd24bf6f9ba42b31d"
+      "sha256": "e32cf745f015a5b4a46037a2e58d4243f3b657b1d42790988f15de339d9361e2"
     },
     {
       "file": "not-a-pdf.pdf",
@@ -77,15 +77,15 @@
     },
     {
       "file": "protected.pdf",
-      "bytes": 14799,
-      "sha256": "2b1b2957603d399da3144ed71a65954e74622b9f41c75c71ecf480ac5043719f",
+      "bytes": 14804,
+      "sha256": "f5acd943960184e27c54a4b0a30204211b3904e6f9974b22b8905e5b882e4f58",
       "userPassword": "test-open-pw",
       "ownerPassword": "test-owner-pw"
     },
     {
       "file": "single-page.pdf",
       "bytes": 13853,
-      "sha256": "75f657defa73d1da5a9fa58d13d2bf79daeb87724bb0c15f543219fdc8fed8a3"
+      "sha256": "708612581fca5949137cada05410e3b97e8e958f51067f0a03635ac74fde8765"
     },
     {
       "file": "zero-byte.pdf",

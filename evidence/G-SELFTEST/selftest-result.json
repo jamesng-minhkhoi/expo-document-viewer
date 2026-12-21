@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "name": "baseline-valid-open-passes",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "PASS"
+      ],
+      "actual": "PASS",
+      "detail": "firstPageMs=42ms, nonWhite=34.4%, diff=28.4%, negControl=OK",
+      "passed": true
+    },
+    {
+      "name": "tampered-sha256-hash",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "SHA256 mismatch for G-IOS-OPEN/output.log: expected dc51b8c96c2d..., got cedfae0c86c2...",
+      "passed": true
+    },
+    {
+      "name": "blank-white-screenshot",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "screenshot.png appears blank (nonWhiteRatio=0.0000, stddevLuma=0.00)",
+      "passed": true
+    },
+    {
+      "name": "screenshot-matches-loading",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "screenshot.png does not differ sufficiently from loading.png (diffRatio=0.0000)",
+      "passed": true
+    },
+    {
+      "name": "reordered-open-trace",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "Trace mismatch: got [{\"type\":\"onFirstPageRendered\",\"hasPositiveMs\":true},{\"type\":\"onLoad\",\"pageCount\":1,\"hasTextLayer\":true,\"hasOutline\":false,\"isForm\":false},{\"type\":\"onPageChange\",\"page\":0,\"pageCount\":1}], expected [{\"type\":\"onLoad\",\"pageCount\":1,\"hasTextLayer\":true,\"hasOutline\":false,\"isForm\":false},{\"type\":\"onFirstPageRendered\",\"hasPositiveMs\":true},{\"type\":\"onPageChange\",\"page\":0,\"pageCount\":1}]",
+      "passed": true
+    },
+    {
+      "name": "missing-trace-file",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL",
+        "NOT_RUN"
+      ],
+      "actual": "FAIL",
+      "detail": "Missing required artifact: G-IOS-OPEN/trace.json",
+      "passed": true
+    },
+    {
+      "name": "missing-gate-dir",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "NOT_RUN"
+      ],
+      "actual": "NOT_RUN",
+      "detail": "No evidence directory: evidence/G-IOS-OPEN/",
+      "passed": true
+    },
+    {
+      "name": "password-secret-leak",
+      "gateId": "G-IOS-PASSWORD",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "Password secret leaked in G-IOS-PASSWORD/output.log",
+      "passed": true
+    },
+    {
+      "name": "negative-control-violated",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "Negative control did not fail as expected: {\"corruptEmittedOnLoad\":true,\"assertionFailedAsExpected\":false}",
+      "passed": true
+    },
+    {
+      "name": "crash-report-detected",
+      "gateId": "G-IOS-OPEN",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "Detected 1 new crash report(s)",
+      "passed": true
+    }
+  ],
+  "passedCount": 10,
+  "totalCount": 10
+}

@@ -96,10 +96,17 @@ async function waitForFile(filePath, timeoutMs = 25000) {
   return null;
 }
 
-async function openScenario(scenario, waitMs = 2500) {
-  const resultFile = launchFresh(scenario);
+async function openScenario(scenario, waitMs = 1500) {
+  spawnSync('xcrun', ['simctl', 'terminate', UDID, BUNDLE_ID], { stdio: 'ignore' });
+  const dataContainer = getAppDataContainer();
+  const docsDir = path.join(dataContainer, 'Documents');
+  const rDir = path.join(docsDir, 'edv-results');
+  fs.mkdirSync(rDir, { recursive: true });
+  const resultFile = path.join(rDir, `${scenario}.json`);
+  if (fs.existsSync(resultFile)) fs.unlinkSync(resultFile);
+  fs.writeFileSync(path.join(docsDir, 'edv-scenario.txt'), scenario + '\n');
+  execFileSync('xcrun', ['simctl', 'launch', UDID, BUNDLE_ID], { stdio: 'inherit' });
   await sleep(waitMs);
-  execFileSync('xcrun', ['simctl', 'openurl', UDID, `edvexample://scenario/${scenario}`], { stdio: 'inherit' });
   return resultFile;
 }
 
@@ -197,7 +204,7 @@ async function runLinks() {
   const flowFile = path.join(os.tmpdir(), 'edv-ios-link-tap.yaml');
   fs.writeFileSync(
     flowFile,
-    `appId: ${BUNDLE_ID}\n---\n- tapOn:\n    point: "50%,37%"\n- extendedWaitUntil:\n    visible: "LINK_1"\n    timeout: 5000\n`
+    `appId: ${BUNDLE_ID}\n---\n- tapOn:\n    point: "50%,32%"\n- extendedWaitUntil:\n    visible: "LINK_1"\n    timeout: 5000\n`
   );
   const mRes = spawnSync(MAESTRO, ['test', flowFile, '--device', UDID], { encoding: 'utf8' });
   log.push('Maestro stdout: ' + (mRes.stdout || ''));

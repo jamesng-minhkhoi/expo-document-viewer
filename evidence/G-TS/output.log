@@ -1,0 +1,13 @@
+
+$ npx tsc --noEmit
+
+$ npx eslint src/
+
+$ npx jest --json --outputFile /Users/khoinguyen/Documents/GitHub/edv-build/evidence/G-TS/jest-raw.json
+
+Test Suites: 2 passed, 2 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        0.957 s
+Ran all test suites.
+Test results written to: evidence/G-TS/jest-raw.json

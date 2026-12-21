@@ -1,0 +1,56 @@
+{
+  "scenario": "nav",
+  "platform": "ios",
+  "events": [
+    {
+      "type": "onLoad",
+      "pageCount": 5,
+      "hasTextLayer": true,
+      "hasOutline": true,
+      "isForm": false
+    },
+    {
+      "type": "onFirstPageRendered",
+      "ms": 14.27
+    },
+    {
+      "type": "onPageChange",
+      "page": 0,
+      "pageCount": 5
+    },
+    {
+      "type": "onPageChange",
+      "page": 2,
+      "pageCount": 5
+    }
+  ],
+  "outline": [
+    {
+      "page": 0,
+      "children": [],
+      "title": "Chapter 1"
+    },
+    {
+      "page": 2,
+      "children": [
+        {
+          "page": 3,
+          "children": [],
+          "title": "Section 2.1"
+        }
+      ],
+      "title": "Chapter 2"
+    },
+    {
+      "page": 4,
+      "children": [],
+      "title": "Chapter 3"
+    }
+  ],
+  "thumbnail": {
+    "requestedWidth": 200,
+    "width": 200,
+    "height": 259,
+    "file": "thumbnail.jpg"
+  }
+}

@@ -35,6 +35,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
   private var isDestroyed = false
 
   private var openStartTime: CFTimeInterval = 0
+  private var isAttachingDocument = false
   private var waitingForFirstPage = false
   private var displayLink: CADisplayLink?
   private var initialPage: Int = 0
@@ -241,7 +242,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
       let metadata = LoadMetadata(
         pageCount: doc.pageCount,
         hasTextLayer: PdfMetadataHelper.hasTextLayer(in: doc),
-        hasOutline: PdfMetadataHelper.hasOutline(in: doc),
+        hasOutline: PdfOutlineHelper.hasOutline(in: doc),
         isForm: PdfMetadataHelper.isForm(in: doc)
       )
       DispatchQueue.main.async { [weak self] in
@@ -255,6 +256,8 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
 
   private func attachDocument(_ doc: PDFDocument, openId currentOpenId: Int, metadata: LoadMetadata) {
     guard !isStale(currentOpenId) else { return }
+    isAttachingDocument = true
+    waitingForFirstPage = true
     self.document = doc
     doc.delegate = self
     pdfView.document = doc
@@ -279,13 +282,13 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
       pdfView.go(to: first)
     }
 
+    isAttachingDocument = false
+
     // SDD section 8.2 rule 2: onLoad -> onFirstPageRendered -> onPageChange(0)
     listener?.engineDidLoad(openId: currentOpenId, metadata: metadata)
     endOpenSignpost()
 
-    waitingForFirstPage = true
     startDisplayLink()
-    // Ensure first-page emission happens promptly once rendered frame runs.
     pdfView.layoutIfNeeded()
   }
 
@@ -521,7 +524,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
   }
 
   @objc private func handlePageChanged() {
-    guard !isDestroyed, let doc = document else { return }
+    guard !isDestroyed, !isAttachingDocument, !waitingForFirstPage, let doc = document else { return }
     let idx = currentPageIndex()
     if idx != lastReportedPage {
       lastReportedPage = idx
@@ -531,13 +534,13 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
   }
 
   @objc private func handleVisiblePagesChanged() {
-    if waitingForFirstPage {
+    if waitingForFirstPage && !isAttachingDocument {
       checkFirstPageVisible()
     }
   }
 
   @objc private func handleScaleChanged() {
-    guard !isDestroyed, document != nil else { return }
+    guard !isDestroyed, !isAttachingDocument, !waitingForFirstPage, document != nil else { return }
     savedScaleFactor = pdfView.scaleFactor
     listener?.engineDidChangeScale(openId: openId, scale: Double(pdfView.scaleFactor))
   }

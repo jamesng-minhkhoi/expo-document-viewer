@@ -1,7 +1,7 @@
 import { requireNativeViewManager } from 'expo-modules-core';
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
-import { OpenEventGate, normalizeErrorCode, stripOpenId } from './eventFilter';
+import { OpenEventGate, normalizeErrorCode } from './eventFilter';
 import type {
   DocumentViewHandle,
   DocumentViewProps,
@@ -153,22 +153,30 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
         style={style}
         onLoad={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
-            onLoad?.(stripOpenId(e.nativeEvent));
+            onLoad?.({
+              pageCount: e.nativeEvent.pageCount,
+              hasTextLayer: e.nativeEvent.hasTextLayer,
+              hasOutline: e.nativeEvent.hasOutline,
+              isForm: e.nativeEvent.isForm,
+            });
           }
         }}
         onFirstPageRendered={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
-            onFirstPageRendered?.(stripOpenId(e.nativeEvent));
+            onFirstPageRendered?.({ ms: e.nativeEvent.ms });
           }
         }}
         onPageChange={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
-            onPageChange?.(stripOpenId(e.nativeEvent));
+            onPageChange?.({
+              page: e.nativeEvent.page,
+              pageCount: e.nativeEvent.pageCount,
+            });
           }
         }}
         onScaleChange={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
-            onScaleChange?.(stripOpenId(e.nativeEvent));
+            onScaleChange?.({ scale: e.nativeEvent.scale });
           }
         }}
         onPasswordRequired={(e) => {
@@ -178,25 +186,31 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
         }}
         onSearchResult={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
-            onSearchResult?.(stripOpenId(e.nativeEvent));
+            onSearchResult?.({
+              count: e.nativeEvent.count,
+              index: e.nativeEvent.index,
+              done: e.nativeEvent.done,
+            });
           }
         }}
         onSelectionChange={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
-            onSelectionChange?.(stripOpenId(e.nativeEvent));
+            onSelectionChange?.({ hasSelection: e.nativeEvent.hasSelection });
           }
         }}
         onLinkPress={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
-            onLinkPress?.(stripOpenId(e.nativeEvent));
+            const payload: LinkPressEvent = {};
+            if (e.nativeEvent.url !== undefined) payload.url = e.nativeEvent.url;
+            if (e.nativeEvent.page !== undefined) payload.page = e.nativeEvent.page;
+            onLinkPress?.(payload);
           }
         }}
         onError={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
-            const stripped = stripOpenId(e.nativeEvent);
             onError?.({
-              code: normalizeErrorCode(stripped.code),
-              message: stripped.message,
+              code: normalizeErrorCode(e.nativeEvent.code),
+              message: e.nativeEvent.message,
             });
           }
         }}

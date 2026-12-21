@@ -1,0 +1,11 @@
+{
+  "command": "node scripts/verify.selftest.mjs --record",
+  "cwd": "/Users/khoinguyen/Documents/GitHub/edv-build",
+  "startedAt": "2026-12-21T17:46:22.359Z",
+  "endedAt": "2026-12-21T17:46:22.368Z",
+  "exitCode": 0,
+  "gitSha": "94731311ff6145f712b686e5642cbf5400d6fd5e",
+  "toolVersions": {
+    "node": "v22.17.0"
+  }
+}

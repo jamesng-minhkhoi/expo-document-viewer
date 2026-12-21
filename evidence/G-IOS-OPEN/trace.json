@@ -1,0 +1,22 @@
+{
+  "scenario": "open",
+  "platform": "ios",
+  "events": [
+    {
+      "type": "onLoad",
+      "pageCount": 1,
+      "hasTextLayer": true,
+      "hasOutline": false,
+      "isForm": false
+    },
+    {
+      "type": "onFirstPageRendered",
+      "ms": 64.58
+    },
+    {
+      "type": "onPageChange",
+      "page": 0,
+      "pageCount": 1
+    }
+  ]
+}

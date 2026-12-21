@@ -33,6 +33,7 @@
     "type": "git",
     "url": "https://github.com/edv/expo-document-viewer"
   },
+  "homepage": "https://github.com/edv/expo-document-viewer#readme",
   "license": "MIT",
   "dependencies": {},
   "devDependencies": {

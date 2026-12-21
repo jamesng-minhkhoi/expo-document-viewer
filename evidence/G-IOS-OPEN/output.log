@@ -1,0 +1,3 @@
+Captured loading.png
+open.json captured with 3 events
+open-negative: {"scenario":"open-negative","errorCode":"CORRUPT","corruptEmittedOnLoad":false,"assertionFailedAsExpected":true}

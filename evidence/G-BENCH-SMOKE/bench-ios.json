@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "environment": "emulated",
+  "platform": "ios",
+  "device": "iOS Simulator (iPhone 17)",
+  "osVersion": "26.4.1",
+  "buildType": "debug",
+  "recordedAt": "2026-12-21T17:45:23.378Z",
+  "scenarios": [
+    {
+      "name": "open-cold",
+      "fixture": "single-page.pdf",
+      "unit": "ms",
+      "samples": [
+        9.36
+      ],
+      "p50": 9.36,
+      "p90": 9.36
+    },
+    {
+      "name": "open-warm",
+      "fixture": "fifty-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        5.69,
+        4.08
+      ],
+      "p50": 4.08,
+      "p90": 5.69
+    },
+    {
+      "name": "scroll-to-end-and-back",
+      "fixture": "fifty-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        659
+      ],
+      "p50": 659,
+      "p90": 659,
+      "fps": null,
+      "memoryMb": null
+    },
+    {
+      "name": "pinch-zoom",
+      "fixture": "fifty-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        0
+      ],
+      "p50": 0,
+      "p90": 0,
+      "fps": null,
+      "memoryMb": null
+    },
+    {
+      "name": "search-first-match",
+      "fixture": "hundred-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        5
+      ],
+      "p50": 5,
+      "p90": 5
+    },
+    {
+      "name": "memory-sweep",
+      "fixture": "hundred-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        10
+      ],
+      "p50": 10,
+      "p90": 10,
+      "memoryMb": null
+    },
+    {
+      "name": "thumbnail-first",
+      "fixture": "fifty-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        13
+      ],
+      "p50": 13,
+      "p90": 13
+    }
+  ]
+}
