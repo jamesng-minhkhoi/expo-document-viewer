@@ -1,0 +1,22 @@
+appId: com.edv.example
+---
+- extendedWaitUntil: { visible: "1 / 6", timeout: 20000 }
+- swipe: { start: "50%,70%", end: "50%,30%", duration: 350, waitToSettleTimeoutMs: 700 }
+- swipe: { start: "50%,70%", end: "50%,25%", duration: 350, waitToSettleTimeoutMs: 700 }
+- swipe: { start: "50%,70%", end: "50%,25%", duration: 350, waitToSettleTimeoutMs: 700 }
+- tapOn: { id: "contents", retryTapIfNoChange: false, waitToSettleTimeoutMs: 300 }
+- evalScript: ${const t = Date.now() + 900; while (Date.now() < t) {}}
+- tapOn: { id: "contents-6", retryTapIfNoChange: false, waitToSettleTimeoutMs: 300 }
+- evalScript: ${const t = Date.now() + 700; while (Date.now() < t) {}}
+- tapOn: { id: "search", retryTapIfNoChange: false, waitToSettleTimeoutMs: 300 }
+- evalScript: ${const t = Date.now() + 1500; while (Date.now() < t) {}}
+- inputText: "meteor"
+- evalScript: ${const t = Date.now() + 1100; while (Date.now() < t) {}}
+- tapOn: { id: "next", retryTapIfNoChange: false, waitToSettleTimeoutMs: 300 }
+- evalScript: ${const t = Date.now() + 1100; while (Date.now() < t) {}}
+- tapOn: { id: "next", retryTapIfNoChange: false, waitToSettleTimeoutMs: 300 }
+- evalScript: ${const t = Date.now() + 1100; while (Date.now() < t) {}}
+- tapOn: { id: "next", retryTapIfNoChange: false, waitToSettleTimeoutMs: 300 }
+- evalScript: ${const t = Date.now() + 1100; while (Date.now() < t) {}}
+- tapOn: { id: "done", retryTapIfNoChange: false, waitToSettleTimeoutMs: 300 }
+- evalScript: ${const t = Date.now() + 1200; while (Date.now() < t) {}}

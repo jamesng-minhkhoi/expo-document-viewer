@@ -16,7 +16,7 @@ Read the [spec](docs/spec.md) (what it must do) and the [SDD](docs/sdd.md) (how)
 
 - **Test on a physical device** and report device, OS version and what you saw. This unlocks the NOT_RUN gates.
 - **Report bugs** with a minimal PDF if you can share it (no private data), the platform and OS version, and the error code you got.
-- **Pick up an open item** from the README's "Not proven yet" column: rotation and backgrounding, Android 16KB pages, Android 9 to 14, native unit tests (XCTest, JUnit), a screen-reader walk, encrypted-PDF outlines on Android.
+- **Pick up an open item** from the README's [known issues](README.md#known-issues), or something nobody has tested yet: rotation and backgrounding, Android 16KB pages, Android 9 to 14, native unit tests (XCTest, JUnit), a screen-reader walk, encrypted-PDF outlines on Android.
 - **Add fixtures**: small PDFs with no private data that exercise an edge case.
 - **Review the docs**: spec, SDD and architecture decisions.
 

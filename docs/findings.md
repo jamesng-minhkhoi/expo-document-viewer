@@ -63,3 +63,13 @@ From `evidence/REPORT.md` (simulator and emulator runs cap at proof level `inter
 - **Parity summaries (`errors`, `search`, `navigation`):** normalized `summary.json` files emitted under both platforms and verified equal by `scripts/run-parity.mjs` (`evidence/G-PARITY-TRACE/parity-summary.json`). Verifier assertion requested in `docs/verifier-requests.md`.
 - **Not yet tested:** PDF JavaScript execution check (SDD R-A11), rotation/background state preservation (A2.7), mixed-size visual inspection (A2.8), Android 16 KB page-size check, Android API 28–34 runtime check (only API 36 emulator tested), and encrypted-PDF outlines on Android.
 - **Phase 2+ (converter, image viewer, markup, forms, Rust, npm publish):** Out of scope for this run.
+
+## 6. Found while recording the README demo (not caught by any gate)
+
+Seen on an iOS 26.4 simulator and the API 36 emulator with `demo/night-sky.pdf`. None are fixed yet.
+
+- **iOS, `nextMatch()` scrolls past the match.** The index advances (2, 3, 4 of 6) but matches on page 5 end up off screen, with page 6 in view. `G-IOS-SEARCH` asserts the index only, so it passes. The gate should also assert that the match is visible.
+- **iOS, `contentInsets.top` at open.** The first page opens partly behind a header of the inset's height. The insets check in S1a measures Android only.
+- **iOS, `goToPage(page, animated)`** ignores `animated` and always jumps.
+- **Android, highlight colors.** The semi-transparent highlight colors render as dark olive over the text.
+- **Android, engine page label.** `androidx.pdf` still shows a small "3 / 6" label while scrolling with fast scroll hidden (first noted in `evidence/G-S1A/hide-chrome-check.json`).

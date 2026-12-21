@@ -1,0 +1,12 @@
+appId: com.edv.example
+---
+- openLink: edvexample://locked
+- tapOn: { text: "Open", optional: true }
+- extendedWaitUntil: { visible: "This document is locked", timeout: 20000 }
+- tapOn: { id: "password", retryTapIfNoChange: false, waitToSettleTimeoutMs: 300 }
+- evalScript: ${const t = Date.now() + 1200; while (Date.now() < t) {}}
+- inputText: "stars"
+- evalScript: ${const t = Date.now() + 600; while (Date.now() < t) {}}
+- tapOn: { id: "unlock", retryTapIfNoChange: false, waitToSettleTimeoutMs: 300 }
+- extendedWaitUntil: { visible: "1 / 6", timeout: 20000 }
+- evalScript: ${const t = Date.now() + 1500; while (Date.now() < t) {}}
