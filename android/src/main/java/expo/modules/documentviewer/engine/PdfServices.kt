@@ -134,7 +134,7 @@ object PdfThumbnailService {
           val bmp = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
           val canvas = Canvas(bmp)
           canvas.drawColor(Color.WHITE)
-          page.render(bmp, null, null, PdfRenderer.RENDER_MODE_FOR_DISPLAY)
+          page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
           return bmp
         }
       }

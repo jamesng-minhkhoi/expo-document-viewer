@@ -1,0 +1,11 @@
+{
+  "scenario": "links",
+  "platform": "android",
+  "events": [
+    {
+      "type": "onLinkPress",
+      "url": "https://example.com/edv-test"
+    }
+  ],
+  "moduleOpenedExternal": false
+}

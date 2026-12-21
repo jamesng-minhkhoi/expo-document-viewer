@@ -17,14 +17,26 @@ function withExpoDocumentViewer(config, options = {}) {
   }
 
   let withGradleProperties;
+  let withProjectBuildGradle;
   try {
-    ({ withGradleProperties } = require('expo/config-plugins'));
+    ({ withGradleProperties, withProjectBuildGradle } = require('expo/config-plugins'));
   } catch {
     return config;
   }
 
-  return withGradleProperties(config, (cfg) => {
+  config = withGradleProperties(config, (cfg) => {
     const props = cfg.modResults;
+    const upsertMin = (key, minValue) => {
+      const idx = props.findIndex((p) => p.type === 'property' && p.key === key);
+      const current = idx >= 0 ? Number(props[idx].value) : NaN;
+      if (Number.isFinite(current) && current >= minValue) return;
+      const entry = { type: 'property', key, value: String(minValue) };
+      if (idx >= 0) {
+        props[idx] = entry;
+      } else {
+        props.push(entry);
+      }
+    };
     const upsert = (key, value) => {
       const idx = props.findIndex((p) => p.type === 'property' && p.key === key);
       const entry = { type: 'property', key, value: String(value) };
@@ -34,9 +46,34 @@ function withExpoDocumentViewer(config, options = {}) {
         props.push(entry);
       }
     };
-    upsert('android.compileSdkVersion', REQUIRED_COMPILE_SDK);
-    upsert('android.minSdkVersion', minSdk);
+    upsertMin('android.compileSdkVersion', REQUIRED_COMPILE_SDK);
+    upsertMin('android.minSdkVersion', minSdk);
     upsert('expo.documentViewer.compileSdkExtension', REQUIRED_COMPILE_SDK_EXTENSION);
+    return cfg;
+  });
+
+  // androidx.pdf:1.0.0-beta01 requires compileSdkExtension >= 19 on all dependent modules/apps.
+  return withProjectBuildGradle(config, (cfg) => {
+    const marker = 'expo.documentViewer.compileSdkExtension';
+    if (!cfg.modResults.contents.includes(marker)) {
+      const snippet = `// Added by expo-document-viewer config plugin (${marker})
+subprojects { sub ->
+  sub.plugins.withId('com.android.application') {
+    sub.android.compileSdkExtension = Math.max(sub.android.compileSdkExtension ?: 0, ${REQUIRED_COMPILE_SDK_EXTENSION})
+  }
+  sub.plugins.withId('com.android.library') {
+    sub.android.compileSdkExtension = Math.max(sub.android.compileSdkExtension ?: 0, ${REQUIRED_COMPILE_SDK_EXTENSION})
+  }
+}
+
+`;
+      const anchor = 'apply plugin: "expo-root-project"';
+      if (cfg.modResults.contents.includes(anchor)) {
+        cfg.modResults.contents = cfg.modResults.contents.replace(anchor, snippet + anchor);
+      } else {
+        cfg.modResults.contents += '\n' + snippet;
+      }
+    }
     return cfg;
   });
 }

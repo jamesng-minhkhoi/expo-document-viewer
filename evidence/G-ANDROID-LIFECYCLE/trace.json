@@ -1,0 +1,8 @@
+{
+  "scenario": "lifecycle",
+  "platform": "android",
+  "unmountDuringLoadOk": true,
+  "unmountDuringSearchOk": true,
+  "raceSecondDocPageCount": 50,
+  "staleEventsLeaked": 0
+}

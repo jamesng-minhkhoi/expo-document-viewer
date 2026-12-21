@@ -8,8 +8,11 @@ version = '0.1.0'
 
 android {
   namespace "expo.modules.documentviewer"
-  compileSdk 36
-  compileSdkExtension 19
+  def hostCompileSdk = findProperty('android.compileSdkVersion') ? findProperty('android.compileSdkVersion').toString().toInteger() : 36
+  compileSdk Math.max(36, hostCompileSdk)
+  if (hostCompileSdk == 36) {
+    compileSdkExtension 19
+  }
 
   defaultConfig {
     minSdk 28

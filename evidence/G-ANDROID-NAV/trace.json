@@ -1,0 +1,61 @@
+{
+  "scenario": "nav",
+  "platform": "android",
+  "events": [
+    {
+      "type": "onLoad",
+      "pageCount": 5,
+      "hasTextLayer": true,
+      "hasOutline": true,
+      "isForm": false
+    },
+    {
+      "type": "onFirstPageRendered",
+      "ms": 1393.54
+    },
+    {
+      "type": "onPageChange",
+      "page": 0,
+      "pageCount": 5
+    },
+    {
+      "type": "onPageChange",
+      "page": 1,
+      "pageCount": 5
+    },
+    {
+      "type": "onPageChange",
+      "page": 2,
+      "pageCount": 5
+    }
+  ],
+  "outline": [
+    {
+      "title": "Chapter 1",
+      "page": 0,
+      "children": []
+    },
+    {
+      "title": "Chapter 2",
+      "page": 2,
+      "children": [
+        {
+          "title": "Section 2.1",
+          "page": 3,
+          "children": []
+        }
+      ]
+    },
+    {
+      "title": "Chapter 3",
+      "page": 4,
+      "children": []
+    }
+  ],
+  "thumbnail": {
+    "requestedWidth": 200,
+    "width": 200,
+    "height": 259,
+    "file": "thumbnail.jpg"
+  }
+}

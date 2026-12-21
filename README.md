@@ -2,7 +2,7 @@
 
 One native document viewer for Expo and React Native: PDFs, Word, spreadsheets, scans, photos and animated images, with the same features and behavior on iOS and Android.
 
-> **Status: pre-alpha. Nothing is published to npm and there is no working code yet.** This repo currently holds the spec and the design. Watch or star it to follow along, and open an issue if a requirement is missing.
+> **Status: Phase 0 & 1 prototype (evidence-gated).** Shipped-phase verification passes **21 of 21** automated/simulator/emulator gates (`G-TS`, `G-BUILD-IOS`, `G-BUILD-ANDROID`, all 7 iOS simulator gates, all 7 Android emulator gates, `G-PARITY-TRACE`, `G-S1A`, `G-BENCH-SMOKE`, `G-SELFTEST`); **4 physical-device / manual gates remain `NOT_RUN`** (`G-DEVICE-IOS`, `G-DEVICE-ANDROID`, `G-A11Y-SCREENREADER`, `G-SELECTION-COPY`). Nothing is published to npm. See [evidence/REPORT.md](evidence/REPORT.md) and [docs/findings.md](docs/findings.md).
 
 | Doc | What it holds |
 |---|---|

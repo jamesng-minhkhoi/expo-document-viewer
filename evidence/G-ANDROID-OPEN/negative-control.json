@@ -1,0 +1,6 @@
+{
+  "scenario": "open-negative",
+  "errorCode": "CORRUPT",
+  "corruptEmittedOnLoad": false,
+  "assertionFailedAsExpected": true
+}

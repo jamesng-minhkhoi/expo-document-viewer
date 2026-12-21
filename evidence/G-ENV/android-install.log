@@ -36,3 +36,21 @@ WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI in
 The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
 To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
 
+
+8.7G	/opt/homebrew/share/android-commandlinetools
+188M	/opt/homebrew/share/android-commandlinetools/build-tools
+ 94M	/opt/homebrew/share/android-commandlinetools/cmake
+173M	/opt/homebrew/share/android-commandlinetools/cmdline-tools
+1.2G	/opt/homebrew/share/android-commandlinetools/emulator
+ 32K	/opt/homebrew/share/android-commandlinetools/licenses
+2.4G	/opt/homebrew/share/android-commandlinetools/ndk
+ 38M	/opt/homebrew/share/android-commandlinetools/platform-tools
+268M	/opt/homebrew/share/android-commandlinetools/platforms
+4.3G	/opt/homebrew/share/android-commandlinetools/system-images
+Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1s1   228Gi    12Gi    23Gi    34%    458k  245M    0%   /
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+

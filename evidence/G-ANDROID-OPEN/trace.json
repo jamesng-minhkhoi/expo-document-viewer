@@ -1,0 +1,30 @@
+{
+  "scenario": "open",
+  "platform": "android",
+  "events": [
+    {
+      "type": "onLoad",
+      "pageCount": 1,
+      "hasTextLayer": true,
+      "hasOutline": false,
+      "isForm": false
+    },
+    {
+      "type": "onScaleChange",
+      "scale": 1
+    },
+    {
+      "type": "onScaleChange",
+      "scale": 1.7647058963775635
+    },
+    {
+      "type": "onFirstPageRendered",
+      "ms": 1467.78
+    },
+    {
+      "type": "onPageChange",
+      "page": 0,
+      "pageCount": 1
+    }
+  ]
+}

@@ -508,8 +508,8 @@ class AndroidPdfEngine(
     searchMatches = emptyList()
     searchIndex = -1
     pdfView.post {
-      if (!destroyed.get()) {
-        pdfView.setHighlights(emptyList())
+      if (!destroyed.get() && pdfView.pdfDocument != null) {
+        runCatching { pdfView.setHighlights(emptyList()) }
       }
     }
   }

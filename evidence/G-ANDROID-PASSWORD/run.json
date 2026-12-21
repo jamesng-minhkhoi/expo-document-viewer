@@ -1,0 +1,16 @@
+{
+  "command": "node scripts/run-android-gates.mjs password",
+  "cwd": "/Users/khoinguyen/Documents/GitHub/edv-build",
+  "startedAt": "2026-12-21T17:59:05.222Z",
+  "endedAt": "2026-12-21T17:59:17.108Z",
+  "exitCode": 0,
+  "gitSha": "76077c81cef8ea95853e1c8dd4afc6887dd17431",
+  "toolVersions": {
+    "node": "v22.17.0",
+    "android": {
+      "model": "sdk_gphone64_arm64",
+      "androidVersion": "16",
+      "sdk": "36"
+    }
+  }
+}

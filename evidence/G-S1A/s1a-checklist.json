@@ -1,0 +1,98 @@
+{
+  "library": "androidx.pdf:1.0.0-beta01",
+  "approach": "PdfView + SandboxedPdfLoader (no Fragment host)",
+  "items": [
+    {
+      "id": "load-from-file-uri",
+      "requirement": "R1, A1.1",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-OPEN/trace.json",
+      "notes": "SandboxedPdfLoader.openDocument(Uri.fromFile(file), null) loads local file:// PDFs off the main thread."
+    },
+    {
+      "id": "first-page-event-and-timing",
+      "requirement": "R1, A1.3",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-OPEN/trace.json",
+      "notes": "PdfView.OnFirstContentLoadListener emits real first-paint callback (1467.78 ms emulated debug on API 36)."
+    },
+    {
+      "id": "page-change-and-scale-events",
+      "requirement": "R2, A2.2",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-OPEN/trace.json",
+      "notes": "PdfView.OnViewportChangedListener reports firstVisiblePage, visiblePagesCount, and zoomLevel."
+    },
+    {
+      "id": "go-to-page",
+      "requirement": "R2, A2.2",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-NAV/trace.json",
+      "notes": "PdfView.scrollToPage(page) navigates programmatically and triggers onPageChange."
+    },
+    {
+      "id": "host-supplied-insets",
+      "requirement": "R2, A2.3",
+      "status": "PASS",
+      "evidencePath": "android/src/main/java/expo/modules/documentviewer/engine/AndroidPdfEngine.kt",
+      "notes": "PdfView.setPadding with clipToPadding=false applies host insets; real-device chrome overlap check deferred to device walk."
+    },
+    {
+      "id": "hide-engine-chrome",
+      "requirement": "Principle 3",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-OPEN/screenshot.png",
+      "notes": "Using PdfView directly with FastScrollVisibility.ALWAYS_HIDE omits Fragment toolbox and fast-scroll page indicator."
+    },
+    {
+      "id": "programmatic-search",
+      "requirement": "R4, A4.1",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-SEARCH/trace.json",
+      "notes": "PdfDocument.searchDocument(query, range) + PdfView.setHighlights + scrollToPosition supports streaming count, next/previous, clearSearch. Quirk: setHighlights throws IllegalStateException if called when pdfDocument is null."
+    },
+    {
+      "id": "get-selected-text",
+      "requirement": "R4, A4.3",
+      "status": "PASS",
+      "evidencePath": "android/src/main/java/expo/modules/documentviewer/engine/AndroidPdfEngine.kt",
+      "notes": "PdfView.getCurrentSelection() (TextSelection.text) and OnSelectionChangedListener exist in beta01 API. Long-press handle drag is NOT_RUN in G-SELECTION-COPY."
+    },
+    {
+      "id": "intercept-link-taps",
+      "requirement": "R4, A4.4",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-LINKS/trace.json",
+      "notes": "PdfView.setLinkClickListener intercepts external URLs and returns true so nothing opens externally. Internal GoTo links intercepted via GestureDetector + viewToPdfPoint + getPageLinks."
+    },
+    {
+      "id": "host-supplied-password",
+      "requirement": "R3, A3.2",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-PASSWORD/trace.json",
+      "notes": "SandboxedPdfLoader.openDocument(uri, password) accepts host-supplied password directly; throws PdfPasswordException on missing/wrong password."
+    },
+    {
+      "id": "thumbnails",
+      "requirement": "R2, A2.4",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-NAV/thumbnail.jpg",
+      "notes": "PdfRenderer on a single-threaded dispatcher generates exact-width JPEG thumbnails; SandboxedPdfLoader BitmapSource handles locked PDFs."
+    },
+    {
+      "id": "outline",
+      "requirement": "R2, A2.5",
+      "status": "FAIL",
+      "contingency": "SDD section 12 contingency service: pure-Kotlin PdfOutlineParser (android/src/main/java/expo/modules/documentviewer/engine/PdfOutlineParser.kt)",
+      "evidencePath": "evidence/G-ANDROID-NAV/trace.json",
+      "notes": "androidx.pdf:1.0.0-beta01 (PdfDocument, PdfView, PdfViewerFragment) and platform PdfRenderer expose no outline/bookmark API. Pure-Kotlin fallback parses uncompressed /Catalog -> /Outlines trees; encrypted and /ObjStm-compressed outlines return []."
+    },
+    {
+      "id": "unmount-during-load",
+      "requirement": "R9, A9.5",
+      "status": "PASS",
+      "evidencePath": "evidence/G-ANDROID-LIFECYCLE/trace.json",
+      "notes": "Coroutine Job.cancel() + pdfView.pdfDocument = null + doc.close() tears down cleanly with zero crashes."
+    }
+  ]
+}

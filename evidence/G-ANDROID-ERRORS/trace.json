@@ -1,0 +1,22 @@
+{
+  "scenario": "errors",
+  "platform": "android",
+  "cases": {
+    "corrupt": {
+      "code": "CORRUPT",
+      "emittedOnLoad": false
+    },
+    "zero-byte": {
+      "code": "CORRUPT",
+      "emittedOnLoad": false
+    },
+    "not-a-pdf": {
+      "code": "NOT_A_PDF",
+      "emittedOnLoad": false
+    },
+    "missing": {
+      "code": "FILE_NOT_FOUND",
+      "emittedOnLoad": false
+    }
+  }
+}

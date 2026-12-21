@@ -1,0 +1,71 @@
+{
+  "scenario": "search",
+  "platform": "android",
+  "knownTermEvents": [
+    {
+      "type": "onSearchResult",
+      "count": 1,
+      "index": 0,
+      "done": false
+    },
+    {
+      "type": "onSearchResult",
+      "count": 1,
+      "index": 0,
+      "done": false
+    },
+    {
+      "type": "onSearchResult",
+      "count": 2,
+      "index": 0,
+      "done": false
+    },
+    {
+      "type": "onSearchResult",
+      "count": 2,
+      "index": 0,
+      "done": false
+    },
+    {
+      "type": "onSearchResult",
+      "count": 3,
+      "index": 0,
+      "done": true
+    }
+  ],
+  "absentTermEvents": [
+    {
+      "type": "onSearchResult",
+      "count": 0,
+      "index": -1,
+      "done": false
+    },
+    {
+      "type": "onSearchResult",
+      "count": 0,
+      "index": -1,
+      "done": false
+    },
+    {
+      "type": "onSearchResult",
+      "count": 0,
+      "index": -1,
+      "done": false
+    },
+    {
+      "type": "onSearchResult",
+      "count": 0,
+      "index": -1,
+      "done": false
+    },
+    {
+      "type": "onSearchResult",
+      "count": 0,
+      "index": -1,
+      "done": true
+    }
+  ],
+  "indexBeforeNext": 0,
+  "indexAfterNext": 1,
+  "eventsAfterClear": 0
+}

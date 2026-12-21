@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "environment": "emulated",
+  "platform": "android",
+  "device": "Android Emulator (API 36 arm64)",
+  "osVersion": "36",
+  "buildType": "debug",
+  "recordedAt": "2026-12-21T18:00:27.797Z",
+  "scenarios": [
+    {
+      "name": "open-cold",
+      "fixture": "single-page.pdf",
+      "unit": "ms",
+      "samples": [
+        1394.23
+      ],
+      "p50": 1394.23,
+      "p90": 1394.23
+    },
+    {
+      "name": "open-warm",
+      "fixture": "fifty-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        1114.88,
+        1135.24
+      ],
+      "p50": 1114.88,
+      "p90": 1135.24
+    },
+    {
+      "name": "scroll-to-end-and-back",
+      "fixture": "fifty-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        665
+      ],
+      "p50": 665,
+      "p90": 665,
+      "fps": null,
+      "memoryMb": null
+    },
+    {
+      "name": "pinch-zoom",
+      "fixture": "fifty-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        0
+      ],
+      "p50": 0,
+      "p90": 0,
+      "fps": null,
+      "memoryMb": null
+    },
+    {
+      "name": "search-first-match",
+      "fixture": "hundred-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        56
+      ],
+      "p50": 56,
+      "p90": 56
+    },
+    {
+      "name": "memory-sweep",
+      "fixture": "hundred-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        328
+      ],
+      "p50": 328,
+      "p90": 328,
+      "memoryMb": null
+    },
+    {
+      "name": "thumbnail-first",
+      "fixture": "fifty-pages.pdf",
+      "unit": "ms",
+      "samples": [
+        66
+      ],
+      "p50": 66,
+      "p90": 66
+    }
+  ]
+}

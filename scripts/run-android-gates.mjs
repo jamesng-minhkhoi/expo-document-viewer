@@ -130,7 +130,7 @@ async function runOpen() {
   clearCrashLog();
   const log = [];
 
-  await openScenario('loading', 3000);
+  await openScenario('loading', 5500);
   screenshot(path.join(dir, 'loading.png'));
   log.push('Captured loading.png');
 
@@ -201,7 +201,9 @@ async function runLinks() {
   clearCrashLog();
   const log = [];
 
-  await openScenario('links', 3500);
+  await openScenario('links', 2000);
+  await waitForResult('links', 25000);
+  await sleep(3500);
   screenshot(path.join(dir, 'before-tap.png'));
 
   const wm = adb(['shell', 'wm', 'size']).trim();
@@ -209,10 +211,10 @@ async function runLinks() {
   const w = match ? Number(match[1]) : 1080;
   const h = match ? Number(match[2]) : 2400;
   const tapX = Math.round(w * 0.5);
-  const tapY = Math.round(h * 0.34);
+  const tapY = Math.round(h * 0.25);
   log.push(`Screen ${w}x${h}, tapping external link at (${tapX}, ${tapY})`);
   adb(['shell', 'input', 'tap', String(tapX), String(tapY)]);
-  await sleep(1500);
+  await sleep(2000);
   screenshot(path.join(dir, 'screenshot.png'));
 
   const data = pullResultJson('links');

@@ -1,178 +1,438 @@
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
+> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :gradle-plugin:settings-plugin:pluginDescriptors
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors
-> Task :gradle-plugin:settings-plugin:processResources
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources
+> Task :gradle-plugin:settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:shared:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
+> Task :gradle-plugin:shared:compileJava NO-SOURCE
 > Task :gradle-plugin:shared:processResources NO-SOURCE
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
-> Task :gradle-plugin:shared:compileKotlin
-> Task :gradle-plugin:shared:compileJava NO-SOURCE
 > Task :gradle-plugin:shared:classes UP-TO-DATE
-> Task :gradle-plugin:shared:jar
-> Task :gradle-plugin:settings-plugin:compileKotlin
-> Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
-> Task :gradle-plugin:settings-plugin:classes
-> Task :gradle-plugin:settings-plugin:jar
-> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin
-> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
-> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar
+> Task :gradle-plugin:shared:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:settings-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-module-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-module-gradle-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:jar UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:jar UP-TO-DATE
+> Task :expo-module-gradle-plugin:compileKotlin UP-TO-DATE
+> Task :expo-module-gradle-plugin:compileJava NO-SOURCE
+> Task :expo-module-gradle-plugin:classes UP-TO-DATE
+> Task :expo-module-gradle-plugin:jar UP-TO-DATE
 
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/9.4.1/generated-gradle-jars/gradle-api-9.4.1.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
+> Configure project :
+[32m[ExpoRootProject][0m The Kotlin Gradle plugin used by this build is [32m2.2.10[0m, but the version catalog declares [33m2.2.0[0m. Using the plugin version.
+[32m[ExpoRootProject][0m Using the following versions:
+  - buildTools:  [32m37.0.0[0m
+  - minSdk:      [32m28[0m
+  - compileSdk:  [32m37[0m
+  - targetSdk:   [32m36[0m
+  - ndk:         [32m27.1.12297006[0m
+  - kotlin:      [32m2.2.10[0m
+  - ksp:         [32m2.2.10-2.0.2[0m
 
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.android.tools.build/gradle/9.2.1/db4cfe640e5a8f1de9d71ec67b5a90ac541fafc5/gradle-9.2.1.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
+> Configure project :app
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+ ℹ️  [33mApplying gradle plugin[0m '[32mexpo-max-sdk-override-plugin[0m'
+  [expo-max-sdk-override-plugin] This plugin will find all permissions declared with `android:maxSdkVersion`. If there exists a declaration with the `android:maxSdkVersion` annotation and another one without, the plugin will remove the annotation from the final merged manifest. In order to see a log with the changes run a clean build of the app.
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
 
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.android.tools.build/gradle-api/9.2.1/21e0ccc5b81ae7b6f1a07e1936e33b0bab648117/gradle-api-9.2.1.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
 
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.android.tools.build/builder-model/9.2.1/f6bcad3c04016133d6d54dbd08631fb97bd8d79d/builder-model-9.2.1.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
 
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.android.tools.build/manifest-merger/32.2.1/e09c366b67603825ea0540d935cedab0e001cc70/manifest-merger-32.2.1.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
 
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.squareup/javawriter/2.5.0/81241ff7078ef14f42ea2a8995fa09c096256e6b/javawriter-2.5.0.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
+> Configure project :expo-modules-core
+[expo-modules-core] Ignoring prebuilt libs: built for RN 0.88.2, installed RN 0.88.1 - building from source
 
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.android.tools.build/apksig/9.2.1/2881101f6a9d0baf6a341926ef0ff08c98a5d13b/apksig-9.2.1.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
+> Configure project :expo
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
 
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.android/zipflinger/9.2.1/81880edbfc7715455967e6f49f5d0cd5bdded161/zipflinger-9.2.1.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
 
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.9/c29635c8a7afa03d74b33c1884df8abb2b3f3dcc/asm-9.9.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
-
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.android.tools.build/apkzlib/9.2.1/fc1e70d03c9ed0afe8e0848dd414a5c5f777b305/apkzlib-9.2.1.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
-
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-gradle-plugin-annotations/2.2.10/45152dbad91398d945afff472498c8610cef5ae5/kotlin-gradle-plugin-annotations-2.2.10.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
-
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.android.tools.build/gradle-common-api/9.2.1/70f36f05bff76a38399ba015f8b9fb4769b112c/gradle-common-api-9.2.1.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
-
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-native-utils/2.2.10/6c6650142c8ddaf921ffc46f9757b39681c0c02e/kotlin-native-utils-2.2.10.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
-
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-build-tools-api/2.2.10/eac607420801deb9abcf71e250ab1ea11b049c06/kotlin-build-tools-api-2.2.10.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
-
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-util-io/2.2.10/aa4dc86feb1b0d99f14f0510892ddecf6f6139fd/kotlin-util-io-2.2.10.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
-
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-tooling-core/2.2.10/685151c03e638207a3b5045002411fbef78fdeb/kotlin-tooling-core-2.2.10.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
-
-w: [33m[1m⚠️ Specified Dependency Does Not Exist[0m[0m
-Unable to find the dependency at the location '/Users/khoinguyen/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-gradle-plugin-api/2.2.10/8b990c8b8a53b5179f6a7a43718079cabac9d4c9/kotlin-gradle-plugin-api-2.2.10.jar'.
-[32m[1mSolution:[0m[0m
-[32m[3mPlease make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project.[0m[0m
+Using expo modules
+  - [32mexpo-dom-webview[0m (58.0.2)
+  - [32mexpo-log-box[0m (58.0.16)
+  - [32mexpo-constants[0m (58.0.16)
+  - [32mexpo-document-viewer[0m (0.1.0)
+  - [32mexpo-modules-core[0m (58.2.3)
+  - [33m[📦][0m [32mexpo-asset[0m (58.0.21)
+  - [33m[📦][0m [32mexpo-file-system[0m (58.0.18)
+  - [33m[📦][0m [32mexpo-font[0m (58.0.12)
+  - [33m[📦][0m [32mexpo-keep-awake[0m (58.0.4)
+  - [33m[📦][0m [32mexpo-linking[0m (58.0.17)
 
 
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin FAILED
+> Task :expo-constants:preBuild UP-TO-DATE
+> Task :expo-dom-webview:preBuild UP-TO-DATE
+> Task :expo-document-viewer:preBuild UP-TO-DATE
+> Task :expo-modules-core:preBuild UP-TO-DATE
+> Task :expo-log-box:preBuild UP-TO-DATE
+> Task :expo-modules-core:preDebugBuild UP-TO-DATE
+> Task :expo-log-box:preDebugBuild UP-TO-DATE
+> Task :expo-dom-webview:preDebugBuild UP-TO-DATE
+> Task :expo-document-viewer:preDebugBuild UP-TO-DATE
+> Task :expo-modules-core:processDebugNavigationResources UP-TO-DATE
+> Task :expo-dom-webview:processDebugNavigationResources UP-TO-DATE
+> Task :expo-log-box:processDebugNavigationResources UP-TO-DATE
+> Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-document-viewer:processDebugNavigationResources UP-TO-DATE
+> Task :expo-dom-webview:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-document-viewer:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-log-box:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-dom-webview:generateDebugResources UP-TO-DATE
+> Task :expo-document-viewer:generateDebugResources UP-TO-DATE
+> Task :expo-modules-core:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-log-box:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-modules-core:generateDebugResources UP-TO-DATE
+> Task :expo-log-box:generateDebugResources UP-TO-DATE
+> Task :app:generateAutolinkingNewArchitectureFiles UP-TO-DATE
+> Task :expo-dom-webview:packageDebugResources UP-TO-DATE
+> Task :expo-document-viewer:packageDebugResources UP-TO-DATE
+> Task :expo-modules-core:packageDebugResources UP-TO-DATE
+> Task :expo-log-box:packageDebugResources UP-TO-DATE
+> Task :expo-log-box:parseDebugLocalResources UP-TO-DATE
+> Task :expo-dom-webview:parseDebugLocalResources UP-TO-DATE
+> Task :expo-document-viewer:parseDebugLocalResources UP-TO-DATE
+> Task :expo-modules-core:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateAutolinkingPackageList UP-TO-DATE
+> Task :app:generateCodegenSchemaFromJavaScript SKIPPED
+> Task :app:generateCodegenArtifactsFromSchema SKIPPED
+> Task :expo-dom-webview:generateDebugRFile UP-TO-DATE
+> Task :expo-document-viewer:generateDebugRFile UP-TO-DATE
+> Task :expo-log-box:generateDebugRFile UP-TO-DATE
+> Task :expo-modules-core:generateDebugRFile UP-TO-DATE
+> Task :app:generateReactNativeEntryPoint UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:javaPreCompileDebug UP-TO-DATE
+> Task :expo-log-box:javaPreCompileDebug UP-TO-DATE
+> Task :expo-document-viewer:javaPreCompileDebug UP-TO-DATE
+> Task :expo-document-viewer:generateDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:generateDebugAssets UP-TO-DATE
+> Task :expo-log-box:generateDebugAssets UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugAssets UP-TO-DATE
+> Task :expo-log-box:mergeDebugAssets UP-TO-DATE
+> Task :expo-document-viewer:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-log-box:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-document-viewer:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-log-box:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-document-viewer:processDebugManifest UP-TO-DATE
+> Task :expo-document-viewer:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-log-box:processDebugManifest UP-TO-DATE
+> Task :expo-document-viewer:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-log-box:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-log-box:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-log-box:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-log-box:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-log-box:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-dom-webview:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-document-viewer:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-dom-webview:processDebugManifest UP-TO-DATE
+> Task :expo-dom-webview:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-dom-webview:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-dom-webview:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-dom-webview:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:stripDebugDebugSymbols NO-SOURCE
+> Task :expo-dom-webview:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo-dom-webview:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo:generateInlineModules
+> Task :expo-dom-webview:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-dom-webview:prepareLintJarForPublish UP-TO-DATE
+> Task :expo:generatePackagesList UP-TO-DATE
+> Task :expo:preBuild
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :expo:preDebugBuild
+> Task :expo:processDebugNavigationResources UP-TO-DATE
+> Task :expo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo:generateDebugResources UP-TO-DATE
+> Task :expo:packageDebugResources UP-TO-DATE
+> Task :expo:parseDebugLocalResources UP-TO-DATE
+> Task :expo:generateDebugRFile UP-TO-DATE
+> Task :expo:javaPreCompileDebug UP-TO-DATE
+> Task :expo:generateDebugAssets UP-TO-DATE
+> Task :expo:mergeDebugAssets UP-TO-DATE
+> Task :expo:writeDebugAarMetadata UP-TO-DATE
+> Task :expo:extractDeepLinksDebug UP-TO-DATE
+> Task :expo:processDebugManifest UP-TO-DATE
+> Task :expo:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-constants:createDebugExpoConfig
+> Task :expo:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo:mergeDebugNativeLibs NO-SOURCE
+> Task :expo:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :expo:stripDebugDebugSymbols NO-SOURCE
+> Task :expo:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo-document-viewer:checkDebugAarMetadata UP-TO-DATE
+> Task :expo:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-document-viewer:stripDebugDebugSymbols NO-SOURCE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :expo-document-viewer:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :expo-document-viewer:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-document-viewer:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-document-viewer:prepareLintJarForPublish UP-TO-DATE
+> Task :expo:prepareDebugArtProfile UP-TO-DATE
+> Task :expo:prepareLintJarForPublish UP-TO-DATE
+> Task :expo-log-box:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-log-box:stripDebugDebugSymbols NO-SOURCE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :expo-log-box:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :expo-log-box:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-log-box:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-log-box:prepareLintJarForPublish UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-modules-core:compileDebugKotlin UP-TO-DATE
+> Task :expo-modules-core:javaPreCompileDebug UP-TO-DATE
+> Task :expo-modules-core:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-modules-core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-modules-core:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:mergeDebugAssets UP-TO-DATE
+> Task :expo-modules-core:processDebugJavaRes UP-TO-DATE
+> Task :expo-dom-webview:compileDebugKotlin UP-TO-DATE
+> Task :expo-log-box:compileDebugKotlin UP-TO-DATE
+> Task :expo-dom-webview:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-dom-webview:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-dom-webview:processDebugJavaRes UP-TO-DATE
+> Task :expo-log-box:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-log-box:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-log-box:processDebugJavaRes UP-TO-DATE
+> Task :expo-dom-webview:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-log-box:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-log-box:extractDebugAnnotations UP-TO-DATE
+> Task :expo-dom-webview:extractDebugAnnotations UP-TO-DATE
+> Task :expo-log-box:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-log-box:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-log-box:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-log-box:syncDebugLibJars UP-TO-DATE
+> Task :expo-log-box:bundleDebugAar UP-TO-DATE
+> Task :expo-log-box:assembleDebug UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-dom-webview:syncDebugLibJars UP-TO-DATE
+> Task :expo-dom-webview:bundleDebugAar UP-TO-DATE
+> Task :expo-dom-webview:assembleDebug UP-TO-DATE
+> Task :expo-modules-core:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-modules-core:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-modules-core:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-modules-core:processDebugManifest UP-TO-DATE
+> Task :expo-modules-core:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-modules-core:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-modules-core:unpackExpoModulesV2Cpp UP-TO-DATE
+> Task :expo-modules-core:configureCMakeDebug[arm64-v8a]
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :expo-modules-core:buildCMakeDebug[arm64-v8a]
+> Task :app:buildCMakeDebug[arm64-v8a]
+> Task :app:configureCMakeDebug[armeabi-v7a]
+> Task :expo-modules-core:configureCMakeDebug[armeabi-v7a]
+> Task :app:buildCMakeDebug[armeabi-v7a]
+> Task :app:configureCMakeDebug[x86]
+> Task :expo-modules-core:buildCMakeDebug[armeabi-v7a]
+> Task :expo-modules-core:configureCMakeDebug[x86]
+> Task :app:buildCMakeDebug[x86]
+> Task :app:configureCMakeDebug[x86_64]
+> Task :expo-modules-core:buildCMakeDebug[x86]
+> Task :expo-modules-core:configureCMakeDebug[x86_64]
+> Task :app:buildCMakeDebug[x86_64]
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :expo-modules-core:buildCMakeDebug[x86_64]
+> Task :expo-modules-core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-modules-core:mergeDebugNativeLibs UP-TO-DATE
+> Task :expo-modules-core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-modules-core:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-modules-core:stripDebugDebugSymbols UP-TO-DATE
+> Task :expo-modules-core:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo-modules-core:extractDebugAnnotations UP-TO-DATE
+> Task :expo-modules-core:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-modules-core:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-modules-core:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-modules-core:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-modules-core:prepareLintJarForPublish UP-TO-DATE
+> Task :expo-modules-core:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-modules-core:syncDebugLibJars UP-TO-DATE
+> Task :expo-modules-core:bundleDebugAar UP-TO-DATE
+> Task :expo-modules-core:assembleDebug UP-TO-DATE
+> Task :expo-constants:createExpoFingerprint
+> Task :expo-constants:preDebugBuild
+> Task :expo-constants:processDebugNavigationResources UP-TO-DATE
+> Task :expo-constants:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-constants:generateDebugResources UP-TO-DATE
+> Task :expo-constants:packageDebugResources UP-TO-DATE
+> Task :expo-constants:parseDebugLocalResources UP-TO-DATE
+> Task :expo-constants:generateDebugRFile UP-TO-DATE
+> Task :expo-constants:compileDebugKotlin UP-TO-DATE
+> Task :expo-constants:javaPreCompileDebug UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :expo-constants:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-constants:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-constants:generateDebugAssets UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :expo-constants:mergeDebugAssets
+> Task :expo-constants:processDebugJavaRes UP-TO-DATE
+> Task :expo-constants:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-constants:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-constants:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-constants:processDebugManifest UP-TO-DATE
+> Task :expo-constants:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :expo-constants:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-constants:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-constants:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-constants:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-constants:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-constants:stripDebugDebugSymbols NO-SOURCE
+> Task :expo-constants:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo-constants:extractDebugAnnotations UP-TO-DATE
+> Task :expo-constants:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-constants:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-constants:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-constants:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-constants:prepareLintJarForPublish UP-TO-DATE
+> Task :expo:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-constants:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-constants:syncDebugLibJars UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :expo-constants:bundleDebugAar
+> Task :expo-constants:assembleDebug
+> Task :app:compressDebugAssets
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:expoDebugOverrideMaxSdkConflicts UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+
+> Task :expo-document-viewer:compileDebugKotlin
+w: file:///Users/khoinguyen/Documents/GitHub/edv-build/android/src/main/java/expo/modules/documentviewer/engine/AndroidPdfEngine.kt:137:37 The corresponding parameter in the supertype 'OnSelectionChangedListener' is named 'newSelection'. This may cause problems when calling this function with named arguments.
+
+> Task :expo-document-viewer:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-document-viewer:processDebugJavaRes UP-TO-DATE
+> Task :expo-document-viewer:bundleLibCompileToJarDebug
+> Task :expo-document-viewer:bundleLibRuntimeToDirDebug
+> Task :expo-document-viewer:extractDebugAnnotations
+> Task :expo-document-viewer:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-document-viewer:syncDebugLibJars
+> Task :expo-document-viewer:bundleDebugAar
+> Task :expo-document-viewer:assembleDebug
+> Task :expo:compileDebugKotlin UP-TO-DATE
+> Task :expo:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo:processDebugJavaRes UP-TO-DATE
+> Task :expo:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :expo:extractDebugAnnotations UP-TO-DATE
+> Task :expo:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo:mergeDebugJavaResource UP-TO-DATE
+> Task :expo:syncDebugLibJars UP-TO-DATE
+> Task :expo:bundleDebugAar UP-TO-DATE
+> Task :expo:assembleDebug UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug
 
 [Incubating] Problems report is available at: file:///Users/khoinguyen/Documents/GitHub/edv-build/example/android/build/reports/problems/problems-report.html
 
-FAILURE: Build failed with an exception.
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
-* What went wrong:
-Execution failed for task ':expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin'.
-> Could not resolve all files for configuration ':expo-gradle-plugin:expo-autolinking-settings-plugin:detachedConfiguration1'.
-   > Failed to transform groovy-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform groovy-ant-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-ant-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform groovy-astbuilder-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-astbuilder-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform groovy-datetime-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-datetime-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform groovy-dateutil-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-dateutil-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform groovy-groovydoc-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-groovydoc-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform groovy-json-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-json-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform groovy-nio-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-nio-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform groovy-templates-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-templates-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform groovy-xml-4.0.29.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/groovy-xml-4.0.29.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform javaparser-core-3.27.1.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/javaparser-core-3.27.1.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform kotlin-reflect-2.3.0.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/kotlin-reflect-2.3.0.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform kotlin-stdlib-2.3.0.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/kotlin-stdlib-2.3.0.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform gradle-installation-beacon-9.4.1.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/gradle-installation-beacon-9.4.1.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform expo-autolinking-plugin-shared-1.0.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/Documents/GitHub/edv-build/example/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin-shared/build/libs/expo-autolinking-plugin-shared-1.0.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
-   > Failed to transform builder-9.2.1.jar to match attributes {artifactType=classpath-entry-snapshot, org.gradle.libraryelements=jar, org.gradle.usage=java-runtime}.
-      > Execution failed for BuildToolsApiClasspathEntrySnapshotTransform: /Users/khoinguyen/.gradle/caches/modules-2/files-2.1/com.android.tools.build/builder/9.2.1/e8ef7f9072cd990708591c54128fd6c6dc42ae7d/builder-9.2.1.jar.
-         > org.jetbrains.kotlin.buildtools.api.CompilationService: Error accessing configuration file
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 7s
-11 actionable tasks: 11 executed
+BUILD SUCCESSFUL in 37s
+272 actionable tasks: 31 executed, 241 up-to-date

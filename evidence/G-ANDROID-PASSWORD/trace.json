@@ -1,0 +1,30 @@
+{
+  "scenario": "password",
+  "platform": "android",
+  "events": [
+    {
+      "type": "onPasswordRequired"
+    },
+    {
+      "type": "onError",
+      "code": "WRONG_PASSWORD",
+      "message": "Incorrect document password"
+    },
+    {
+      "type": "onLoad",
+      "pageCount": 1,
+      "hasTextLayer": true,
+      "hasOutline": false,
+      "isForm": false
+    },
+    {
+      "type": "onFirstPageRendered",
+      "ms": 202.73
+    },
+    {
+      "type": "onPageChange",
+      "page": 0,
+      "pageCount": 1
+    }
+  ]
+}
