@@ -2,6 +2,7 @@
 // Usage: node scripts/run-viewport.mjs ios|android
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 import { writeRunMeta } from './lib/run-meta.mjs';
@@ -30,7 +31,13 @@ const driver = platform === 'ios'
       result(name) {
         try { return JSON.parse(fs.readFileSync(path.join(this.docs(), `edv-results/${name}.json`), 'utf8')); } catch { return null; }
       },
-      shot: (out) => execFileSync('xcrun', ['simctl', 'io', UDID, 'screenshot', out], quiet),
+      // simctl can be denied writing into a folder under ~/Documents when launched from a script; write to temp and copy.
+      shot(out) {
+        const tmp = path.join(os.tmpdir(), `edv-${process.pid}-${path.basename(out)}`);
+        execFileSync('xcrun', ['simctl', 'io', UDID, 'screenshot', tmp], { stdio: ['ignore', 'ignore', 'inherit'] });
+        fs.copyFileSync(tmp, out);
+        fs.rmSync(tmp, { force: true });
+      },
       alive: () => spawnSync('xcrun', ['simctl', 'spawn', UDID, 'launchctl', 'list'], { encoding: 'utf8' }).stdout.includes(APP),
     }
   : {
