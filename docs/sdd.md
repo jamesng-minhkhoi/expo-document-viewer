@@ -213,7 +213,7 @@ Search, selection and links use the fragment's capabilities (`attributed`: searc
 
 ### 7.6 Memory and threading
 
-All I/O and rendering runs on IO or a bounded rendering dispatcher; the view's coroutine scope is cancelled on detach (A9.5). Bitmaps for thumbnails are recycled after encoding. The engine owns page memory; the module only adds bounded caches.
+All I/O and rendering runs on IO or a bounded rendering dispatcher; the view's coroutine scope is cancelled when React drops the view (A9.5). Leaving the window only pauses the engine, because a list, a sheet or a navigator can detach a view and attach it again. Bitmaps for thumbnails are recycled after encoding. The engine owns page memory; the module only adds bounded caches.
 
 ### 7.7 Build
 
