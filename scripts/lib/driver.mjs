@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const APP = 'com.edv.example';
-export const UDID = process.env.IOS_UDID || '3D3EA7B1-31C6-489A-A6B8-2E9C7DB7CD97';
+export const UDID = process.env.IOS_UDID || 'set-IOS_UDID-to-a-simulator-id';
 const ADB = path.join(process.env.ANDROID_HOME || '/opt/homebrew/share/android-commandlinetools', 'platform-tools/adb');
 const quiet = { stdio: 'ignore' };
 

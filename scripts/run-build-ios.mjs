@@ -7,7 +7,7 @@ import { writeRunMeta } from './lib/run-meta.mjs';
 const ROOT = process.cwd();
 const EXAMPLE_DIR = path.join(ROOT, 'example');
 const OUT_DIR = path.join(ROOT, 'evidence/G-BUILD-IOS');
-const UDID = process.env.IOS_UDID || '3D3EA7B1-31C6-489A-A6B8-2E9C7DB7CD97';
+const UDID = process.env.IOS_UDID || 'set-IOS_UDID-to-a-simulator-id';
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 

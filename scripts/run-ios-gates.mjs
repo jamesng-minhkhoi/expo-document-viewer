@@ -8,7 +8,7 @@ import { buildErrorsSummary, buildNavSummary, buildSearchSummary } from './lib/s
 
 const ROOT = process.cwd();
 const BUNDLE_ID = 'com.edv.example';
-const UDID = process.env.IOS_UDID || '3D3EA7B1-31C6-489A-A6B8-2E9C7DB7CD97';
+const UDID = process.env.IOS_UDID || 'set-IOS_UDID-to-a-simulator-id';
 const DIAG_DIR = path.join(os.homedir(), 'Library/Logs/DiagnosticReports');
 const MAESTRO = path.join(os.homedir(), '.maestro/bin/maestro');
 

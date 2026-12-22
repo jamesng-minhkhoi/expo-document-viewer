@@ -10,7 +10,7 @@ const ANDROID_HOME = process.env.ANDROID_HOME || '/opt/homebrew/share/android-co
 const ADB = path.join(ANDROID_HOME, 'platform-tools/adb');
 const EMULATOR = path.join(ANDROID_HOME, 'emulator/emulator');
 const AVD_NAME = process.env.ANDROID_AVD || 'edv-api36';
-const IOS_UDID = process.env.IOS_UDID || '3D3EA7B1-31C6-489A-A6B8-2E9C7DB7CD97';
+const IOS_UDID = process.env.IOS_UDID || 'set-IOS_UDID-to-a-simulator-id';
 const IOS_APP = path.join(EXAMPLE_DIR, 'DerivedData/Build/Products/Debug-iphonesimulator/EDVExample.app');
 const ANDROID_APK = path.join(EXAMPLE_DIR, 'android/app/build/outputs/apk/debug/app-debug.apk');
 
@@ -128,6 +128,11 @@ function stopEmulator() {
 
 let metroProc = null;
 let startedEmu = false;
+
+if (!process.env.IOS_UDID) {
+  console.error('Set IOS_UDID to the simulator to test on (xcrun simctl list devices). It is shut down after the iOS gates.');
+  process.exit(2);
+}
 
 try {
   // 0. Rebuild compiled JS package output so Metro always serves committed src/
