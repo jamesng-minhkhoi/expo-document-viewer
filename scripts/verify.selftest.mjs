@@ -222,6 +222,7 @@ function seedValidBaseline(evDir) {
     path.join(linksDir, 'trace.json'),
     JSON.stringify({
       moduleOpenedExternal: false,
+      wordEvents: [{ type: 'onLinkPress', url: 'https://example.com/edv-test' }],
       events: [
         { type: 'onLinkPress', url: 'https://example.com/edv-test' },
         { type: 'onLinkPress', page: 3 },
@@ -519,11 +520,19 @@ check('links-single-tap-only', 'G-IOS-LINKS', ['FAIL'], (tmp) => {
     path.join(tmp, 'G-IOS-LINKS/trace.json'),
     JSON.stringify({
       moduleOpenedExternal: false,
+      wordEvents: [{ type: 'onLinkPress', url: 'https://example.com/edv-test' }],
       events: [
         { type: 'onLinkPress', url: 'https://example.com/edv-test' },
       ],
     })
   );
+  writeManifest(tmp);
+});
+
+// 14. The PDF links work, the link in the Word file does not
+check('links-word-link-lost', 'G-IOS-LINKS', ['FAIL'], (tmp) => {
+  const file = path.join(tmp, 'G-IOS-LINKS/trace.json');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), wordEvents: [] }));
   writeManifest(tmp);
 });
 

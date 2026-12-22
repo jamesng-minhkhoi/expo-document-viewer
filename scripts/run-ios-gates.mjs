@@ -190,6 +190,8 @@ async function waitForEventCount(filePath, minCount, timeoutMs = 8000) {
   return last;
 }
 
+const WORD_LINK_Y = [54, 55, 56];
+
 async function runLinks() {
   const gateId = 'G-IOS-LINKS';
   const dir = path.join(ROOT, 'evidence', gateId);
@@ -243,11 +245,24 @@ async function runLinks() {
   await sleep(800);
   screenshot(path.join(dir, 'screenshot.png'));
 
+  // Tap 3: the link in the Word file. It is one small line, so tap down through its place until it answers.
+  const wordFile = await openScenario('links-word', 2500);
+  await waitForFile(wordFile, 25000);
+  await sleep(4000);
+  const wordFlowFile = path.join(os.tmpdir(), 'edv-ios-link-word.yaml');
+  fs.writeFileSync(wordFlowFile, [`appId: ${BUNDLE_ID}`, '---', ...WORD_LINK_Y.flatMap((y) => ['- tapOn:', `    point: "19%,${y}%"`]), ''].join('\n'));
+  const mWord = spawnSync(MAESTRO, ['test', wordFlowFile, '--device', UDID], { encoding: 'utf8', timeout: 90000 });
+  log.push('Maestro word status: ' + mWord.status);
+  const word = await waitForEventCount(wordFile, 1, 4000);
+  screenshot(path.join(dir, 'word-link.png'));
+  const hasWord = Boolean(word?.events?.some((e) => e.url === 'https://example.com/edv-test'));
+  if (data) data.wordEvents = word?.events || [];
+
   const events = data?.events || [];
   const hasExt = events.some((e) => e.type === 'onLinkPress' && e.url === 'https://example.com/edv-test');
   const hasInt = events.some((e) => e.type === 'onLinkPress' && e.page === 3);
   const onlyOneFails = !(hasExt && !hasInt) && !(!hasExt && hasInt);
-  log.push(`hasExt=${hasExt} hasInt=${hasInt} totalEvents=${events.length}`);
+  log.push(`hasExt=${hasExt} hasInt=${hasInt} hasWord=${hasWord} totalEvents=${events.length}`);
 
   fs.writeFileSync(path.join(dir, 'trace.json'), JSON.stringify(data ?? { events: [], moduleOpenedExternal: false }, null, 2) + '\n');
   fs.writeFileSync(
@@ -260,7 +275,7 @@ async function runLinks() {
   );
   const okCrash = writeCrashCheck(gateId, beforeCrashes);
   fs.writeFileSync(path.join(dir, 'output.log'), log.join('\n') + '\n');
-  writeRunJson(gateId, 'node scripts/run-ios-gates.mjs links', startedAt, hasExt && hasInt && onlyOneFails && okCrash ? 0 : 1);
+  writeRunJson(gateId, 'node scripts/run-ios-gates.mjs links', startedAt, hasExt && hasInt && hasWord && onlyOneFails && okCrash ? 0 : 1);
 }
 
 const which = process.argv.slice(2);

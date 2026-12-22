@@ -53,6 +53,7 @@ type ScenarioName =
   | 'viewport-goto'
   | 'chrome'
   | 'chrome-links'
+  | 'links-word'
   | 'formats'
   | `format-${string}`;
 
@@ -104,6 +105,7 @@ function parseScenarioFromUrl(url: string | null): ScenarioName | null {
     'viewport-goto',
     'chrome',
     'chrome-links',
+    'links-word',
     'formats',
     ...FORMAT_FILES.map((f) => `format-${slug(f)}` as const),
   ];
@@ -185,7 +187,8 @@ export default function App() {
       {scenario === 'errors' && <ErrorsScenario fixtures={fixtures} />}
       {scenario === 'nav' && <NavScenario uri={fixtures['links-and-outline.pdf']} compressedUri={fixtures['compressed-outline.pdf']} />}
       {scenario === 'search' && <SearchScenario uri={fixtures['fifty-pages.pdf']} />}
-      {scenario === 'links' && <LinksScenario uri={fixtures['links-and-outline.pdf']} />}
+      {scenario === 'links' && <LinksScenario uri={fixtures['links-and-outline.pdf']} name="links" />}
+      {scenario === 'links-word' && <LinksScenario uri={fixtures['report.docx']} name="links-word" />}
       {scenario === 'lifecycle' && <LifecycleScenario fixtures={fixtures} />}
       {scenario === 'bench' && <BenchScenario fixtures={fixtures} />}
       {scenario === 'mixed' && <MixedScenario uri={fixtures['mixed-sizes.pdf']} />}
@@ -649,18 +652,18 @@ function SearchScenario({ uri }: { uri: string }) {
   );
 }
 
-function LinksScenario({ uri }: { uri: string }) {
+function LinksScenario({ uri, name }: { uri: string; name: string }) {
   const eventsRef = useRef<TraceEvent[]>([]);
   const [status, setStatus] = useState('WAIT_TAP');
 
   useEffect(() => {
-    writeResultJson('links', {
-      scenario: 'links',
+    writeResultJson(name, {
+      scenario: name,
       platform: Platform.OS,
       events: eventsRef.current,
       moduleOpenedExternal: false,
     });
-  }, []);
+  }, [name]);
 
   return (
     <View style={styles.full}>
@@ -670,8 +673,8 @@ function LinksScenario({ uri }: { uri: string }) {
         onFirstPageRendered={() => setStatus('READY_FOR_TAP')}
         onLinkPress={async (e) => {
           eventsRef.current.push({ type: 'onLinkPress', ...e });
-          await writeResultJson('links', {
-            scenario: 'links',
+          await writeResultJson(name, {
+            scenario: name,
             platform: Platform.OS,
             events: eventsRef.current,
             moduleOpenedExternal: false,

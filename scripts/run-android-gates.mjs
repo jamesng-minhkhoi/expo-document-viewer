@@ -198,6 +198,8 @@ async function runSimple(gateId, scenario, extraFn) {
   writeRunJson(gateId, `node scripts/run-android-gates.mjs ${scenario}`, startedAt, extraOk && okCrash ? 0 : 1);
 }
 
+const WORD_LINK_Y = Array.from({ length: 17 }, (_, i) => 0.46 + i * 0.01);
+
 async function runLinks() {
   const gateId = 'G-ANDROID-LINKS';
   const dir = path.join(ROOT, 'evidence', gateId);
@@ -234,10 +236,24 @@ async function runLinks() {
   await sleep(1000);
   screenshot(path.join(dir, 'screenshot.png'));
 
+  // Tap 3: the link in the Word file. It is one small line, so tap down through its place until it answers.
+  await openScenario('links-word', 2000);
+  await waitForResult('links-word', 25000);
+  await sleep(5000);
+  let word = null;
+  for (const y of WORD_LINK_Y) {
+    adb(['shell', 'input', 'tap', String(Math.round(w * 0.19)), String(Math.round(h * y))]);
+    word = await waitForEventCount('links-word', 1, 1500);
+    if (word?.events?.length) break;
+  }
+  screenshot(path.join(dir, 'word-link.png'));
+  const hasWord = Boolean(word?.events?.some((e) => e.url === 'https://example.com/edv-test'));
+  if (data) data.wordEvents = word?.events || [];
+
   const events = data?.events || [];
   const hasExt = events.some((e) => e.type === 'onLinkPress' && e.url === 'https://example.com/edv-test');
   const hasInt = events.some((e) => e.type === 'onLinkPress' && e.page === 3);
-  log.push(`After internal tap: hasExt=${hasExt} hasInt=${hasInt} events=${JSON.stringify(events)}`);
+  log.push(`After internal tap: hasExt=${hasExt} hasInt=${hasInt} hasWord=${hasWord} events=${JSON.stringify(events)}`);
 
   fs.writeFileSync(path.join(dir, 'trace.json'), JSON.stringify(data ?? { events: [], moduleOpenedExternal: false }, null, 2) + '\n');
   fs.writeFileSync(
@@ -250,7 +266,7 @@ async function runLinks() {
   );
   const okCrash = writeCrashCheck(gateId);
   fs.writeFileSync(path.join(dir, 'output.log'), log.join('\n') + '\n');
-  writeRunJson(gateId, 'node scripts/run-android-gates.mjs links', startedAt, hasExt && hasInt && okCrash ? 0 : 1);
+  writeRunJson(gateId, 'node scripts/run-android-gates.mjs links', startedAt, hasExt && hasInt && hasWord && okCrash ? 0 : 1);
 }
 
 const targets = process.argv.slice(2).length > 0

@@ -521,6 +521,9 @@ function makeLinksAssert(gateId) {
     if (!ext || !internal) {
       return { status: 'FAIL', proof: 'interactive', detail: `Both an external-URL tap and an internal page-link tap must produce onLinkPress (external=${Boolean(ext)}, internal=${Boolean(internal)}): ${JSON.stringify(events)}` };
     }
+    if (!(doc.wordEvents || []).some((e) => e.type === 'onLinkPress' && e.url === 'https://example.com/edv-test')) {
+      return { status: 'FAIL', proof: 'interactive', detail: `A tap on the link in report.docx must produce onLinkPress: ${JSON.stringify(doc.wordEvents)}` };
+    }
     if (doc.moduleOpenedExternal !== false) {
       return { status: 'FAIL', proof: 'interactive', detail: `Module must not open external URL itself` };
     }
@@ -534,7 +537,7 @@ function makeLinksAssert(gateId) {
     return {
       status: 'PASS',
       proof: 'interactive',
-      detail: `external=${Boolean(ext)}, internalPage3=${Boolean(internal)}, moduleOpenedExternal=false`,
+      detail: `external=${Boolean(ext)}, internalPage3=${Boolean(internal)}, wordLink=true, moduleOpenedExternal=false`,
     };
   };
 }

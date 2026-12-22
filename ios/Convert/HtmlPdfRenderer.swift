@@ -1,3 +1,4 @@
+import PDFKit
 import UIKit
 import WebKit
 
@@ -10,7 +11,7 @@ struct PageSetup {
   let left: Double
 }
 
-/// Prints HTML to a PDF in a web view that is never shown, runs no scripts and cannot reach the network.
+/// Prints HTML to a PDF in a web view that is never shown, runs none of the document's scripts and cannot reach the network.
 @MainActor
 final class HtmlPdfRenderer: NSObject, WKNavigationDelegate {
   private static var active: Set<HtmlPdfRenderer> = []
@@ -56,7 +57,15 @@ final class HtmlPdfRenderer: NSObject, WKNavigationDelegate {
       renderer.drawPage(at: i, in: UIGraphicsGetPDFContextBounds())
     }
     UIGraphicsEndPDFContext()
-    finish(.success(data as Data))
+    webView.evaluateJavaScript(PdfLinks.script) { [weak self] value, _ in
+      guard let self = self, !self.finished else { return }
+      let pdf = data as Data
+      guard let found = PdfLinks(value) else { return self.finish(.success(pdf)) }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let linked = found.add(to: pdf)
+        DispatchQueue.main.async { self.finish(.success(linked)) }
+      }
+    }
   }
 
   func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { fail("Document could not be laid out") }

@@ -7,7 +7,7 @@ import UIKit
 /// Word, Excel and text files take a trip through the shared TypeScript readers, which produce HTML.
 enum DocumentConverter {
   /// Raise when converted output changes, so old copies are not reused.
-  private static let version = 1
+  private static let version = 2
   private static let maxTextBytes = 2 << 20
   private static let maxXmlBytes = 20 << 20
   private static let maxUnpackedBytes = 100 << 20
