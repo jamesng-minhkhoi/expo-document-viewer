@@ -1,4 +1,4 @@
 Screen 1080x2400, tapping external link at (540, 600)
 After external tap: events=[{"type":"onLinkPress","url":"https://example.com/edv-test"}]
 Tapping internal GoTo link at (540, 1032)
-After internal tap: hasExt=true hasInt=true events=[{"type":"onLinkPress","url":"https://example.com/edv-test"},{"type":"onLinkPress","page":3}]
+After internal tap: hasExt=true hasInt=true hasWord=true events=[{"type":"onLinkPress","url":"https://example.com/edv-test"},{"type":"onLinkPress","page":3}]

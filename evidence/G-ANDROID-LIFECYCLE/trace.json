@@ -4,5 +4,13 @@
   "unmountDuringLoadOk": true,
   "unmountDuringSearchOk": true,
   "raceSecondDocPageCount": 50,
-  "staleEventsLeaked": 0
+  "staleEventsLeaked": 0,
+  "pagesAfterReattach": [
+    7
+  ],
+  "modalOpens": [
+    "first-page",
+    "first-page",
+    "first-page"
+  ]
 }

@@ -1,6 +1,6 @@
 chrome: maestro exit 0
 Running on edv-formats - iOS 26.4 - 408B6F70-8BC5-450F-B020-BCE14C49F593
- > Flow edv-29786-chrome
+ > Flow edv-41935-chrome
 Assert that id: chrome-step is visible... COMPLETED
 Run ${const t = Date.now() + 1000; while (Date.now() < t) {}}... COMPLETED
 Swipe from (50%,70%) to (50%,40%) in 400 ms... COMPLETED
@@ -51,7 +51,7 @@ Tap on id: chrome-step... COMPLETED
 
 chrome-links: maestro exit 0
 Running on edv-formats - iOS 26.4 - 408B6F70-8BC5-450F-B020-BCE14C49F593
- > Flow edv-29786-chrome-links
+ > Flow edv-41935-chrome-links
 Tap on point (50%,32%)... COMPLETED
 Run ${const t = Date.now() + 900; while (Date.now() < t) {}}... COMPLETED
 Tap on point (50%,49%)... COMPLETED

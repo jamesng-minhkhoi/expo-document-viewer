@@ -11,17 +11,17 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 28.57,
+      "firstPageMs": 34.66,
       "count": 0,
       "info": {
+        "hasTextLayer": false,
+        "pageCount": 1,
         "pageSizes": [
           {
-            "w": 595,
-            "h": 793.33
+            "h": 793.33,
+            "w": 595
           }
-        ],
-        "hasTextLayer": false,
-        "pageCount": 1
+        ]
       },
       "thumbnail": {
         "width": 200,
@@ -37,17 +37,17 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 15.01,
+      "firstPageMs": 25.8,
       "count": 0,
       "info": {
+        "pageCount": 1,
         "pageSizes": [
           {
-            "w": 595,
-            "h": 793.33
+            "h": 793.33,
+            "w": 595
           }
         ],
-        "hasTextLayer": false,
-        "pageCount": 1
+        "hasTextLayer": false
       },
       "thumbnail": {
         "width": 200,
@@ -63,17 +63,17 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 71.56,
+      "firstPageMs": 76.41,
       "count": 0,
       "info": {
+        "hasTextLayer": false,
+        "pageCount": 1,
         "pageSizes": [
           {
             "w": 595,
             "h": 793.33
           }
-        ],
-        "pageCount": 1,
-        "hasTextLayer": false
+        ]
       },
       "thumbnail": {
         "width": 200,
@@ -89,16 +89,16 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 25.13,
+      "firstPageMs": 21.75,
       "count": 0,
       "info": {
+        "pageCount": 1,
         "pageSizes": [
           {
-            "h": 793.33,
-            "w": 595
+            "w": 595,
+            "h": 793.33
           }
         ],
-        "pageCount": 1,
         "hasTextLayer": false
       },
       "thumbnail": {
@@ -115,17 +115,17 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 5.805208019912243,
+      "firstPageMs": 6.069250077009201,
       "count": 0,
       "info": {
+        "pageCount": 1,
+        "hasTextLayer": false,
         "pageSizes": [
           {
             "w": 595,
             "h": 396.67
           }
-        ],
-        "hasTextLayer": false,
-        "pageCount": 1
+        ]
       },
       "thumbnail": {
         "width": 200,
@@ -141,29 +141,29 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 1327.3,
+      "firstPageMs": 653.02,
       "count": 3,
       "info": {
+        "hasTextLayer": true,
+        "pageCount": 4,
         "pageSizes": [
           {
-            "w": 595,
-            "h": 842
+            "h": 842,
+            "w": 595
           },
           {
-            "w": 595,
-            "h": 842
+            "h": 842,
+            "w": 595
           },
           {
-            "w": 595,
-            "h": 842
+            "h": 842,
+            "w": 595
           },
           {
-            "w": 595,
-            "h": 842
+            "h": 842,
+            "w": 595
           }
-        ],
-        "hasTextLayer": true,
-        "pageCount": 4
+        ]
       },
       "thumbnail": {
         "width": 200,
@@ -179,9 +179,10 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 308.82,
+      "firstPageMs": 301.53,
       "count": 3,
       "info": {
+        "pageCount": 4,
         "hasTextLayer": true,
         "pageSizes": [
           {
@@ -200,8 +201,7 @@
             "h": 842,
             "w": 595
           }
-        ],
-        "pageCount": 4
+        ]
       },
       "thumbnail": {
         "width": 200,
@@ -217,17 +217,17 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 289.22,
+      "firstPageMs": 281.33,
       "count": 3,
       "info": {
         "pageCount": 1,
-        "hasTextLayer": true,
         "pageSizes": [
           {
             "w": 595,
             "h": 842
           }
-        ]
+        ],
+        "hasTextLayer": true
       },
       "thumbnail": {
         "width": 200,
@@ -243,17 +243,17 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 328.08,
+      "firstPageMs": 318.77,
       "count": 3,
       "info": {
-        "hasTextLayer": true,
         "pageSizes": [
           {
             "w": 595,
             "h": 842
           }
         ],
-        "pageCount": 1
+        "pageCount": 1,
+        "hasTextLayer": true
       },
       "thumbnail": {
         "width": 200,
@@ -269,17 +269,17 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 332.9,
+      "firstPageMs": 307.71,
       "count": 3,
       "info": {
-        "pageCount": 1,
         "pageSizes": [
           {
             "h": 842,
             "w": 595
           }
         ],
-        "hasTextLayer": true
+        "hasTextLayer": true,
+        "pageCount": 1
       },
       "thumbnail": {
         "width": 200,
@@ -295,10 +295,9 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 350,
+      "firstPageMs": 372.7,
       "count": 3,
       "info": {
-        "hasTextLayer": true,
         "pageCount": 2,
         "pageSizes": [
           {
@@ -309,7 +308,8 @@
             "w": 612,
             "h": 792
           }
-        ]
+        ],
+        "hasTextLayer": true
       },
       "thumbnail": {
         "width": 200,
@@ -325,10 +325,9 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 315.82,
+      "firstPageMs": 299.2,
       "count": 3,
       "info": {
-        "hasTextLayer": true,
         "pageCount": 2,
         "pageSizes": [
           {
@@ -339,7 +338,8 @@
             "w": 1352,
             "h": 946
           }
-        ]
+        ],
+        "hasTextLayer": true
       },
       "thumbnail": {
         "width": 200,
@@ -371,21 +371,21 @@
         "hasOutline": false,
         "isForm": false
       },
-      "firstPageMs": 39.3,
+      "firstPageMs": 8.629999999999999,
       "count": 3,
       "info": {
         "hasTextLayer": true,
-        "pageCount": 2,
         "pageSizes": [
           {
-            "h": 792,
-            "w": 612
+            "w": 612,
+            "h": 792
           },
           {
             "h": 792,
             "w": 612
           }
-        ]
+        ],
+        "pageCount": 2
       },
       "thumbnail": {
         "width": 200,

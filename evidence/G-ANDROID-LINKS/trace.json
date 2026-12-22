@@ -11,5 +11,11 @@
       "page": 3
     }
   ],
-  "moduleOpenedExternal": false
+  "moduleOpenedExternal": false,
+  "wordEvents": [
+    {
+      "type": "onLinkPress",
+      "url": "https://example.com/edv-test"
+    }
+  ]
 }

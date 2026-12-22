@@ -1,17 +1,17 @@
 {
   "command": "node scripts/run-android-gates.mjs open",
   "cwd": "~/Documents/GitHub/expo-document-viewer",
-  "startedAt": "2026-12-22T15:36:13.997Z",
-  "endedAt": "2026-12-22T15:36:28.958Z",
+  "startedAt": "2026-12-22T17:22:32.991Z",
+  "endedAt": "2026-12-22T17:22:49.474Z",
   "exitCode": 0,
-  "gitSha": "58e4e1f7cc6d44846133e96f7c39c98377e9167d",
+  "gitSha": "1fedcbad8234672da721206a3abfce11404760bf",
   "sourceTree": {
     "trees": {
       "src": "97c7a91e9de7dc51c5491b65b80ac2d88571fa18",
-      "ios": "eb337166ab75a45eafa50c3f02718b3539229899",
-      "android": "00fdb26a0a14f0e2658e8bb731f8914d2225a87d",
+      "ios": "a0fc2adb210cb502a722f8495e759b364acb1fd7",
+      "android": "ae66cd9b0816fae6f3a9e1082f43e31a8574ea5f",
       "plugin": "357ddf3ca3934ca51bf393cad9d4fb3922d77109",
-      "example": "b36c7e9338bce8c92371b1b73e1ac01cae6a0d0a",
+      "example": "f06bd1824c3f27f259354357fe51e4a1221dc65e",
       "conformance/fixtures": "a24e94389b68198fdcac033c5de58b395420a563",
       "package.json": "790d8685ffde208436a137a173c69abbfea3ab11"
     },

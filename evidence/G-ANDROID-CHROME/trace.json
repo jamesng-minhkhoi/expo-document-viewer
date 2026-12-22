@@ -149,7 +149,7 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 1.8806191682815552
+        "scale": 1.8875805139541626
       },
       {
         "type": "onScaleChange",
@@ -161,7 +161,7 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 2.41422963142395
+        "scale": 2.427626609802246
       },
       {
         "type": "onScaleChange",
@@ -173,7 +173,7 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 3.084228038787842
+        "scale": 3.0962131023406982
       },
       {
         "type": "onScaleChange",
@@ -185,7 +185,7 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 3.498138904571533
+        "scale": 3.5016911029815674
       },
       {
         "type": "onScaleChange",
@@ -198,11 +198,11 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 3.498138904571533
+        "scale": 3.5016911029815674
       },
       {
         "type": "onScaleChange",
-        "scale": 3.4065370559692383
+        "scale": 3.4134984016418457
       },
       {
         "type": "onScaleChange",
@@ -210,11 +210,11 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 3.084228277206421
+        "scale": 3.096212863922119
       },
       {
         "type": "onScaleChange",
-        "scale": 2.8664913177490234
+        "scale": 2.8798880577087402
       },
       {
         "type": "onScaleChange",
@@ -222,7 +222,11 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 2.41422963142395
+        "scale": 2.427626848220825
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.2098894119262695
       },
       {
         "type": "onScaleChange",
@@ -230,11 +234,7 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 1.8806191682815552
-      },
-      {
-        "type": "onScaleChange",
-        "scale": 1.792426586151123
+        "scale": 1.7959787845611572
       },
       {
         "type": "onScaleChange",

@@ -1,6 +1,6 @@
 chrome: maestro exit 0
-Running on emulator-5554
- > Flow edv-35013-chrome
+Running on edv-api36
+ > Flow edv-45808-chrome
 Assert that id: chrome-step is visible... COMPLETED
 Run ${const t = Date.now() + 1000; while (Date.now() < t) {}}... COMPLETED
 Swipe from (50%,70%) to (50%,40%) in 400 ms... COMPLETED
@@ -50,8 +50,8 @@ Run ${const t = Date.now() + 700; while (Date.now() < t) {}}... COMPLETED
 Tap on id: chrome-step... COMPLETED
 
 chrome-links: maestro exit 0
-Running on emulator-5554
- > Flow edv-35013-chrome-links
+Running on edv-api36
+ > Flow edv-45808-chrome-links
 Tap on point (50%,25%)... COMPLETED
 Run ${const t = Date.now() + 900; while (Date.now() < t) {}}... COMPLETED
 Tap on point (50%,43%)... COMPLETED

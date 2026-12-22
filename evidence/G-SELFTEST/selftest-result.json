@@ -450,8 +450,18 @@
       "actual": "FAIL",
       "detail": "Both an external-URL tap and an internal page-link tap must produce onLinkPress (external=true, internal=false): [{\"type\":\"onLinkPress\",\"url\":\"https://example.com/edv-test\"}]",
       "passed": true
+    },
+    {
+      "name": "links-word-link-lost",
+      "gateId": "G-IOS-LINKS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "A tap on the link in report.docx must produce onLinkPress: []",
+      "passed": true
     }
   ],
-  "passedCount": 45,
-  "totalCount": 45
+  "passedCount": 46,
+  "totalCount": 46
 }

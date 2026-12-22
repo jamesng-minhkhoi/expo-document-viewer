@@ -11,4 +11,5 @@ Maestro int stdout: Running on edv-formats - iOS 26.4 - 408B6F70-8BC5-450F-B020-
 Tap on point (50%,49%)... COMPLETED
 
 Maestro int stderr: 
-hasExt=true hasInt=true totalEvents=2
+Maestro word status: 0
+hasExt=true hasInt=true hasWord=true totalEvents=2

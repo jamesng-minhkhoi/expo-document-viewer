@@ -43,3 +43,4 @@ PASS stale-source-tree actual=FAIL (G-IOS-OPEN evidence is stale: source changed
 PASS dirty-source-tree actual=FAIL (G-IOS-OPEN was recorded from a dirty working tree)
 PASS s1a-pass-cites-source-file actual=FAIL (S1a item host-supplied-insets cites "android/src/main/java/expo/modules/documentviewer/engine/AndroidPdfEngine.kt": a PASS needs a recorded runtime artifact under evidence/<gate>/, not a source file or a claim)
 PASS links-single-tap-only actual=FAIL (Both an external-URL tap and an internal page-link tap must produce onLinkPress (external=true, internal=false): [{"type":"onLinkPress","url":"https://example.com/edv-test"}])
+PASS links-word-link-lost actual=FAIL (A tap on the link in report.docx must produce onLinkPress: [])
