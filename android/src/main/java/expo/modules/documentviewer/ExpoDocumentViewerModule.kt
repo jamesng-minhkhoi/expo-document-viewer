@@ -99,6 +99,8 @@ class ExpoDocumentViewerModule : Module() {
     AsyncFunction("clearConvertedFiles") { promise: Promise -> convert(promise) { it.clear() } }
 
     View(DocumentView::class) {
+      OnViewDestroys { view: DocumentView -> view.destroy() }
+
       Events(
         "onLoad",
         "onFirstPageRendered",

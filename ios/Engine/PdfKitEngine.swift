@@ -338,7 +338,8 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     listener?.engineDidLoad(openId: currentOpenId, metadata: metadata)
     endOpenSignpost()
 
-    startDisplayLink()
+    // Off screen there is no page to see yet; `resume` starts it.
+    if containerView.window != nil { startDisplayLink() }
     pdfView.layoutIfNeeded()
   }
 
@@ -900,6 +901,16 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
   }
 
   // MARK: - Teardown (A9.5)
+
+  /// Off screen: stop everything that ticks. The display link also holds the engine, so it must not outlive the window.
+  public func pause() {
+    stopScrollAnimation()
+    stopDisplayLink()
+  }
+
+  public func resume() {
+    if waitingForFirstPage && !isDestroyed { startDisplayLink() }
+  }
 
   public func destroy() {
     guard !isDestroyed else { return }

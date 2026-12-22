@@ -129,7 +129,9 @@ class GifView(context: Context, appContext: AppContext) : ExpoView(context, appC
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
-    (image.drawable as? AnimatedImageDrawable)?.start()
+    val drawable = image.drawable
+    // Detached before the first frame: that load was cancelled, so start again.
+    if (drawable == null) uri?.let(::play) else (drawable as? AnimatedImageDrawable)?.start()
   }
 
   override fun onDetachedFromWindow() {

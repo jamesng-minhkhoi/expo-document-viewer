@@ -16,7 +16,6 @@ final class DocumentView: ExpoView, PdfEngineListener {
 
   private var engine: PdfKitEngine?
   private var currentSourceUri: String?
-  private var hasWindowOnce = false
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -38,14 +37,14 @@ final class DocumentView: ExpoView, PdfEngineListener {
     engine?.handleLayoutChange()
   }
 
-  override func willMove(toWindow newWindow: UIWindow?) {
-    super.willMove(toWindow: newWindow)
-    if newWindow != nil {
-      hasWindowOnce = true
-    } else if hasWindowOnce {
-      engine?.destroy()
-      engine = nil
-    }
+  /// Leaving the window is not the end: a modal or navigator can take the view out and put it back.
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    if window == nil { engine?.pause() } else { engine?.resume() }
+  }
+
+  deinit {
+    engine?.destroy()
   }
 
   // MARK: - Props

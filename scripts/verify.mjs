@@ -559,6 +559,13 @@ function makeLifecycleAssert(gateId) {
       return { status: 'FAIL', proof: 'interactive', detail: `Stale events leaked from cancelled first open: ${doc.staleEventsLeaked}` };
     }
 
+    if (!doc.pagesAfterReattach?.includes(7)) {
+      return { status: 'FAIL', proof: 'interactive', detail: `Viewer is dead after leaving and re-entering the window: pages=${JSON.stringify(doc.pagesAfterReattach)}` };
+    }
+    if (JSON.stringify(doc.modalOpens) !== JSON.stringify(['first-page', 'first-page', 'first-page'])) {
+      return { status: 'FAIL', proof: 'interactive', detail: `Expected 3 modal opens to show a page, got ${JSON.stringify(doc.modalOpens)}` };
+    }
+
     const negRes = ctx.verifyFile(`${gateId}/negative-control.json`);
     if (!negRes.ok) return { status: 'FAIL', proof: 'interactive', detail: negRes.reason };
     if (readJson(negRes.full).assertionFailedAsExpected !== true) {
@@ -568,7 +575,7 @@ function makeLifecycleAssert(gateId) {
     return {
       status: 'PASS',
       proof: 'interactive',
-      detail: `unmountLoad=OK, unmountSearch=OK, raceSecondDoc=50p, staleLeaked=0`,
+      detail: `unmountLoad=OK, unmountSearch=OK, raceSecondDoc=50p, staleLeaked=0, reattach=OK, modalOpens=3`,
     };
   };
 }

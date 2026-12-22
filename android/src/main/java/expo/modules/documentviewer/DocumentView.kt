@@ -28,7 +28,6 @@ class DocumentView(context: Context, appContext: AppContext) : ExpoView(context,
 
   private var engine: AndroidPdfEngine? = null
   private var currentSourceUri: String? = null
-  private var attachedOnce = false
 
   init {
     val eng = AndroidPdfEngine(context, this)
@@ -39,17 +38,16 @@ class DocumentView(context: Context, appContext: AppContext) : ExpoView(context,
     )
   }
 
-  override fun onAttachedToWindow() {
-    super.onAttachedToWindow()
-    attachedOnce = true
-  }
-
+  /** Leaving the window is not the end: a modal or navigator can take the view out and put it back. */
   override fun onDetachedFromWindow() {
     super.onDetachedFromWindow()
-    if (attachedOnce) {
-      engine?.destroy()
-      engine = null
-    }
+    engine?.pause()
+  }
+
+  /** React has dropped the view for good. */
+  fun destroy() {
+    engine?.destroy()
+    engine = null
   }
 
   // Props

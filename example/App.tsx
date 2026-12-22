@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   PixelRatio,
   Platform,
   Pressable,
@@ -686,12 +687,17 @@ function LinksScenario({ uri }: { uri: string }) {
 }
 
 function LifecycleScenario({ fixtures }: { fixtures: Record<string, string> }) {
-  const [phase, setPhase] = useState<'loadUnmount' | 'searchUnmount' | 'race' | 'done'>('loadUnmount');
+  const [phase, setPhase] = useState<'loadUnmount' | 'searchUnmount' | 'race' | 'reattach' | 'modal' | 'done'>('loadUnmount');
   const [mounted, setMounted] = useState(true);
   const [raceUri, setRaceUri] = useState(fixtures['single-page.pdf']);
   const searchRef = useRef<DocumentViewHandle>(null);
   const racePageCountRef = useRef<number>(-1);
   const staleLeakedRef = useRef<number>(0);
+  const clipRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const reattachRef = useRef<DocumentViewHandle>(null);
+  const reattachPagesRef = useRef<number[]>([]);
+  const modalOpensRef = useRef<string[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -722,6 +728,33 @@ function LifecycleScenario({ fixtures }: { fixtures: Record<string, string> }) {
         setRaceUri(fixtures['fifty-pages.pdf']);
         await delay(2200);
         if (!active) return;
+        setPhase('reattach');
+      } else if (phase === 'reattach') {
+        // Taken out of the window once while loading and once when open, as navigators do.
+        for (const wait of [30, 1500]) {
+          await delay(wait);
+          if (!active) return;
+          clipRef.current?.scrollTo({ y: 4000, animated: false });
+          await delay(600);
+          if (!active) return;
+          clipRef.current?.scrollTo({ y: 0, animated: false });
+        }
+        await delay(1200);
+        if (!active) return;
+        reattachPagesRef.current = [];
+        reattachRef.current?.goToPage(7, false);
+        await delay(800);
+        if (!active) return;
+        setPhase('modal');
+      } else if (phase === 'modal') {
+        for (let i = 0; i < 3; i++) {
+          setModalOpen(true);
+          await delay(2000);
+          if (!active) return;
+          setModalOpen(false);
+          await delay(900);
+          if (!active) return;
+        }
         await writeResultJson('lifecycle', {
           scenario: 'lifecycle',
           platform: Platform.OS,
@@ -729,6 +762,8 @@ function LifecycleScenario({ fixtures }: { fixtures: Record<string, string> }) {
           unmountDuringSearchOk: true,
           raceSecondDocPageCount: racePageCountRef.current,
           staleEventsLeaked: staleLeakedRef.current,
+          pagesAfterReattach: reattachPagesRef.current,
+          modalOpens: modalOpensRef.current,
         });
         setPhase('done');
       }
@@ -767,6 +802,28 @@ function LifecycleScenario({ fixtures }: { fixtures: Record<string, string> }) {
           }}
         />
       )}
+      {phase === 'reattach' && (
+        // A clipped child that scrolls out of view is taken out of the native window, then put back.
+        <ScrollView ref={clipRef} removeClippedSubviews scrollEnabled={false}>
+          <View collapsable={false} style={styles.clippedChild}>
+            <DocumentView
+              ref={reattachRef}
+              source={{ uri: fixtures['fifty-pages.pdf'] }}
+              style={styles.viewer}
+              onPageChange={(e) => reattachPagesRef.current.push(e.page)}
+            />
+          </View>
+          <View collapsable={false} style={styles.clipSpacer} />
+        </ScrollView>
+      )}
+      <Modal visible={modalOpen} animationType="slide" presentationStyle="fullScreen">
+        <DocumentView
+          source={{ uri: fixtures['fifty-pages.pdf'] }}
+          style={styles.viewer}
+          onFirstPageRendered={() => modalOpensRef.current.push('first-page')}
+          onError={(e) => modalOpensRef.current.push(e.code)}
+        />
+      </Modal>
     </View>
   );
 }
@@ -1124,6 +1181,8 @@ function SelectionScenario({ uri }: { uri: string }) {
 }
 
 const styles = StyleSheet.create({
+  clippedChild: { height: 600 },
+  clipSpacer: { height: 6000 },
   container: { flex: 1, backgroundColor: '#ffffff', paddingTop: Platform.OS === 'ios' ? 54 : 28 },
   full: { flex: 1, backgroundColor: '#ffffff' },
   viewer: { flex: 1 },

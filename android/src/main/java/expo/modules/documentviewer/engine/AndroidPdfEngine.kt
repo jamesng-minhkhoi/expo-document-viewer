@@ -752,6 +752,9 @@ class AndroidPdfEngine(
 
   private fun isStale(id: Int): Boolean = destroyed.get() || id != currentOpenId
 
+  /** Off screen: nothing may keep animating. */
+  fun pause() = stopScrollAnimation()
+
   fun destroy() {
     if (!destroyed.compareAndSet(false, true)) return
     currentOpenId = openIdCounter.incrementAndGet()
