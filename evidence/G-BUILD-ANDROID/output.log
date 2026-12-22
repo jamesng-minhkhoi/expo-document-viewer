@@ -1,59 +1,59 @@
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
+> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors
-> Task :gradle-plugin:settings-plugin:pluginDescriptors
-> Task :gradle-plugin:settings-plugin:processResources
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources
-> Task :gradle-plugin:shared:processResources NO-SOURCE
-> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
-> Task :gradle-plugin:shared:compileKotlin
+> Task :gradle-plugin:settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:shared:compileKotlin UP-TO-DATE
 > Task :gradle-plugin:shared:compileJava NO-SOURCE
+> Task :gradle-plugin:shared:processResources NO-SOURCE
 > Task :gradle-plugin:shared:classes UP-TO-DATE
-> Task :gradle-plugin:shared:jar
+> Task :gradle-plugin:shared:jar UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:settings-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:settings-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
 > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
-> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar
-> Task :gradle-plugin:settings-plugin:compileKotlin
-> Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
-> Task :gradle-plugin:settings-plugin:classes
-> Task :gradle-plugin:settings-plugin:jar
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar UP-TO-DATE
 > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin
 > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes
-> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar UP-TO-DATE
 > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :expo-module-gradle-plugin:pluginDescriptors
-> Task :expo-module-gradle-plugin:processResources
-> Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors
-> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors
-> Task :expo-gradle-plugin:expo-autolinking-plugin:processResources
-> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources
-> Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors
-> Task :gradle-plugin:react-native-gradle-plugin:processResources
+> Task :expo-module-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-module-gradle-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
+> Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:processResources UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:classes UP-TO-DATE
+> Task :gradle-plugin:react-native-gradle-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:processResources UP-TO-DATE
 > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin
 > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
-> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes
-> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar
-> Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin
-> Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
-> Task :expo-gradle-plugin:expo-autolinking-plugin:classes
-> Task :expo-gradle-plugin:expo-autolinking-plugin:jar
-> Task :gradle-plugin:react-native-gradle-plugin:compileKotlin
-> Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
-> Task :gradle-plugin:react-native-gradle-plugin:classes
-> Task :gradle-plugin:react-native-gradle-plugin:jar
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar UP-TO-DATE
 > Task :expo-module-gradle-plugin:compileKotlin
 > Task :expo-module-gradle-plugin:compileJava NO-SOURCE
-> Task :expo-module-gradle-plugin:classes
-> Task :expo-module-gradle-plugin:jar
+> Task :expo-module-gradle-plugin:classes UP-TO-DATE
+> Task :expo-module-gradle-plugin:jar UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:classes UP-TO-DATE
+> Task :expo-gradle-plugin:expo-autolinking-plugin:jar UP-TO-DATE
 
 > Configure project :
 [32m[ExpoRootProject][0m The Kotlin Gradle plugin used by this build is [32m2.2.10[0m, but the version catalog declares [33m2.2.0[0m. Using the plugin version.
@@ -126,476 +126,304 @@ Using expo modules
   - [33m[📦][0m [32mexpo-linking[0m (58.0.17)
 
 
-> Task :expo-dom-webview:preBuild UP-TO-DATE
+> Task :expo-log-box:preBuild UP-TO-DATE
 > Task :expo-modules-core:preBuild UP-TO-DATE
 > Task :expo-document-viewer:preBuild UP-TO-DATE
-> Task :expo-log-box:preBuild UP-TO-DATE
-> Task :expo-constants:preBuild UP-TO-DATE
 > Task :expo-document-viewer:preDebugBuild UP-TO-DATE
-> Task :expo-dom-webview:preDebugBuild UP-TO-DATE
-> Task :expo-log-box:preDebugBuild UP-TO-DATE
+> Task :expo-dom-webview:preBuild UP-TO-DATE
+> Task :expo-constants:preBuild UP-TO-DATE
 > Task :expo-modules-core:preDebugBuild UP-TO-DATE
-> Task :app:generateAutolinkingNewArchitectureFiles
-> Task :app:generateAutolinkingPackageList
-> Task :expo-modules-core:processDebugNavigationResources
-> Task :expo-dom-webview:processDebugNavigationResources
-> Task :expo-log-box:processDebugNavigationResources
-> Task :expo-document-viewer:processDebugNavigationResources
-> Task :app:generateCodegenSchemaFromJavaScript SKIPPED
-> Task :expo-log-box:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-log-box:preDebugBuild UP-TO-DATE
+> Task :expo-dom-webview:preDebugBuild UP-TO-DATE
+> Task :expo-document-viewer:processDebugNavigationResources UP-TO-DATE
 > Task :expo-document-viewer:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-modules-core:processDebugNavigationResources UP-TO-DATE
+> Task :expo-log-box:processDebugNavigationResources UP-TO-DATE
+> Task :expo-dom-webview:processDebugNavigationResources UP-TO-DATE
 > Task :expo-dom-webview:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-log-box:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-document-viewer:generateDebugResources UP-TO-DATE
+> Task :expo-dom-webview:generateDebugResources UP-TO-DATE
+> Task :expo-log-box:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-modules-core:generateDebugBuildConfig UP-TO-DATE
+> Task :expo-log-box:generateDebugResources UP-TO-DATE
+> Task :expo-modules-core:generateDebugResources UP-TO-DATE
+> Task :app:generateAutolinkingNewArchitectureFiles UP-TO-DATE
+> Task :expo-document-viewer:packageDebugResources UP-TO-DATE
+> Task :expo-dom-webview:packageDebugResources UP-TO-DATE
+> Task :app:generateAutolinkingPackageList UP-TO-DATE
+> Task :app:generateCodegenSchemaFromJavaScript SKIPPED
 > Task :app:generateCodegenArtifactsFromSchema SKIPPED
-> Task :app:generateReactNativeEntryPoint
+> Task :expo-document-viewer:parseDebugLocalResources UP-TO-DATE
+> Task :expo-log-box:packageDebugResources UP-TO-DATE
+> Task :expo-modules-core:packageDebugResources UP-TO-DATE
+> Task :app:generateReactNativeEntryPoint UP-TO-DATE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :expo-document-viewer:generateDebugResources
-> Task :expo-dom-webview:generateDebugResources
-> Task :expo-modules-core:generateDebugBuildConfig
-> Task :expo-log-box:generateDebugBuildConfig
-> Task :expo-modules-core:generateDebugResources
-> Task :expo-log-box:generateDebugResources
+> Task :expo-dom-webview:parseDebugLocalResources UP-TO-DATE
+> Task :expo-log-box:parseDebugLocalResources UP-TO-DATE
+> Task :expo-modules-core:parseDebugLocalResources UP-TO-DATE
+> Task :expo-document-viewer:generateDebugRFile UP-TO-DATE
+> Task :expo-dom-webview:generateDebugRFile UP-TO-DATE
+> Task :expo-dom-webview:javaPreCompileDebug UP-TO-DATE
+> Task :expo-document-viewer:javaPreCompileDebug UP-TO-DATE
+> Task :expo-modules-core:generateDebugRFile UP-TO-DATE
+> Task :expo-log-box:generateDebugRFile UP-TO-DATE
+> Task :expo-dom-webview:generateDebugAssets UP-TO-DATE
+> Task :expo-document-viewer:generateDebugAssets UP-TO-DATE
+> Task :expo-log-box:javaPreCompileDebug UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugAssets UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugAssets UP-TO-DATE
+> Task :expo-log-box:generateDebugAssets UP-TO-DATE
+> Task :expo-log-box:mergeDebugAssets UP-TO-DATE
+> Task :expo-document-viewer:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-document-viewer:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-log-box:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-dom-webview:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-log-box:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-document-viewer:processDebugManifest UP-TO-DATE
+> Task :expo-dom-webview:processDebugManifest UP-TO-DATE
+> Task :expo-document-viewer:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-dom-webview:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-log-box:processDebugManifest UP-TO-DATE
+> Task :expo-dom-webview:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-document-viewer:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-log-box:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-log-box:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-dom-webview:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-document-viewer:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-log-box:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-dom-webview:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-log-box:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-dom-webview:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-log-box:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-dom-webview:stripDebugDebugSymbols NO-SOURCE
+> Task :expo-dom-webview:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
 > Task :expo:generateInlineModules
+> Task :expo-dom-webview:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-dom-webview:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-dom-webview:prepareLintJarForPublish UP-TO-DATE
 > Task :expo:generatePackagesList
 > Task :expo:preBuild
 > Task :app:preBuild
-> Task :expo:preDebugBuild
 > Task :app:preDebugBuild
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :expo:processDebugNavigationResources
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :expo:preDebugBuild
+> Task :expo:processDebugNavigationResources UP-TO-DATE
 > Task :expo:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :expo:generateDebugResources
-> Task :app:generateDebugBuildConfig
-> Task :app:generateDebugResValues
-> Task :expo-dom-webview:packageDebugResources
-> Task :expo-document-viewer:packageDebugResources
-> Task :expo-log-box:packageDebugResources
-> Task :expo-modules-core:packageDebugResources
-> Task :expo:packageDebugResources
-> Task :app:generateDebugResources
-> Task :app:packageDebugResources
-> Task :app:javaPreCompileDebug
+> Task :expo:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
 > Task :expo-constants:createDebugExpoConfig
-> Task :expo-document-viewer:generateDebugAssets UP-TO-DATE
-> Task :expo-document-viewer:javaPreCompileDebug
-> Task :expo-document-viewer:mergeDebugAssets
-> Task :expo-document-viewer:extractDeepLinksDebug
-> Task :expo-document-viewer:writeDebugAarMetadata
-> Task :expo-document-viewer:mapDebugSourceSetPaths
-> Task :expo-document-viewer:parseDebugLocalResources
-> Task :expo-document-viewer:compileDebugLibraryResources
-> Task :expo-document-viewer:processDebugManifest
-> Task :expo-document-viewer:mergeDebugJniLibFolders
-> Task :expo-document-viewer:mergeDebugNativeLibs NO-SOURCE
-> Task :expo-document-viewer:copyDebugJniLibsProjectOnly
-> Task :expo-document-viewer:generateDebugRFile
-> Task :expo-document-viewer:stripDebugDebugSymbols NO-SOURCE
-> Task :expo-document-viewer:copyDebugJniLibsProjectAndLocalJars
-> Task :expo-document-viewer:extractDeepLinksForAarDebug
-> Task :expo-document-viewer:prepareDebugArtProfile
-> Task :expo-document-viewer:checkDebugAarMetadata
-> Task :expo-document-viewer:prepareLintJarForPublish
-> Task :expo-dom-webview:generateDebugAssets UP-TO-DATE
-> Task :expo-dom-webview:javaPreCompileDebug
-> Task :expo-dom-webview:mergeDebugAssets
+> Task :expo:packageDebugResources UP-TO-DATE
+> Task :expo:parseDebugLocalResources UP-TO-DATE
+> Task :expo:generateDebugRFile UP-TO-DATE
+> Task :expo:javaPreCompileDebug UP-TO-DATE
 > Task :expo:generateDebugAssets UP-TO-DATE
-> Task :expo:javaPreCompileDebug
-> Task :expo-dom-webview:writeDebugAarMetadata
-> Task :expo-dom-webview:extractDeepLinksDebug
-> Task :expo-dom-webview:parseDebugLocalResources
-> Task :expo:mergeDebugAssets
-> Task :expo:parseDebugLocalResources
-> Task :expo:writeDebugAarMetadata
-> Task :expo-modules-core:javaPreCompileDebug
-> Task :expo-modules-core:generateDebugAssets UP-TO-DATE
-> Task :expo-modules-core:parseDebugLocalResources
-> Task :expo-dom-webview:processDebugManifest
-> Task :expo:extractDeepLinksDebug
-> Task :expo-dom-webview:mapDebugSourceSetPaths
-> Task :expo-modules-core:mergeDebugAssets
-> Task :expo-dom-webview:compileDebugLibraryResources
-> Task :expo-dom-webview:generateDebugRFile
-> Task :expo-dom-webview:mergeDebugJniLibFolders
-> Task :expo:generateDebugRFile
-> Task :expo-dom-webview:mergeDebugNativeLibs NO-SOURCE
-> Task :expo-modules-core:writeDebugAarMetadata
-> Task :expo-dom-webview:copyDebugJniLibsProjectOnly
-> Task :expo:mapDebugSourceSetPaths
-> Task :expo-modules-core:extractDeepLinksDebug
-> Task :expo:processDebugManifest
-> Task :expo-dom-webview:checkDebugAarMetadata
-> Task :expo-modules-core:generateDebugRFile
-> Task :expo-dom-webview:stripDebugDebugSymbols NO-SOURCE
-> Task :expo-log-box:generateDebugAssets UP-TO-DATE
-> Task :expo-log-box:javaPreCompileDebug
-> Task :expo-dom-webview:copyDebugJniLibsProjectAndLocalJars
-> Task :expo:compileDebugLibraryResources
-> Task :expo-log-box:mergeDebugAssets
-> Task :expo-dom-webview:extractDeepLinksForAarDebug
-> Task :expo-dom-webview:prepareDebugArtProfile
-> Task :expo-log-box:parseDebugLocalResources
-> Task :expo-log-box:writeDebugAarMetadata
-> Task :expo:mergeDebugJniLibFolders
-
-> Task :expo-modules-core:processDebugManifest
-~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/AndroidManifest.xml:8:9-11:45 Warning:
-	meta-data#com.facebook.soloader.enabled@android:value was tagged at AndroidManifest.xml:8 to replace other declarations but no other declaration present
-
-> Task :expo-log-box:extractDeepLinksDebug
-> Task :expo-dom-webview:prepareLintJarForPublish
+> Task :expo:mergeDebugAssets UP-TO-DATE
+> Task :expo:writeDebugAarMetadata UP-TO-DATE
+> Task :expo:extractDeepLinksDebug UP-TO-DATE
+> Task :expo:processDebugManifest UP-TO-DATE
+> Task :expo:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo:compileDebugLibraryResources UP-TO-DATE
+> Task :expo:mergeDebugJniLibFolders UP-TO-DATE
 > Task :expo:mergeDebugNativeLibs NO-SOURCE
-> Task :expo:copyDebugJniLibsProjectOnly
+> Task :expo:copyDebugJniLibsProjectOnly UP-TO-DATE
 > Task :expo:stripDebugDebugSymbols NO-SOURCE
-> Task :expo:copyDebugJniLibsProjectAndLocalJars
-> Task :expo:extractDeepLinksForAarDebug
-> Task :expo:prepareDebugArtProfile
-> Task :expo:prepareLintJarForPublish
-> Task :expo-constants:createExpoFingerprint
-> Task :expo-constants:preDebugBuild
-> Task :expo-constants:processDebugNavigationResources
-> Task :expo-constants:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :expo-constants:generateDebugResources
-> Task :expo-constants:packageDebugResources
-> Task :expo-constants:generateDebugAssets UP-TO-DATE
-> Task :expo-constants:javaPreCompileDebug
-> Task :expo-constants:parseDebugLocalResources
-> Task :expo-constants:mergeDebugAssets
-> Task :expo-log-box:mapDebugSourceSetPaths
-> Task :expo-constants:writeDebugAarMetadata
-> Task :expo-log-box:generateDebugRFile
-> Task :expo-constants:generateDebugRFile
-> Task :expo-log-box:processDebugManifest
-> Task :expo-constants:extractDeepLinksDebug
-> Task :expo-log-box:compileDebugLibraryResources
-> Task :expo-log-box:mergeDebugJniLibFolders
-> Task :expo-constants:mapDebugSourceSetPaths
-> Task :expo-constants:compileDebugLibraryResources
-> Task :expo-log-box:mergeDebugNativeLibs NO-SOURCE
-> Task :expo-constants:mergeDebugJniLibFolders
-> Task :expo-constants:mergeDebugNativeLibs NO-SOURCE
-> Task :expo-log-box:copyDebugJniLibsProjectOnly
-> Task :expo-constants:copyDebugJniLibsProjectOnly
-> Task :expo-constants:processDebugManifest
-> Task :expo-constants:stripDebugDebugSymbols NO-SOURCE
-> Task :expo-constants:extractDeepLinksForAarDebug
-> Task :expo-constants:prepareDebugArtProfile
-> Task :expo-constants:prepareLintJarForPublish
-> Task :expo-constants:copyDebugJniLibsProjectAndLocalJars
-> Task :expo-constants:checkDebugAarMetadata
+> Task :expo:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo:prepareDebugArtProfile UP-TO-DATE
+> Task :expo:prepareLintJarForPublish UP-TO-DATE
+> Task :expo-log-box:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-document-viewer:checkDebugAarMetadata UP-TO-DATE
 > Task :expo-log-box:stripDebugDebugSymbols NO-SOURCE
-> Task :expo-log-box:copyDebugJniLibsProjectAndLocalJars
-> Task :expo-log-box:extractDeepLinksForAarDebug
-> Task :expo-log-box:prepareDebugArtProfile
-> Task :expo-log-box:checkDebugAarMetadata
-> Task :expo:checkDebugAarMetadata
-> Task :expo-log-box:prepareLintJarForPublish
-> Task :expo-modules-core:mapDebugSourceSetPaths
-> Task :expo-modules-core:compileDebugLibraryResources
-> Task :app:generateDebugGlobalSynthetics
-> Task :expo-modules-core:unpackExpoModulesV2Cpp
-> Task :app:processDebugNavigationResources
-> Task :app:parseDebugLocalResources
-> Task :app:mergeDebugAssets
-> Task :app:generateDebugRFile
-> Task :app:compressDebugAssets
-> Task :app:desugarDebugFileDependencies
-> Task :app:mapDebugSourceSetPaths
-> Task :app:checkDebugAarMetadata
-> Task :app:compileDebugNavigationResources
-> Task :app:checkDebugDuplicateClasses
-> Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-
-> Task :app:processDebugMainManifest
-~/Documents/GitHub/expo-document-viewer/example/android/app/src/debug/AndroidManifest.xml:6:5-162 Warning:
-	application@android:usesCleartextTraffic was tagged at AndroidManifest.xml:6 to replace other declarations but no other declaration present
-~/Documents/GitHub/expo-document-viewer/example/android/app/src/debug/AndroidManifest.xml Warning:
-	provider#expo.modules.filesystem.FileSystemFileProvider@android:authorities was tagged at AndroidManifest.xml:0 to replace other declarations but no other declaration present
-
-> Task :app:expoDebugOverrideMaxSdkConflicts
-[33m---------- Expo Max Sdk Override Plugin ----------[0m
-[32m>>> No 'android:maxSdkVersion' conflicts found[0m
-[33m--------------------------------------------------[0m
-
-> Task :app:processDebugManifest
-> Task :app:mergeDebugResources
+> Task :expo-document-viewer:stripDebugDebugSymbols NO-SOURCE
+> Task :expo-log-box:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo-document-viewer:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo-log-box:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-document-viewer:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-log-box:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-document-viewer:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-log-box:prepareLintJarForPublish UP-TO-DATE
+> Task :expo-document-viewer:prepareLintJarForPublish UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-modules-core:compileDebugKotlin UP-TO-DATE
+> Task :expo-modules-core:javaPreCompileDebug UP-TO-DATE
+> Task :expo-modules-core:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-modules-core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-modules-core:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:mergeDebugAssets UP-TO-DATE
+> Task :expo-modules-core:processDebugJavaRes UP-TO-DATE
+> Task :expo-log-box:compileDebugKotlin UP-TO-DATE
+> Task :expo-dom-webview:compileDebugKotlin UP-TO-DATE
+> Task :expo-dom-webview:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-dom-webview:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-log-box:compileDebugJavaWithJavac UP-TO-DATE
+> Task :expo-dom-webview:processDebugJavaRes UP-TO-DATE
+> Task :expo-document-viewer:compileDebugKotlin UP-TO-DATE
+> Task :expo-log-box:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-document-viewer:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo-log-box:processDebugJavaRes UP-TO-DATE
+> Task :expo-document-viewer:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-log-box:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-document-viewer:processDebugJavaRes UP-TO-DATE
+> Task :expo-dom-webview:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-document-viewer:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-dom-webview:extractDebugAnnotations UP-TO-DATE
+> Task :expo-document-viewer:extractDebugAnnotations UP-TO-DATE
+> Task :expo-log-box:extractDebugAnnotations UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-log-box:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-log-box:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-document-viewer:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-dom-webview:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-log-box:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-dom-webview:syncDebugLibJars UP-TO-DATE
+> Task :expo-log-box:syncDebugLibJars UP-TO-DATE
+> Task :expo-dom-webview:bundleDebugAar UP-TO-DATE
+> Task :expo-dom-webview:assembleDebug UP-TO-DATE
+> Task :expo-log-box:bundleDebugAar UP-TO-DATE
+> Task :expo-log-box:assembleDebug UP-TO-DATE
+> Task :expo-document-viewer:syncDebugLibJars UP-TO-DATE
+> Task :expo-document-viewer:bundleDebugAar UP-TO-DATE
+> Task :expo-document-viewer:assembleDebug UP-TO-DATE
+> Task :expo-modules-core:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-modules-core:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-modules-core:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-modules-core:processDebugManifest UP-TO-DATE
+> Task :expo-modules-core:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-modules-core:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-modules-core:unpackExpoModulesV2Cpp UP-TO-DATE
 > Task :expo-modules-core:configureCMakeDebug[arm64-v8a]
 > Task :app:configureCMakeDebug[arm64-v8a]
+> Task :expo-constants:createExpoFingerprint
+> Task :expo-constants:preDebugBuild
+> Task :expo-constants:processDebugNavigationResources UP-TO-DATE
+> Task :expo-constants:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :expo-constants:generateDebugResources UP-TO-DATE
+> Task :expo-constants:packageDebugResources UP-TO-DATE
+> Task :expo-constants:parseDebugLocalResources UP-TO-DATE
+> Task :expo-constants:generateDebugRFile UP-TO-DATE
 > Task :app:buildCMakeDebug[arm64-v8a]
-
-> Task :expo-modules-core:buildCMakeDebug[arm64-v8a]
-C/C++: ninja: Entering directory `~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/.cxx/Debug/3k1r435s/arm64-v8a'
-C/C++: In file included from ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/common/cpp/EventEmitter.cpp:5:
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/cxxreact/ErrorUtils.h:10:2: warning: Deprecated: use <jserrorhandler/ErrorUtils.h> instead. [-W#warnings]
-C/C++:    10 | #warning Deprecated: use <jserrorhandler/ErrorUtils.h> instead.
-C/C++:       |  ^
-C/C++: 1 warning generated.
-
-> Task :app:configureCMakeDebug[armeabi-v7a]
-> Task :app:mergeExtDexDebug
-
-> Task :expo-modules-core:buildCMakeDebug[arm64-v8a]
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/cpp/installers/MainRuntimeInstaller.cpp:66:43: warning: 'RuntimeSchedulerCallInvoker' is deprecated: Use ReactInstance::createJSCallInvoker(), which shares the instance's buffered runtime executor so async calls are ordered against callable module calls [-Wdeprecated-declarations]
-C/C++:    66 |     callInvoker = std::make_shared<react::RuntimeSchedulerCallInvoker>(runtimeScheduler);
-C/C++:       |                                           ^
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/react/renderer/runtimescheduler/RuntimeSchedulerCallInvoker.h:22:9: note: 'RuntimeSchedulerCallInvoker' has been explicitly marked deprecated here
-C/C++:    22 | class [[deprecated(
-C/C++:       |         ^
-C/C++: 1 warning generated.
-
-> Task :app:buildCMakeDebug[armeabi-v7a]
-> Task :app:configureCMakeDebug[x86]
-
-> Task :expo-modules-core:buildCMakeDebug[arm64-v8a]
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/cpp/fabric/ExpoComponentDescriptorFactory.cpp:18:5: warning: 'RawPropsParser' is deprecated [-Wdeprecated-declarations]
-C/C++:    18 |     react::RawPropsParser(/*useRawPropsJsiValue=*/true)
-C/C++:       |     ^
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/react/renderer/core/RawPropsParser.h:31:5: note: 'RawPropsParser' has been explicitly marked deprecated here
-C/C++:    31 |   [[deprecated]] explicit RawPropsParser(bool /* ignored */) : RawPropsParser() {}
-C/C++:       |     ^
-C/C++: 1 warning generated.
-
-> Task :app:buildCMakeDebug[x86]
-> Task :expo-modules-core:configureCMakeDebug[armeabi-v7a]
-> Task :app:configureCMakeDebug[x86_64]
-
-> Task :expo-modules-core:buildCMakeDebug[armeabi-v7a]
-C/C++: ninja: Entering directory `~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/.cxx/Debug/3k1r435s/armeabi-v7a'
-C/C++: In file included from ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/common/cpp/EventEmitter.cpp:5:
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/cxxreact/ErrorUtils.h:10:2: warning: Deprecated: use <jserrorhandler/ErrorUtils.h> instead. [-W#warnings]
-C/C++:    10 | #warning Deprecated: use <jserrorhandler/ErrorUtils.h> instead.
-C/C++:       |  ^
-C/C++: 1 warning generated.
-
-> Task :app:buildCMakeDebug[x86_64]
-> Task :app:mergeDebugJniLibFolders
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
-> Task :app:processDebugManifestForPackage
-> Task :app:processDebugResources
-
-> Task :expo-modules-core:buildCMakeDebug[armeabi-v7a]
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/cpp/installers/MainRuntimeInstaller.cpp:66:43: warning: 'RuntimeSchedulerCallInvoker' is deprecated: Use ReactInstance::createJSCallInvoker(), which shares the instance's buffered runtime executor so async calls are ordered against callable module calls [-Wdeprecated-declarations]
-C/C++:    66 |     callInvoker = std::make_shared<react::RuntimeSchedulerCallInvoker>(runtimeScheduler);
-C/C++:       |                                           ^
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/react/renderer/runtimescheduler/RuntimeSchedulerCallInvoker.h:22:9: note: 'RuntimeSchedulerCallInvoker' has been explicitly marked deprecated here
-C/C++:    22 | class [[deprecated(
-C/C++:       |         ^
-C/C++: 1 warning generated.
-
-> Task :expo-modules-core:compileDebugKotlin
-
-> Task :expo-modules-core:buildCMakeDebug[armeabi-v7a]
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/cpp/fabric/ExpoComponentDescriptorFactory.cpp:18:5: warning: 'RawPropsParser' is deprecated [-Wdeprecated-declarations]
-C/C++:    18 |     react::RawPropsParser(/*useRawPropsJsiValue=*/true)
-C/C++:       |     ^
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/react/renderer/core/RawPropsParser.h:31:5: note: 'RawPropsParser' has been explicitly marked deprecated here
-C/C++:    31 |   [[deprecated]] explicit RawPropsParser(bool /* ignored */) : RawPropsParser() {}
-C/C++:       |     ^
-C/C++: 1 warning generated.
-
-> Task :expo-modules-core:configureCMakeDebug[x86]
-
-> Task :expo-modules-core:compileDebugKotlin
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/CppType.kt:42:23 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaCallback.kt:38:10 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaCallback.kt:96:45 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:49:15 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:64:30 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:66:14 'constructor(byteBuffer: ByteBuffer): NativeArrayBuffer' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:74:39 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:75:7 'constructor(byteBuffer: ByteBuffer): NativeArrayBuffer' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:80:37 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:86:47 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:92:23 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:92:43 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:95:41 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt:105:14 'constructor(byteBuffer: ByteBuffer): NativeArrayBuffer' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ColorCompat.kt:115:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
-- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
-- To keep applying to the value parameter only, use the '@param:' annotation target.
-
-See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverter.kt:7:8 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverter.kt:245:55 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverter.kt:247:19 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReturnType.kt:6:8 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReturnType.kt:45:5 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterProvider.kt:19:8 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterProvider.kt:254:7 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-
-> Task :expo-modules-core:buildCMakeDebug[x86]
-C/C++: ninja: Entering directory `~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/.cxx/Debug/3k1r435s/x86'
-C/C++: In file included from ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/common/cpp/EventEmitter.cpp:5:
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/cxxreact/ErrorUtils.h:10:2: warning: Deprecated: use <jserrorhandler/ErrorUtils.h> instead. [-W#warnings]
-C/C++:    10 | #warning Deprecated: use <jserrorhandler/ErrorUtils.h> instead.
-C/C++:       |  ^
-C/C++: 1 warning generated.
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/cpp/installers/MainRuntimeInstaller.cpp:66:43: warning: 'RuntimeSchedulerCallInvoker' is deprecated: Use ReactInstance::createJSCallInvoker(), which shares the instance's buffered runtime executor so async calls are ordered against callable module calls [-Wdeprecated-declarations]
-C/C++:    66 |     callInvoker = std::make_shared<react::RuntimeSchedulerCallInvoker>(runtimeScheduler);
-C/C++:       |                                           ^
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/react/renderer/runtimescheduler/RuntimeSchedulerCallInvoker.h:22:9: note: 'RuntimeSchedulerCallInvoker' has been explicitly marked deprecated here
-C/C++:    22 | class [[deprecated(
-C/C++:       |         ^
-C/C++: 1 warning generated.
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/cpp/fabric/ExpoComponentDescriptorFactory.cpp:18:5: warning: 'RawPropsParser' is deprecated [-Wdeprecated-declarations]
-C/C++:    18 |     react::RawPropsParser(/*useRawPropsJsiValue=*/true)
-C/C++:       |     ^
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/react/renderer/core/RawPropsParser.h:31:5: note: 'RawPropsParser' has been explicitly marked deprecated here
-C/C++:    31 |   [[deprecated]] explicit RawPropsParser(bool /* ignored */) : RawPropsParser() {}
-C/C++:       |     ^
-C/C++: 1 warning generated.
-
-> Task :expo-modules-core:compileDebugJavaWithJavac
-
-> Task :expo-modules-core:processDebugJavaRes
-> Task :expo-modules-core:bundleLibCompileToJarDebug
-> Task :expo-modules-core:bundleLibRuntimeToDirDebug
-> Task :expo-modules-core:configureCMakeDebug[x86_64]
-> Task :expo-constants:compileDebugKotlin
+> Task :expo-constants:compileDebugKotlin UP-TO-DATE
+> Task :expo-constants:javaPreCompileDebug UP-TO-DATE
 > Task :expo-constants:compileDebugJavaWithJavac NO-SOURCE
-> Task :expo-constants:bundleLibCompileToJarDebug
-> Task :expo-constants:processDebugJavaRes
-> Task :expo-constants:bundleLibRuntimeToDirDebug
-> Task :expo-constants:extractDebugAnnotations
-> Task :expo-constants:mergeDebugGeneratedProguardFiles
-> Task :expo-constants:mergeDebugConsumerProguardFiles
-> Task :expo-constants:mergeDebugJavaResource
-> Task :expo-constants:syncDebugLibJars
+> Task :expo-constants:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-constants:generateDebugAssets UP-TO-DATE
+> Task :expo-modules-core:buildCMakeDebug[arm64-v8a]
+> Task :expo-modules-core:configureCMakeDebug[armeabi-v7a]
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :expo:compileDebugKotlin UP-TO-DATE
+> Task :expo:compileDebugJavaWithJavac NO-SOURCE
+> Task :expo:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :expo-constants:mergeDebugAssets
+> Task :expo:processDebugJavaRes UP-TO-DATE
+> Task :expo-constants:processDebugJavaRes UP-TO-DATE
+> Task :expo-constants:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-constants:writeDebugAarMetadata UP-TO-DATE
+> Task :expo-constants:extractDeepLinksDebug UP-TO-DATE
+> Task :expo-constants:processDebugManifest UP-TO-DATE
+> Task :expo-constants:mapDebugSourceSetPaths UP-TO-DATE
+> Task :expo-constants:compileDebugLibraryResources UP-TO-DATE
+> Task :expo-constants:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :expo-constants:mergeDebugNativeLibs NO-SOURCE
+> Task :expo-modules-core:buildCMakeDebug[armeabi-v7a]
+> Task :expo-constants:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-constants:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-constants:stripDebugDebugSymbols NO-SOURCE
+> Task :expo-constants:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo-modules-core:configureCMakeDebug[x86]
+> Task :expo-constants:extractDebugAnnotations UP-TO-DATE
+> Task :expo:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-constants:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-constants:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-constants:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo:extractDebugAnnotations UP-TO-DATE
+> Task :expo-constants:prepareDebugArtProfile UP-TO-DATE
+> Task :expo:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-constants:prepareLintJarForPublish UP-TO-DATE
+> Task :expo:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-constants:mergeDebugJavaResource UP-TO-DATE
+> Task :expo:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-constants:syncDebugLibJars UP-TO-DATE
+> Task :expo:syncDebugLibJars UP-TO-DATE
+> Task :expo:bundleDebugAar UP-TO-DATE
+> Task :expo:assembleDebug UP-TO-DATE
 > Task :expo-constants:bundleDebugAar
 > Task :expo-constants:assembleDebug
-
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :expo-modules-core:buildCMakeDebug[x86]
+> Task :expo-modules-core:configureCMakeDebug[x86_64]
 > Task :expo-modules-core:buildCMakeDebug[x86_64]
-C/C++: ninja: Entering directory `~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/.cxx/Debug/3k1r435s/x86_64'
-C/C++: In file included from ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/common/cpp/EventEmitter.cpp:5:
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/cxxreact/ErrorUtils.h:10:2: warning: Deprecated: use <jserrorhandler/ErrorUtils.h> instead. [-W#warnings]
-C/C++:    10 | #warning Deprecated: use <jserrorhandler/ErrorUtils.h> instead.
-C/C++:       |  ^
-C/C++: 1 warning generated.
-
-> Task :expo-log-box:compileDebugKotlin
-> Task :expo-log-box:compileDebugJavaWithJavac
-> Task :expo-log-box:bundleLibCompileToJarDebug
-> Task :expo-log-box:processDebugJavaRes
-> Task :expo-log-box:extractDebugAnnotations
-> Task :expo-log-box:mergeDebugGeneratedProguardFiles
-> Task :expo-log-box:bundleLibRuntimeToDirDebug
-> Task :expo-log-box:mergeDebugConsumerProguardFiles
-> Task :expo-log-box:mergeDebugJavaResource
-> Task :expo-log-box:syncDebugLibJars
-> Task :expo-log-box:bundleDebugAar
-> Task :expo-log-box:assembleDebug
-
-> Task :expo-dom-webview:compileDebugKotlin
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/@expo/dom-webview/android/src/main/java/expo/modules/webview/DomWebView.kt:200:16 'var allowFileAccessFromFileURLs: Boolean' is deprecated. Deprecated in Java.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/@expo/dom-webview/android/src/main/java/expo/modules/webview/DomWebView.kt:254:18 'fun executeOnJavaScriptThread(runnable: Runnable): Unit' is deprecated. Use RuntimeContext.schedule instead.
-
-> Task :expo-dom-webview:compileDebugJavaWithJavac NO-SOURCE
-> Task :expo-dom-webview:processDebugJavaRes
-> Task :expo-dom-webview:bundleLibCompileToJarDebug
-> Task :expo-dom-webview:extractDebugAnnotations
-> Task :expo-dom-webview:mergeDebugGeneratedProguardFiles
-> Task :expo-dom-webview:mergeDebugConsumerProguardFiles
-> Task :expo-dom-webview:bundleLibRuntimeToDirDebug
-> Task :expo-dom-webview:mergeDebugJavaResource
-> Task :expo-dom-webview:syncDebugLibJars
-> Task :expo-dom-webview:bundleDebugAar
-> Task :expo-dom-webview:assembleDebug
-
-> Task :expo-modules-core:buildCMakeDebug[x86_64]
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/cpp/installers/MainRuntimeInstaller.cpp:66:43: warning: 'RuntimeSchedulerCallInvoker' is deprecated: Use ReactInstance::createJSCallInvoker(), which shares the instance's buffered runtime executor so async calls are ordered against callable module calls [-Wdeprecated-declarations]
-C/C++:    66 |     callInvoker = std::make_shared<react::RuntimeSchedulerCallInvoker>(runtimeScheduler);
-C/C++:       |                                           ^
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/react/renderer/runtimescheduler/RuntimeSchedulerCallInvoker.h:22:9: note: 'RuntimeSchedulerCallInvoker' has been explicitly marked deprecated here
-C/C++:    22 | class [[deprecated(
-C/C++:       |         ^
-C/C++: 1 warning generated.
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/expo-modules-core/android/src/main/cpp/fabric/ExpoComponentDescriptorFactory.cpp:18:5: warning: 'RawPropsParser' is deprecated [-Wdeprecated-declarations]
-C/C++:    18 |     react::RawPropsParser(/*useRawPropsJsiValue=*/true)
-C/C++:       |     ^
-C/C++: ~/Documents/GitHub/expo-document-viewer/example/node_modules/react-native/ReactCommon/react/renderer/core/RawPropsParser.h:31:5: note: 'RawPropsParser' has been explicitly marked deprecated here
-C/C++:    31 |   [[deprecated]] explicit RawPropsParser(bool /* ignored */) : RawPropsParser() {}
-C/C++:       |     ^
-C/C++: 1 warning generated.
-
-> Task :expo-modules-core:mergeDebugJniLibFolders
-> Task :expo-modules-core:checkDebugAarMetadata
-> Task :expo-modules-core:extractDebugAnnotations
-> Task :expo-modules-core:extractDeepLinksForAarDebug
-> Task :expo-modules-core:mergeDebugGeneratedProguardFiles
-> Task :expo-modules-core:mergeDebugConsumerProguardFiles
-> Task :expo-modules-core:prepareDebugArtProfile
-> Task :expo-modules-core:prepareLintJarForPublish
-> Task :expo-modules-core:mergeDebugJavaResource
-> Task :expo-modules-core:syncDebugLibJars
-> Task :expo-modules-core:mergeDebugNativeLibs
-> Task :expo-modules-core:stripDebugDebugSymbols
-> Task :expo-modules-core:copyDebugJniLibsProjectAndLocalJars
-> Task :expo-modules-core:copyDebugJniLibsProjectOnly
-> Task :expo-modules-core:bundleDebugAar
-> Task :expo-modules-core:assembleDebug
-
-> Task :expo-document-viewer:compileDebugKotlin
-w: file://~/Documents/GitHub/expo-document-viewer/android/src/main/java/expo/modules/documentviewer/engine/AndroidPdfEngine.kt:156:37 The corresponding parameter in the supertype 'OnSelectionChangedListener' is named 'newSelection'. This may cause problems when calling this function with named arguments.
-
-> Task :expo-document-viewer:compileDebugJavaWithJavac NO-SOURCE
-> Task :expo-document-viewer:processDebugJavaRes
-> Task :expo-document-viewer:bundleLibCompileToJarDebug
-> Task :expo-document-viewer:bundleLibRuntimeToDirDebug
-> Task :expo-document-viewer:extractDebugAnnotations
-> Task :expo-document-viewer:mergeDebugGeneratedProguardFiles
-> Task :expo-document-viewer:mergeDebugConsumerProguardFiles
-> Task :expo-document-viewer:mergeDebugJavaResource
-> Task :expo-document-viewer:syncDebugLibJars
-> Task :expo-document-viewer:bundleDebugAar
-> Task :expo-document-viewer:assembleDebug
-The Daemon will expire after the build after running out of JVM Metaspace.
-The project memory settings are likely not configured or are configured to an insufficient value.
-The daemon will restart for the next build, which may increase subsequent build times.
-These settings can be adjusted by setting 'org.gradle.jvmargs' in 'gradle.properties'.
-The currently configured max heap space is '2 GiB' and the configured max metaspace is '512 MiB'.
-For more information on how to set these values, please refer to https://docs.gradle.org/9.4.1/userguide/build_environment.html#sec:configuring_jvm_memory in the Gradle documentation.
-To disable this warning, set 'org.gradle.daemon.performance.disable-logging=true'.
-> Task :app:mergeDebugNativeLibs
-
-> Task :expo:compileDebugKotlin
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/ExpoModulesPackage.kt:34:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:22:8 'class ReactInstanceManager : Any' is deprecated. Deprecated in Java.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:103:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:103:43 'class ReactInstanceManager : Any' is deprecated. Deprecated in Java.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:104:21 'val reactInstanceManager: ReactInstanceManager' is deprecated. Deprecated in Java.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/fetch/ExpoFetchModule.kt:15:8 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/fetch/ExpoFetchModule.kt:33:39 'constructor(reactContext: ReactContext): ForwardingCookieHandler' is deprecated. Use the default constructor.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/fetch/ExpoFetchModule.kt:117:27 'constructor(byteBuffer: ByteBuffer): NativeArrayBuffer' is deprecated. Use ArrayBuffer instead.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/fetch/NativeResponse.kt:45:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file://~/Documents/GitHub/expo-document-viewer/example/node_modules/expo/android/src/main/java/expo/modules/fetch/NativeResponse.kt:47:11 'fun deallocate(): Unit' is deprecated. Use sharedObjectDidRelease() instead.
-
-> Task :expo:compileDebugJavaWithJavac NO-SOURCE
-> Task :expo:bundleLibCompileToJarDebug
-> Task :expo:processDebugJavaRes
-> Task :expo:extractDebugAnnotations
-> Task :expo:bundleLibRuntimeToDirDebug
-> Task :expo:mergeDebugGeneratedProguardFiles
-> Task :app:stripDebugDebugSymbols
-> Task :expo:mergeDebugConsumerProguardFiles
-> Task :expo:mergeDebugJavaResource
-> Task :expo:syncDebugLibJars
-> Task :expo:bundleDebugAar
-> Task :expo:assembleDebug
-> Task :app:mergeLibDexDebug
+> Task :expo-modules-core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :expo-modules-core:mergeDebugNativeLibs UP-TO-DATE
+> Task :expo-modules-core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :expo-modules-core:checkDebugAarMetadata UP-TO-DATE
+> Task :expo-modules-core:stripDebugDebugSymbols UP-TO-DATE
+> Task :expo-modules-core:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :expo-modules-core:extractDebugAnnotations UP-TO-DATE
+> Task :expo-modules-core:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :expo-modules-core:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :expo-modules-core:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :expo-modules-core:prepareDebugArtProfile UP-TO-DATE
+> Task :expo-modules-core:prepareLintJarForPublish UP-TO-DATE
+> Task :expo-modules-core:mergeDebugJavaResource UP-TO-DATE
+> Task :expo-modules-core:syncDebugLibJars UP-TO-DATE
+> Task :expo-modules-core:bundleDebugAar UP-TO-DATE
+> Task :expo-modules-core:assembleDebug UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:compressDebugAssets
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:expoDebugOverrideMaxSdkConflicts UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:configureCMakeDebug[armeabi-v7a]
+> Task :app:buildCMakeDebug[armeabi-v7a]
+> Task :app:configureCMakeDebug[x86]
+> Task :app:buildCMakeDebug[x86]
+> Task :app:configureCMakeDebug[x86_64]
+> Task :app:buildCMakeDebug[x86_64]
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
 
 > Task :app:compileDebugKotlin
 w: file://~/Documents/GitHub/expo-document-viewer/example/android/app/src/main/java/com/edv/example/MainActivity.kt:36:20 'constructor(activity: ReactActivity, mainComponentName: String, fabricEnabled: Boolean): DefaultReactActivityDelegate' is deprecated. Creating DefaultReactActivityDelegate with flags is deprecated.
 
-> Task :app:compileDebugJavaWithJavac
-> Task :app:processDebugJavaRes
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
 > Task :app:dexBuilderDebug
 > Task :app:mergeProjectDexDebug
-> Task :app:mergeDebugJavaResource
 > Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
 > Task :app:assembleDebug
 
 [Incubating] Problems report is available at: file://~/Documents/GitHub/expo-document-viewer/example/android/build/reports/problems/problems-report.html
@@ -606,7 +434,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 38s
-272 actionable tasks: 272 executed
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
+BUILD SUCCESSFUL in 28s
+272 actionable tasks: 33 executed, 239 up-to-date

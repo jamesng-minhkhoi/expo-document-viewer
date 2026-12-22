@@ -1,0 +1,271 @@
+{
+  "chrome": {
+    "scenario": "chrome",
+    "platform": "android",
+    "width": 411.42857142857144,
+    "height": 914.2857142857143,
+    "events": [
+      {
+        "type": "onScaleChange",
+        "scale": 1
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 1.7647058963775635
+      },
+      {
+        "type": "action",
+        "name": "ready"
+      },
+      {
+        "type": "onPageChange",
+        "page": 0,
+        "pageCount": 50
+      },
+      {
+        "type": "onScrollIntent",
+        "direction": "down",
+        "atTop": false,
+        "atEnd": false
+      },
+      {
+        "type": "step",
+        "n": 0,
+        "chrome": "hidden"
+      },
+      {
+        "type": "onPageChange",
+        "page": 1,
+        "pageCount": 50
+      },
+      {
+        "type": "step",
+        "n": 1,
+        "chrome": "hidden"
+      },
+      {
+        "type": "onScrollIntent",
+        "direction": "up",
+        "atTop": false,
+        "atEnd": false
+      },
+      {
+        "type": "step",
+        "n": 2,
+        "chrome": "shown"
+      },
+      {
+        "type": "onTap",
+        "x": 246.85714721679688,
+        "y": 428.952392578125
+      },
+      {
+        "type": "step",
+        "n": 3,
+        "chrome": "hidden"
+      },
+      {
+        "type": "onPageChange",
+        "page": 20,
+        "pageCount": 50
+      },
+      {
+        "type": "step",
+        "n": 4,
+        "chrome": "hidden"
+      },
+      {
+        "type": "onScrollIntent",
+        "direction": "down",
+        "atTop": false,
+        "atEnd": false
+      },
+      {
+        "type": "step",
+        "n": 5,
+        "chrome": "hidden"
+      },
+      {
+        "type": "onPageChange",
+        "page": 47,
+        "pageCount": 50
+      },
+      {
+        "type": "onScrollIntent",
+        "direction": "down",
+        "atTop": false,
+        "atEnd": true
+      },
+      {
+        "type": "onPageChange",
+        "page": 48,
+        "pageCount": 50
+      },
+      {
+        "type": "step",
+        "n": 6,
+        "chrome": "shown"
+      },
+      {
+        "type": "onPageChange",
+        "page": 2,
+        "pageCount": 50
+      },
+      {
+        "type": "onScrollIntent",
+        "direction": "up",
+        "atTop": false,
+        "atEnd": false
+      },
+      {
+        "type": "onPageChange",
+        "page": 1,
+        "pageCount": 50
+      },
+      {
+        "type": "onPageChange",
+        "page": 0,
+        "pageCount": 50
+      },
+      {
+        "type": "onScrollIntent",
+        "direction": "up",
+        "atTop": true,
+        "atEnd": false
+      },
+      {
+        "type": "step",
+        "n": 7,
+        "chrome": "shown"
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 1.7959787845611572
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 1.8806191682815552
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.0231411457061768
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.2098894119262695
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.41422963142395
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.6470589637756348
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.8798880577087402
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 3.084228038787842
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 3.2709765434265137
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 3.4134984016418457
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 3.498138904571533
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 3.529411792755127
+      },
+      {
+        "type": "step",
+        "n": 8,
+        "chrome": "shown"
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 3.498138904571533
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 3.4134984016418457
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 3.2709765434265137
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 3.084228277206421
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.8798880577087402
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.2098894119262695
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 1.8806191682815552
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 1.7647058963775635
+      },
+      {
+        "type": "step",
+        "n": 9,
+        "chrome": "shown"
+      }
+    ]
+  },
+  "chrome-links": {
+    "scenario": "chrome-links",
+    "platform": "android",
+    "width": 411.42857142857144,
+    "height": 914.2857142857143,
+    "events": [
+      {
+        "type": "onScaleChange",
+        "scale": 1
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 1.7647058963775635
+      },
+      {
+        "type": "action",
+        "name": "ready"
+      },
+      {
+        "type": "onPageChange",
+        "page": 0,
+        "pageCount": 5
+      },
+      {
+        "type": "onLinkPress",
+        "url": "https://example.com/edv-test"
+      },
+      {
+        "type": "onPageChange",
+        "page": 2,
+        "pageCount": 5
+      },
+      {
+        "type": "onLinkPress",
+        "page": 3
+      }
+    ]
+  }
+}

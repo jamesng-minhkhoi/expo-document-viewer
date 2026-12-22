@@ -8,6 +8,6 @@ $ npx jest --json --outputFile ~/Documents/GitHub/expo-document-viewer/evidence/
 Test Suites: 2 passed, 2 total
 Tests:       11 passed, 11 total
 Snapshots:   0 total
-Time:        1.071 s
+Time:        0.307 s, estimated 1 s
 Ran all test suites.
 Test results written to: evidence/G-TS/jest-raw.json

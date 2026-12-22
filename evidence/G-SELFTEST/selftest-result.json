@@ -81,6 +81,106 @@
       "passed": true
     },
     {
+      "name": "baseline-valid-chrome-passes",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "PASS"
+      ],
+      "actual": "PASS",
+      "detail": "one intent per change of direction, edges reported once, goToPage silent, onTap only for single taps off links",
+      "passed": true
+    },
+    {
+      "name": "chrome-intent-repeats",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "swipe-down-again: expected scroll intents [], got [{\"type\":\"onScrollIntent\",\"direction\":\"down\",\"atTop\":false,\"atEnd\":false}]",
+      "passed": true
+    },
+    {
+      "name": "chrome-goto-counts-as-scrolling",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "goto: expected scroll intents [], got [{\"type\":\"onPageChange\",\"page\":20},{\"type\":\"onScrollIntent\",\"direction\":\"down\",\"atTop\":false,\"atEnd\":false}]",
+      "passed": true
+    },
+    {
+      "name": "chrome-double-tap-also-taps",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "double-tap: expected 0 onTap, got [{\"type\":\"onTap\",\"x\":240,\"y\":420}]",
+      "passed": true
+    },
+    {
+      "name": "chrome-double-tap-did-not-zoom",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "double taps should zoom in and back out, ended at scales undefined and 1",
+      "passed": true
+    },
+    {
+      "name": "chrome-double-tap-zoom-snaps-back",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "double taps should zoom in and back out, ended at scales 1 and 1",
+      "passed": true
+    },
+    {
+      "name": "chrome-swipe-also-taps",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "swipe-up: expected 0 onTap, got [{\"type\":\"onScrollIntent\",\"direction\":\"up\",\"atTop\":false,\"atEnd\":false},{\"type\":\"onTap\",\"x\":240,\"y\":420}]",
+      "passed": true
+    },
+    {
+      "name": "chrome-end-not-reported",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "reaching the end did not report atEnd: [{\"type\":\"onScrollIntent\",\"direction\":\"down\",\"atTop\":false,\"atEnd\":false}]",
+      "passed": true
+    },
+    {
+      "name": "chrome-end-bounce-reports-up",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "reaching the end did not report atEnd: [{\"type\":\"onScrollIntent\",\"direction\":\"down\",\"atTop\":false,\"atEnd\":false},{\"type\":\"onScrollIntent\",\"direction\":\"down\",\"atTop\":false,\"atEnd\":true},{\"type\":\"onScrollIntent\",\"direction\":\"up\",\"atTop\":false,\"atEnd\":false}]",
+      "passed": true
+    },
+    {
+      "name": "chrome-link-also-taps",
+      "gateId": "G-IOS-CHROME",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "a tap on a link also reported onTap",
+      "passed": true
+    },
+    {
       "name": "tampered-sha256-hash",
       "gateId": "G-IOS-OPEN",
       "expected": [
@@ -222,6 +322,6 @@
       "passed": true
     }
   ],
-  "passedCount": 22,
-  "totalCount": 22
+  "passedCount": 32,
+  "totalCount": 32
 }

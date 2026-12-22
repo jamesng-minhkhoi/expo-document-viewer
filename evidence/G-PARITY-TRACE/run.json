@@ -1,19 +1,19 @@
 {
   "command": "node scripts/run-parity.mjs",
   "cwd": "~/Documents/GitHub/expo-document-viewer",
-  "startedAt": "2026-12-21T21:11:03.602Z",
-  "endedAt": "2026-12-21T21:11:03.604Z",
+  "startedAt": "2026-12-22T10:55:28.543Z",
+  "endedAt": "2026-12-22T10:55:28.546Z",
   "exitCode": 0,
-  "gitSha": "c873ba4756b33ae0bd1ae92e10c9c56ceeacd4bc",
+  "gitSha": "d74a800bc5c25a37978601120ae508ca244c531b",
   "sourceTree": {
     "trees": {
-      "src": "c43ac5a6b4e06e3c82d88e02e4382f56f43cbbd2",
-      "ios": "f95f9dc54f060fbff2db5458529b15f23fa41406",
-      "android": "733cde2e97c74e5bdf931cee9571f43d7f12e928",
+      "src": "631dc95c4ecb01f61eec90da8dc4cd90b3a6141f",
+      "ios": "f1a6b5f2ed4cc03c6b0e1ca834434a68d1952be0",
+      "android": "e29b7807d594b85753ee63b54b86593233c38980",
       "plugin": "357ddf3ca3934ca51bf393cad9d4fb3922d77109",
-      "example": "601fdf992c0ae1d21131d4dd7b9ccf5945f44476",
+      "example": "6751ca03f5db50f73602940134094345eab68d77",
       "conformance/fixtures": "7bc6a46c8e5f9cd9341609ed4704fa27a7b20362",
-      "package.json": "4b216bdda3e4a7f53556d0d95ceb30af249fb0a4"
+      "package.json": "d59bd4d1a5fd9eea8fe9962e8ce6cf8e6f637821"
     },
     "dirty": false
   },
