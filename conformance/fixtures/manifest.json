@@ -122,6 +122,102 @@
       "file": "zero-byte.pdf",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "broken.docx",
+      "bytes": 6000,
+      "sha256": "2b30768b8d246ebd12e6db3691d0095f181570f95ab958a0ff9cb8375f45b593",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "clear.png",
+      "bytes": 2633,
+      "sha256": "e459b39617f74787df0c7cee82ceb222be79e4c0d42bbc1f0da9a8e0e773a0a4",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "letter.rtf",
+      "bytes": 1640,
+      "sha256": "2debbc8255700bb74fc854831f74df8aed7ddefccaf4dd72e4ac2c9900eb0f31",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "moving.gif",
+      "bytes": 907,
+      "sha256": "e75183ec475781279845ddbdf1e81d539feaa5e90832286aa58ead4e78d3e2d1",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "notes-1252.txt",
+      "bytes": 56,
+      "sha256": "72e9c234fc25560b8ab6e35f48fc49ec2efdd97ce3f2cd7688e0e2a892dd2c34",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "notes-utf16.txt",
+      "bytes": 3722,
+      "sha256": "1fc3a00e3b302b96d25527056358a51382e6c3a30b0eda7b1de231e9c1699a43",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "notes.txt",
+      "bytes": 1707,
+      "sha256": "b309256fd03e8f96298edcb66ed1a31901e93f811e3cfa660051d939c894cd1e",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "old-word.doc",
+      "bytes": 19456,
+      "sha256": "59fdaf91244c6268d52c7bbfca0b6a80162653289768ed7b4c362b342e3f75a8",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "photo-rotated.jpg",
+      "bytes": 12391,
+      "sha256": "0d01d2f59f665b03b233dc82a765de977771a3e0c96132f0efde7b504a80ef20",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "photo.heic",
+      "bytes": 1094,
+      "sha256": "7c3c4845d0fcf0e918ee2ea311149c5b8b2c8190de3c4d9f336bf02fe4d37088",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "photo.webp",
+      "bytes": 1524,
+      "sha256": "629a7ca3953c86fb9cbb7a748b698a915ae0221954898388f778c7bcd55a7583",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "report.docx",
+      "bytes": 37877,
+      "sha256": "ad970129427a46493ad1490973faae850812c41fb8ec78c00ab0a9bd00252dc5",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "sheet.xlsx",
+      "bytes": 6568,
+      "sha256": "80e1199d1aa552c175d26168ede29a6a21bf792fb5a7b792e418cfbd11062c41",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "slides.pptx",
+      "bytes": 28104,
+      "sha256": "fd5213fe15818cf599089b7d889890adc2b7baa1aed079eb2388e6198c90083b",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "table.csv",
+      "bytes": 171,
+      "sha256": "948b0c4a96f0c7dcfffe8580a554a75f1ca6df93789ffdb3732815c07a878cbd",
+      "generator": "conformance/fixtures/generate-formats.py"
+    },
+    {
+      "file": "unknown.bin",
+      "bytes": 2048,
+      "sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08",
+      "generator": "conformance/fixtures/generate-formats.py"
     }
   ]
 }

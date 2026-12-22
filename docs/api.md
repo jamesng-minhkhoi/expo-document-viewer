@@ -6,7 +6,7 @@ The exact types are in [`src/types.ts`](../src/types.ts).
 
 | Prop | Type | Notes |
 |---|---|---|
-| `source` | `{ uri: string }` | A local `file://` URI. Downloading is your job. |
+| `source` | `{ uri: string }` | A local `file://` URI, in any of the [formats](#file-formats) below. Downloading is your job. |
 | `initialPage` | `number` | Zero-based. |
 | `contentInsets` | `{ top, bottom, left, right }` | Let pages scroll under or clear of your own header and bar. |
 | `minScale`, `maxScale` | `number` | Zoom limits. |
@@ -18,8 +18,8 @@ The exact types are in [`src/types.ts`](../src/types.ts).
 
 | Event | Payload | When |
 |---|---|---|
-| `onLoad` | `{ pageCount, hasTextLayer, hasOutline, isForm }` | The document opened. `hasTextLayer: false` means a scan: show "no searchable text". |
-| `onFirstPageRendered` | `{ ms }` | Milliseconds from open to first painted page. |
+| `onLoad` | `{ format, truncated, pageCount, hasTextLayer, hasOutline, isForm }` | The document opened. `format` is `'pdf'`, `'image'`, `'gif'`, `'text'`, `'csv'`, `'rtf'`, `'docx'` or `'xlsx'`. `truncated: true` means only the first part is shown: say so and offer the original. `hasTextLayer: false` means a scan or photo: show "no searchable text". |
+| `onFirstPageRendered` | `{ ms }` | Milliseconds from open to first painted page, conversion included. |
 | `onPageChange` | `{ page, pageCount }` | Zero-based page. |
 | `onScaleChange` | `{ scale }` | Zoom changed. |
 | `onPasswordRequired` | none | Fires before any page is shown. Call `unlock(password)`. |
@@ -87,6 +87,25 @@ function Reader({ uri }: { uri: string }) {
 |---|---|
 | `getDocumentInfo(uri, password?)` | `{ pageCount, pageSizes, hasTextLayer }` |
 | `getThumbnail(uri, page, width, password?)` | `{ uri, width, height }`: a JPEG in the module's cache folder. |
+| `clearConvertedFiles()` | Deletes the PDF copies made from other formats. Call it when someone signs out. |
+
+## File formats
+
+The content decides the format, not the file name. The one exception is CSV, which looks like any other text, so it needs a `.csv` or `.tsv` name.
+
+| Format | Kept | Not kept |
+|---|---|---|
+| JPEG, PNG, HEIC, WebP | The picture, upright. Above 12 megapixels it is scaled down | Transparency becomes white |
+| GIF | Animation, zoom | No search or text |
+| Plain text | UTF-8, UTF-16 and Windows-1252 | The end of a file over 2 MB (`truncated`) |
+| CSV, TSV | Columns; the separator is detected | Rows after 50,000 cells (`truncated`) |
+| RTF | Text styles, alignment, tables, PNG and JPEG pictures | Headers and footers, footnotes, other picture types |
+| Word `.docx` | Text styles, headings, lists, tables, pictures, links, page size and breaks | Headers and footers, text boxes, charts, exact line breaks; fonts the phone lacks are replaced |
+| Excel `.xlsx` | Every visible sheet, number and date formats, colors, merged cells, column widths | Charts, pictures; formulas show their last saved value |
+
+- The first open of these files takes longer, because the phone lays the pages out. The copy is kept in the cache folder (100 MB at most, oldest deleted first), so the next open is quick.
+- PowerPoint, TIFF, old `.doc` and `.xls`, and password-protected Office files report `UNSUPPORTED_FORMAT`. A damaged Word or Excel file reports `CORRUPT`.
+- Files are laid out with scripts off and no network access.
 
 ## Error codes
 

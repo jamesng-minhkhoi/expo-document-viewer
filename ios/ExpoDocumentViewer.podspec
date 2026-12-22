@@ -18,7 +18,8 @@ Pod::Spec.new do |s|
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'
-  s.frameworks = 'PDFKit', 'UIKit', 'CoreGraphics', 'QuartzCore'
+  s.frameworks = 'PDFKit', 'UIKit', 'CoreGraphics', 'QuartzCore', 'ImageIO', 'WebKit'
+  s.libraries = 'compression'
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',

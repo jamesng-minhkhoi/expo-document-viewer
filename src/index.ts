@@ -1,9 +1,10 @@
 export { DocumentView } from './DocumentView';
-export { getDocumentInfo, getThumbnail } from './ExpoDocumentViewerModule';
+export { clearConvertedFiles, getDocumentInfo, getThumbnail } from './ExpoDocumentViewerModule';
 export { OpenEventGate, normalizeErrorCode, stripOpenId } from './eventFilter';
 export {
   VIEWER_ERROR_CODES,
   ViewerError,
+  type DocumentFormat,
   type DocumentInfo,
   type DocumentViewHandle,
   type DocumentViewProps,

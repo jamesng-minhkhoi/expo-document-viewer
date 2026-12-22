@@ -6,6 +6,7 @@ import path from 'node:path';
 
 import { encodePng } from './lib/png.mjs';
 import { writeRunMeta } from './lib/run-meta.mjs';
+import { EXPECTED, GIF_SHOTS, SHOTS } from './lib/formats.mjs';
 import { sourceTree } from './lib/sourcetree.mjs';
 
 const ROOT = process.cwd();
@@ -103,6 +104,19 @@ function validChromeTrace(overrides = {}, links = []) {
   };
 }
 
+/** What a correct module reports and draws for scripts/lib/formats.mjs. */
+const validFormatsTrace = () => ({
+  cases: Object.fromEntries(Object.entries(EXPECTED).map(([name, w]) => [name, w.error
+    ? { error: w.error, thumbnail: w.error }
+    : { load: { format: w.format, truncated: false, pageCount: w.pages[0], hasTextLayer: w.matches > 0 }, count: w.matches, info: { pageCount: w.pages[0] }, thumbnail: { width: 200, height: 260 }, firstPageMs: 5 }])),
+});
+const CORNERS = [[255, 0, 0], [0, 160, 0], [0, 0, 255], [255, 220, 0]];
+/** Four colored corners in the order: top left, top right, bottom left, bottom right. */
+const cornersShot = (order = [0, 1, 2, 3]) =>
+  makePng(402, 874, (x, y) => (y > 200 && y < 700 && (y < 320 || y > 580) && (x < 100 || x > 300) ? CORNERS[order[(y > 580 ? 2 : 0) + (x > 300 ? 1 : 0)]] : [255, 255, 255]));
+const tableShot = () => makePng(402, 874, (x, y) => (x > 40 && x < 300 && y > 300 && y < 320 ? [0, 0, 0] : [255, 255, 255]));
+const flatShot = (color) => makePng(402, 874, (x, y) => (y > 300 && y < 500 ? color : [255, 255, 255]));
+
 function seedValidBaseline(evDir) {
   const cleanTree = { ...sourceTree(ROOT), dirty: false };
   const baseRun = (exitCode = 0, overrides = {}) => ({
@@ -181,6 +195,15 @@ function seedValidBaseline(evDir) {
   );
 
   // G-IOS-CHROME valid baseline
+  const formatsDir = path.join(evDir, 'G-IOS-FORMATS');
+  fs.mkdirSync(formatsDir, { recursive: true });
+  fs.writeFileSync(path.join(formatsDir, 'run.json'), JSON.stringify(baseRun(0)));
+  fs.writeFileSync(path.join(formatsDir, 'output.log'), 'ok\n');
+  fs.writeFileSync(path.join(formatsDir, 'crash-check.json'), JSON.stringify({ processAlive: true, newCrashReports: 0 }));
+  fs.writeFileSync(path.join(formatsDir, 'trace.json'), JSON.stringify(validFormatsTrace()));
+  SHOTS.forEach((name, i) => fs.writeFileSync(path.join(formatsDir, `${name}.png`), i < 2 ? cornersShot() : tableShot()));
+  for (let i = 0; i < GIF_SHOTS; i++) fs.writeFileSync(path.join(formatsDir, `moving-gif-${i}.png`), flatShot(i % 2 ? [255, 0, 0] : [0, 0, 255]));
+
   const chromeDir = path.join(evDir, 'G-IOS-CHROME');
   fs.mkdirSync(chromeDir, { recursive: true });
   fs.writeFileSync(path.join(chromeDir, 'run.json'), JSON.stringify(baseRun(0)));
@@ -336,6 +359,49 @@ for (const [name, overrides, links] of [
     writeManifest(tmp);
   });
 }
+
+{
+  const out = withTemp((tmp) => runVerify(tmp, 'G-IOS-FORMATS'));
+  cases.push({
+    name: 'baseline-valid-formats-passes',
+    gateId: 'G-IOS-FORMATS',
+    expected: ['PASS'],
+    actual: out.result.status,
+    detail: out.result.detail,
+    passed: out.result.status === 'PASS' && out.exitCode === 0,
+  });
+}
+for (const [name, change] of [
+  ['formats-word-search-finds-nothing', (c) => { c['report.docx'].count = 0; }],
+  ['formats-old-word-pretends-to-open', (c) => { c['old-word.doc'] = c['report.docx']; }],
+  ['formats-broken-file-wrong-error', (c) => { c['broken.docx'].error = 'INTERNAL'; }],
+  ['formats-heic-missing', (c) => { delete c['photo.heic']; }],
+  ['formats-wrong-format-name', (c) => { c['table.csv'].load.format = 'text'; }],
+  ['formats-text-was-cut', (c) => { c['notes.txt'].load.truncated = true; }],
+  ['formats-no-thumbnail', (c) => { c['sheet.xlsx'].thumbnail = 'INTERNAL'; }],
+]) {
+  check(name, 'G-IOS-FORMATS', ['FAIL'], (tmp) => {
+    const trace = validFormatsTrace();
+    change(trace.cases);
+    fs.writeFileSync(path.join(tmp, 'G-IOS-FORMATS/trace.json'), JSON.stringify(trace));
+    writeManifest(tmp);
+  });
+}
+for (const [name, file, png] of [
+  ['formats-photo-turned', 'photo-rotated-jpg.png', () => cornersShot([2, 0, 3, 1])],
+  ['formats-photo-mirrored', 'clear-png.png', () => cornersShot([1, 0, 3, 2])],
+  ['formats-table-without-lines', 'table-csv.png', () => flatShot([0, 0, 0])],
+  ['formats-word-page-blank', 'report-docx.png', () => flatShot([250, 250, 250])],
+]) {
+  check(name, 'G-IOS-FORMATS', ['FAIL'], (tmp) => {
+    fs.writeFileSync(path.join(tmp, 'G-IOS-FORMATS', file), png());
+    writeManifest(tmp);
+  });
+}
+check('formats-gif-stands-still', 'G-IOS-FORMATS', ['FAIL'], (tmp) => {
+  for (let i = 0; i < GIF_SHOTS; i++) fs.writeFileSync(path.join(tmp, `G-IOS-FORMATS/moving-gif-${i}.png`), flatShot([255, 0, 0]));
+  writeManifest(tmp);
+});
 
 // 1. Wrong hash in manifest
 check('tampered-sha256-hash', 'G-IOS-OPEN', ['FAIL'], (tmp) => {

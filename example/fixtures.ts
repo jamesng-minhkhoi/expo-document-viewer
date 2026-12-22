@@ -13,6 +13,22 @@ const FIXTURE_MODULES: Record<string, number> = {
   'corrupt.pdf': require('./assets/fixtures/corrupt.pdf'),
   'zero-byte.pdf': require('./assets/fixtures/zero-byte.pdf'),
   'not-a-pdf.pdf': require('./assets/fixtures/not-a-pdf.pdf'),
+  'photo-rotated.jpg': require('./assets/fixtures/photo-rotated.jpg'),
+  'clear.png': require('./assets/fixtures/clear.png'),
+  'photo.heic': require('./assets/fixtures/photo.heic'),
+  'photo.webp': require('./assets/fixtures/photo.webp'),
+  'moving.gif': require('./assets/fixtures/moving.gif'),
+  'notes.txt': require('./assets/fixtures/notes.txt'),
+  'notes-utf16.txt': require('./assets/fixtures/notes-utf16.txt'),
+  'notes-1252.txt': require('./assets/fixtures/notes-1252.txt'),
+  'table.csv': require('./assets/fixtures/table.csv'),
+  'letter.rtf': require('./assets/fixtures/letter.rtf'),
+  'report.docx': require('./assets/fixtures/report.docx'),
+  'sheet.xlsx': require('./assets/fixtures/sheet.xlsx'),
+  'old-word.doc': require('./assets/fixtures/old-word.doc'),
+  'slides.pptx': require('./assets/fixtures/slides.pptx'),
+  'broken.docx': require('./assets/fixtures/broken.docx'),
+  'unknown.bin': require('./assets/fixtures/unknown.bin'),
 };
 
 export const RESULTS_DIR = `${FileSystem.documentDirectory}edv-results/`;

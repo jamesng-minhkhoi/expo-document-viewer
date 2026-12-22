@@ -2131,7 +2131,7 @@ SPEC CHECKSUMS:
   EXConstants: aeda76f4be923fc719522ae162dd0b8c6483f9cc
   Expo: 54c4c24f61d55890a2d309c0e613ce807608673e
   ExpoAsset: eda9e4844b55b78d4e71a0e2de767a038f3a0806
-  ExpoDocumentViewer: a3d814b89f70219c9599bf9ed3dd25db76b4db07
+  ExpoDocumentViewer: db3dd0fd623de98152cd621a3cc16ace61962e69
   ExpoDomWebView: b2a6d681b9d34c23b1f584321386ca8da1d36afb
   ExpoFileSystem: feac76dac29caf748a085e5a2c2e461ceb9a5daa
   ExpoFont: daea737a2e3742f9a946f2884518e70dd37011f3

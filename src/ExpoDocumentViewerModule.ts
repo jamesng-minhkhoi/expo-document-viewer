@@ -1,5 +1,6 @@
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
+import { preparePdf, type NativeConverter, type PreparedDocument } from './convert';
 import { normalizeErrorCode } from './eventFilter';
 import {
   ViewerError,
@@ -7,7 +8,8 @@ import {
   type ThumbnailResult,
 } from './types';
 
-interface NativeExpoDocumentViewerModule {
+interface NativeExpoDocumentViewerModule extends NativeConverter {
+  clearConvertedFiles(): Promise<void>;
   getDocumentInfo(uri: string, password?: string | null): Promise<DocumentInfo>;
   getThumbnail(
     uri: string,
@@ -56,6 +58,39 @@ function wrapNativeError(err: unknown): ViewerError {
   return new ViewerError(code, message);
 }
 
+/** Runs `read` on the file, and on a converted copy when the file turns out not to be a PDF. */
+async function onPdf<T>(uri: string, read: (native: NativeExpoDocumentViewerModule, pdfUri: string) => Promise<T>): Promise<T> {
+  try {
+    const native = getNativeModule();
+    try {
+      return await read(native, uri);
+    } catch (err) {
+      if (wrapNativeError(err).code !== 'NOT_A_PDF') throw err;
+      return await read(native, (await preparePdf(native, uri)).uri);
+    }
+  } catch (err) {
+    throw wrapNativeError(err);
+  }
+}
+
+/** @internal */
+export async function prepareDocument(uri: string): Promise<PreparedDocument> {
+  try {
+    return await preparePdf(getNativeModule(), uri);
+  } catch (err) {
+    throw wrapNativeError(err);
+  }
+}
+
+/** Deletes the PDF copies made from other file types. Call it when someone signs out. */
+export async function clearConvertedFiles(): Promise<void> {
+  try {
+    await getNativeModule().clearConvertedFiles();
+  } catch (err) {
+    throw wrapNativeError(err);
+  }
+}
+
 export async function getDocumentInfo(
   uri: string,
   password?: string
@@ -63,11 +98,7 @@ export async function getDocumentInfo(
   if (!uri || typeof uri !== 'string') {
     throw new ViewerError('FILE_NOT_FOUND', 'A local file:// URI is required.');
   }
-  try {
-    return await getNativeModule().getDocumentInfo(uri, password ?? null);
-  } catch (err) {
-    throw wrapNativeError(err);
-  }
+  return onPdf(uri, (native, pdfUri) => native.getDocumentInfo(pdfUri, password ?? null));
 }
 
 export async function getThumbnail(
@@ -85,9 +116,5 @@ export async function getThumbnail(
   if (!Number.isFinite(width) || width <= 0) {
     throw new ViewerError('INTERNAL', 'Thumbnail width must be a positive number.');
   }
-  try {
-    return await getNativeModule().getThumbnail(uri, page, Math.round(width), password ?? null);
-  } catch (err) {
-    throw wrapNativeError(err);
-  }
+  return onPdf(uri, (native, pdfUri) => native.getThumbnail(pdfUri, page, Math.round(width), password ?? null));
 }

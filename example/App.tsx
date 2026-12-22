@@ -26,6 +26,7 @@ import {
   type TapEvent,
   type ViewerErrorEvent,
 } from 'expo-document-viewer';
+import { FORMAT_FILES, FormatsScenario, OneFormatScenario, slug } from './FormatsScenario';
 import { copyThumbnailResult, ensureFixtures, writeResultJson } from './fixtures';
 
 type ScenarioName =
@@ -50,7 +51,9 @@ type ScenarioName =
   | 'viewport-match-same-page'
   | 'viewport-goto'
   | 'chrome'
-  | 'chrome-links';
+  | 'chrome-links'
+  | 'formats'
+  | `format-${string}`;
 
 type TraceEvent =
   | ({ type: 'onLoad' } & LoadEvent)
@@ -100,6 +103,8 @@ function parseScenarioFromUrl(url: string | null): ScenarioName | null {
     'viewport-goto',
     'chrome',
     'chrome-links',
+    'formats',
+    ...FORMAT_FILES.map((f) => `format-${slug(f)}` as const),
   ];
   return valid.includes(name) ? name : 'home';
 }
@@ -194,6 +199,8 @@ export default function App() {
       {scenario === 'viewport-goto' && <ViewportScenario uri={fixtures['fifty-pages.pdf']} name="viewport-goto" />}
       {scenario === 'chrome' && <ChromeScenario uri={fixtures['fifty-pages.pdf']} name="chrome" />}
       {scenario === 'chrome-links' && <ChromeScenario uri={fixtures['links-and-outline.pdf']} name="chrome-links" />}
+      {scenario === 'formats' && <FormatsScenario fixtures={fixtures} />}
+      {FORMAT_FILES.filter((f) => scenario === `format-${slug(f)}`).map((f) => <OneFormatScenario key={f} uri={fixtures[f]} name={scenario} />)}
       {scenario === 'selection' && <SelectionScenario uri={fixtures['single-page.pdf']} />}
     </View>
   );

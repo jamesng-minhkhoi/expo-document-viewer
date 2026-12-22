@@ -1,5 +1,7 @@
 package expo.modules.documentviewer
 
+import expo.modules.documentviewer.convert.DocumentConverter
+import expo.modules.documentviewer.convert.PageSetup
 import expo.modules.documentviewer.engine.ErrorMapper
 import expo.modules.documentviewer.engine.PdfMetadataHelper
 import expo.modules.documentviewer.engine.PdfThumbnailService
@@ -14,6 +16,22 @@ import kotlinx.coroutines.launch
 class ExpoDocumentViewerModule : Module() {
   // Lazily created only on first module-level call (spec A11.8, A12.3).
   private val moduleScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+
+  private fun convert(promise: Promise, work: suspend (DocumentConverter) -> Any?) {
+    val ctx = appContext.reactContext
+    if (ctx == null) {
+      promise.reject("ENGINE_UNAVAILABLE", "Android context is not available", null)
+      return
+    }
+    moduleScope.launch {
+      try {
+        promise.resolve(work(DocumentConverter(ctx)))
+      } catch (t: Throwable) {
+        val mapped = ErrorMapper.map(t)
+        promise.reject(mapped.code.wireName, mapped.message, null)
+      }
+    }
+  }
 
   override fun definition() = ModuleDefinition {
     Name("ExpoDocumentViewer")
@@ -51,6 +69,34 @@ class ExpoDocumentViewerModule : Module() {
         }
       }
     }
+
+    // Converting other file types
+
+    AsyncFunction("identify") { uri: String, promise: Promise -> convert(promise) { it.identify(uri) } }
+
+    AsyncFunction("imageToPdf") { uri: String, key: String, promise: Promise -> convert(promise) { it.imageToPdf(uri, key) } }
+
+    AsyncFunction("readText") { uri: String, format: String, promise: Promise -> convert(promise) { it.readText(uri, format) } }
+
+    AsyncFunction("unpack") { uri: String, key: String, promise: Promise ->
+      convert(promise) {
+        try {
+          it.unpack(uri, key)
+        } catch (t: Throwable) {
+          it.removeWorkFolder(key)
+          throw t
+        }
+      }
+    }
+
+    AsyncFunction("htmlToPdf") { html: String, key: String, page: Map<String, Double>, truncated: Boolean, promise: Promise ->
+      val side = { name: String -> page[name] ?: 0.0 }
+      convert(promise) {
+        it.htmlToPdf(html, key, PageSetup(side("width"), side("height"), side("top"), side("right"), side("bottom"), side("left")), truncated)
+      }
+    }
+
+    AsyncFunction("clearConvertedFiles") { promise: Promise -> convert(promise) { it.clear() } }
 
     View(DocumentView::class) {
       Events(
@@ -130,6 +176,16 @@ class ExpoDocumentViewerModule : Module() {
       AsyncFunction("getOutline") { view: DocumentView ->
         view.getOutline()
       }
+    }
+
+    // The first view is the module's default, so this one stays second.
+    View(GifView::class) {
+      Name("GifView")
+      Events("onReady", "onScaleChange", "onTap", "onFail")
+      Prop("sourceUri") { view: GifView, uri: String? -> view.setSourceUri(uri) }
+      Prop("contentInsets") { view: GifView, insets: Map<String, Double>? -> view.setContentInsets(insets) }
+      Prop("maxScale") { view: GifView, scale: Double? -> view.setMaxScale(scale) }
+      Prop("accessibilityLabel") { view: GifView, label: String? -> view.setLabel(label) }
     }
   }
 }

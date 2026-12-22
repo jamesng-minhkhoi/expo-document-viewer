@@ -1,6 +1,8 @@
 import { requireNativeViewManager } from 'expo-modules-core';
-import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
+import { prepareDocument } from './ExpoDocumentViewerModule';
+import type { PreparedDocument } from './convert';
 import { OpenEventGate, normalizeErrorCode } from './eventFilter';
 import type {
   DocumentViewHandle,
@@ -42,7 +44,7 @@ interface NativeDocumentViewProps {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   style?: DocumentViewProps['style'];
-  onLoad?: (e: NativeEvent<LoadEvent>) => void;
+  onLoad?: (e: NativeEvent<Omit<LoadEvent, 'format' | 'truncated'>>) => void;
   onFirstPageRendered?: (e: NativeEvent<FirstPageRenderedEvent>) => void;
   onPageChange?: (e: NativeEvent<PageChangeEvent>) => void;
   onScaleChange?: (e: NativeEvent<ScaleChangeEvent>) => void;
@@ -56,6 +58,19 @@ interface NativeDocumentViewProps {
   ref?: React.Ref<NativeViewRef>;
 }
 
+interface NativeGifViewProps {
+  sourceUri: string;
+  contentInsets?: NativeDocumentViewProps['contentInsets'];
+  maxScale?: number;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  style?: DocumentViewProps['style'];
+  onReady?: (e: { nativeEvent: { uri: string; ms: number } }) => void;
+  onScaleChange?: (e: { nativeEvent: ScaleChangeEvent }) => void;
+  onTap?: (e: { nativeEvent: TapEvent }) => void;
+  onFail?: (e: { nativeEvent: ViewerErrorEvent }) => void;
+}
+
 let cachedNativeView: React.ComponentType<NativeDocumentViewProps> | undefined;
 
 function getNativeDocumentView(): React.ComponentType<NativeDocumentViewProps> {
@@ -66,6 +81,14 @@ function getNativeDocumentView(): React.ComponentType<NativeDocumentViewProps> {
     );
   }
   return cachedNativeView;
+}
+
+let cachedGifView: React.ComponentType<NativeGifViewProps> | undefined;
+
+/** A GIF has to move, so it does not go through the PDF engine. */
+function getNativeGifView(): React.ComponentType<NativeGifViewProps> {
+  cachedGifView ??= requireNativeViewManager<NativeGifViewProps>('ExpoDocumentViewer', 'GifView');
+  return cachedGifView;
 }
 
 export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
@@ -103,12 +126,46 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
       gateRef.current.markSourceChanged();
     }
 
+    // Set once the engine has said the file is not a PDF. Ignored as soon as the source changes.
+    const [converted, setConverted] = useState<(PreparedDocument & { from: string; ms: number }) | null>(null);
+    const ready = converted?.from === source.uri ? converted : null;
+    const format = ready?.format ?? 'pdf';
+    const mountedRef = useRef(true);
+
     useEffect(() => {
-      const gate = gateRef.current;
+      mountedRef.current = true;
       return () => {
-        gate.unmount();
+        mountedRef.current = false;
+        gateRef.current.unmount();
       };
     }, []);
+
+    const onErrorRef = useRef(onError);
+    onErrorRef.current = onError;
+
+    const convert = async (from: string) => {
+      const started = Date.now();
+      const isCurrent = () => mountedRef.current && lastUriRef.current === from;
+      try {
+        const result = await prepareDocument(from);
+        if (isCurrent()) setConverted({ ...result, from, ms: Date.now() - started });
+      } catch (err) {
+        if (isCurrent()) {
+          const { code, message } = err as ViewerErrorEvent;
+          onErrorRef.current?.({ code: normalizeErrorCode(code), message });
+        }
+      }
+    };
+
+    // A GIF has one page and no text: only search needs an answer.
+    const isGifRef = useRef(false);
+    if (isGifRef.current !== (format === 'gif')) {
+      isGifRef.current = format === 'gif';
+      // The PDF view is mounted anew after a GIF, and a new native view counts its opens from 1 again.
+      gateRef.current = new OpenEventGate(1);
+    }
+    const onSearchResultRef = useRef(onSearchResult);
+    onSearchResultRef.current = onSearchResult;
 
     useImperativeHandle(
       ref,
@@ -120,6 +177,10 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
           nativeRef.current?.unlock(password);
         },
         search(query: string, options?: { caseSensitive?: boolean }) {
+          if (isGifRef.current) {
+            onSearchResultRef.current?.({ count: 0, index: -1, done: true });
+            return;
+          }
           nativeRef.current?.search(query, Boolean(options?.caseSensitive));
         },
         nextMatch() {
@@ -147,12 +208,35 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
       []
     );
 
+    if (ready && format === 'gif') {
+      const GifView = getNativeGifView();
+      return (
+        <GifView
+          sourceUri={source.uri}
+          contentInsets={contentInsets}
+          maxScale={maxScale}
+          accessibilityLabel={accessibilityLabel}
+          accessibilityHint={accessibilityHint}
+          style={style}
+          onReady={(e) => {
+            if (e.nativeEvent.uri !== source.uri) return;
+            onLoad?.({ format, truncated: false, pageCount: 1, hasTextLayer: false, hasOutline: false, isForm: false });
+            onFirstPageRendered?.({ ms: ready.ms + e.nativeEvent.ms });
+            onPageChange?.({ page: 0, pageCount: 1 });
+          }}
+          onScaleChange={(e) => onScaleChange?.({ scale: e.nativeEvent.scale })}
+          onTap={(e) => onTap?.({ x: e.nativeEvent.x, y: e.nativeEvent.y })}
+          onFail={(e) => onError?.({ code: normalizeErrorCode(e.nativeEvent.code), message: e.nativeEvent.message })}
+        />
+      );
+    }
+
     const NativeView = getNativeDocumentView();
 
     return (
       <NativeView
         ref={nativeRef}
-        sourceUri={source.uri}
+        sourceUri={ready?.uri ?? source.uri}
         initialPage={initialPage}
         contentInsets={contentInsets}
         minScale={minScale}
@@ -164,6 +248,8 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
         onLoad={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
             onLoad?.({
+              format,
+              truncated: ready?.truncated ?? false,
               pageCount: e.nativeEvent.pageCount,
               hasTextLayer: e.nativeEvent.hasTextLayer,
               hasOutline: e.nativeEvent.hasOutline,
@@ -173,7 +259,7 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
         }}
         onFirstPageRendered={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
-            onFirstPageRendered?.({ ms: e.nativeEvent.ms });
+            onFirstPageRendered?.({ ms: e.nativeEvent.ms + (ready?.ms ?? 0) });
           }
         }}
         onPageChange={(e) => {
@@ -229,6 +315,10 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
         }}
         onError={(e) => {
           if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
+            if (e.nativeEvent.code === 'NOT_A_PDF' && !ready) {
+              convert(source.uri);
+              return;
+            }
             onError?.({
               code: normalizeErrorCode(e.nativeEvent.code),
               message: e.nativeEvent.message,

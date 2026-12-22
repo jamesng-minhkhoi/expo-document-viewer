@@ -34,7 +34,13 @@ export const VIEWER_ERROR_CODES: readonly ViewerErrorCode[] = [
   'INTERNAL',
 ] as const;
 
+/** What the file really is, read from its contents and not from its name. */
+export type DocumentFormat = 'pdf' | 'image' | 'gif' | 'text' | 'csv' | 'rtf' | 'docx' | 'xlsx';
+
 export type LoadEvent = {
+  format: DocumentFormat;
+  /** The file was too long to convert whole, so only the first part is shown. Never true for a PDF or a picture. */
+  truncated: boolean;
   pageCount: number;
   hasTextLayer: boolean;
   hasOutline: boolean;
@@ -90,7 +96,7 @@ export type ViewerErrorEvent = {
 };
 
 export type DocumentViewProps = {
-  /** Local file:// URI to open. */
+  /** Local file:// URI of a PDF, picture, text, CSV, RTF, .docx or .xlsx file. */
   source: { uri: string };
   /** Zero-based initial page index. */
   initialPage?: number;

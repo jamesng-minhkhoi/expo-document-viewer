@@ -2,7 +2,7 @@
 
 # expo-document-viewer
 
-**Native PDF viewing for Expo and React Native. One API for iOS and Android.**
+**PDF, Word, Excel, photos and text files in one native viewer for Expo and React Native. One API for iOS and Android.**
 
 [![CI](https://github.com/jamesng-minhkhoi/expo-document-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/jamesng-minhkhoi/expo-document-viewer/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -16,9 +16,22 @@
 
 ## Why
 
-Showing a PDF in React Native usually means a slow `WebView` (which can't render PDFs on Android at all), a library without search or text selection, or a paid SDK with its own interface.
+Showing a document in React Native usually means a slow `WebView` (which can't render PDFs on Android at all), a library without search or text selection, or a paid SDK with its own interface.
 
 This module uses Apple's and Google's own engines, **PDFKit** and **androidx.pdf**, and lets you draw everything around the page. It has no networking code, so documents stay on the device.
+
+### More than PDF
+
+Give it any of these files. There is nothing to configure and no server.
+
+| File | How it opens |
+|---|---|
+| **PDF** | Straight in the native engine |
+| **Photos**: JPEG, PNG, HEIC, WebP | As a page, turned the right way up |
+| **GIF** | Plays, with zoom |
+| **Word** `.docx` · **Excel** `.xlsx` · **RTF** · **CSV** · **plain text** | Laid out as pages on the phone, so search, text selection and thumbnails work as in a PDF |
+
+The phone writes the pages to a separate PDF copy in the app's cache; your file is never changed. Word and Excel files show their content faithfully, but not pixel for pixel: [what is kept and what is not](docs/api.md#file-formats). Everything except PDF needs version 0.3.0 or later.
 
 <table>
 <tr>
@@ -109,8 +122,8 @@ Pre-alpha. It runs on an iOS simulator and an Android emulator, and has **not be
 
 | | |
 |---|---|
-| **Now** | PDF: open, scroll, zoom, contents, thumbnails, search, links, passwords |
-| **Next** | Word, spreadsheets, slides and images, through a converter you host |
+| **Now** | PDF, Word, Excel, RTF, CSV, text, photos and GIF: open, scroll, zoom, thumbnails, search. PDF also: contents, links, passwords |
+| **Not planned** | PowerPoint, TIFF, old `.doc` and `.xls`, password-protected Office files: you get `UNSUPPORTED_FORMAT` |
 | **Later** | Highlights and notes, form filling, signatures |
 
 ## Contribute

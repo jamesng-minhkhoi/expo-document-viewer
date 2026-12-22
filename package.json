@@ -1,7 +1,7 @@
 {
   "name": "expo-document-viewer",
-  "version": "0.2.0",
-  "description": "One native document viewer for Expo and React Native (PDFKit on iOS, androidx.pdf on Android).",
+  "version": "0.3.0",
+  "description": "PDF, Word, Excel, photos and text files in one native viewer for Expo and React Native (PDFKit on iOS, androidx.pdf on Android).",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "files": [

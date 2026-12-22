@@ -90,3 +90,11 @@ The config plugin wrote `android.compileSdkVersion=36` by default, which is lowe
 - **Android ignores a second tap within 40 ms.** Maestro's real gap between taps is about 100 ms shorter than its `delay` there, so a 120 ms delay sometimes arrives as one single tap. The gate uses 250 ms. A finger is slower than either.
 - **Open, not reproduced: one blank page on Android.** In the gate run for 0.2.0, `G-ANDROID-OPEN` failed once: every event arrived, but the page area was still white in the screenshot. 41 more opens (idle, under CPU load, and after a fresh install) all drew the page, and the recorded evidence is from a re-run of that gate on the same commit. Cause unknown; seen only on the software-rendered emulator.
 - **Android `onFirstPageRendered` can be early.** If `PdfView` has not reported its first content 400 ms after loading, a fallback timer sends the event anyway, so a slow device may get it before the page is drawn.
+
+## 9. Found while adding Word, Excel, photos and text
+
+- **Android stalled on some documents.** The print resolution was 300 dpi, but WebView reads margins in dots and writes them as points, so margins came out four times too large and a Word file with wide margins had no room left for text. At 72 dpi a dot is a point.
+- **Android search found nothing in short text files.** WebView writes each letter as its own object, and PDFium then took a page with a few short lines for vertical writing. An unseen character at the foot of each page settles it. It is drawn last, because Android stops reading a page's text at a character it cannot name.
+- **iOS drew no table lines.** In a joined table, WebKit rounds a border under 1px down to nothing.
+- **Excel words broke across lines in narrow columns**, which hid them from search. Columns now grow to their longest word.
+- **Android gave up on a large workbook** (160,000 cells, cut to 50,000) after 60 seconds, and took 18 seconds for 2 MB of text. Laying out one long table or text block costs far more than twice as much for twice the length. Drawn as blocks of 100 rows or lines, they open in 5.6 and 3.9 seconds on the emulator. Reading a workbook that size still blocks JavaScript for about a second.

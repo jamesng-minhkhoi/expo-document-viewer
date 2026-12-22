@@ -7,6 +7,7 @@ import { getImageDimensions } from './lib/jpeg.mjs';
 import { analyzeRegion, decodePng, imageDiffRatio } from './lib/png.mjs';
 import { normalizeTrace, tracesEqual } from './lib/trace.mjs';
 import { checkChrome } from './lib/chrome.mjs';
+import { GIF_SHOTS, SHOTS, checkFormats } from './lib/formats.mjs';
 import { VIEWPORT_SHOTS, checkViewport } from './lib/viewport.mjs';
 
 const VALID_ERROR_CODES = new Set([
@@ -439,6 +440,25 @@ function makeChromeAssert(gateId) {
   };
 }
 
+function makeFormatsAssert(gateId) {
+  return (ctx) => {
+    const rm = ctx.checkRunMeta(gateId);
+    if (!rm.ok) return { status: rm.status, proof: 'none', detail: rm.reason };
+    if (rm.meta.exitCode !== 0) return { status: 'FAIL', proof: 'interactive', detail: `exitCode=${rm.meta.exitCode}` };
+    const cc = ctx.checkCrash(gateId);
+    if (!cc.ok) return { status: 'FAIL', proof: 'interactive', detail: cc.reason };
+    const files = {};
+    for (const f of ['trace.json', ...SHOTS.map((n) => `${n}.png`), ...Array.from({ length: GIF_SHOTS }, (_, i) => `moving-gif-${i}.png`)]) {
+      const res = ctx.verifyFile(`${gateId}/${f}`);
+      if (!res.ok) return { status: 'FAIL', proof: 'interactive', detail: res.reason };
+      files[f] = res.full;
+    }
+    const reason = checkFormats((f) => files[f], readJson(files['trace.json']));
+    if (reason) return { status: 'FAIL', proof: 'interactive', detail: reason };
+    return { status: 'PASS', proof: 'interactive', detail: 'pictures, GIF, text, CSV, RTF, Word and Excel open, search and give thumbnails; unsupported and broken files report the right error' };
+  };
+}
+
 function makeSearchAssert(gateId) {
   return (ctx) => {
     const rm = ctx.checkRunMeta(gateId);
@@ -618,6 +638,8 @@ const GATES = [
   { id: 'G-ANDROID-VIEWPORT', req: 'R2, R4', shipped: true, assert: makeViewportAssert('G-ANDROID-VIEWPORT') },
   { id: 'G-IOS-CHROME', req: 'R2', shipped: true, assert: makeChromeAssert('G-IOS-CHROME') },
   { id: 'G-ANDROID-CHROME', req: 'R2', shipped: true, assert: makeChromeAssert('G-ANDROID-CHROME') },
+  { id: 'G-IOS-FORMATS', req: 'R1', shipped: true, assert: makeFormatsAssert('G-IOS-FORMATS') },
+  { id: 'G-ANDROID-FORMATS', req: 'R1', shipped: true, assert: makeFormatsAssert('G-ANDROID-FORMATS') },
   { id: 'G-IOS-LINKS', req: 'R4', shipped: true, assert: makeLinksAssert('G-IOS-LINKS') },
   { id: 'G-ANDROID-LINKS', req: 'R4', shipped: true, assert: makeLinksAssert('G-ANDROID-LINKS') },
   { id: 'G-IOS-LIFECYCLE', req: 'A9.5, A1.5', shipped: true, assert: makeLifecycleAssert('G-IOS-LIFECYCLE') },

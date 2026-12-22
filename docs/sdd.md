@@ -24,7 +24,7 @@ In scope: a typed JS API, an Expo native module for iOS and Android, the example
 
 ```
 Host app (React Native)
-  |  <DocumentView>, useConverter, getThumbnail, getDocumentInfo     (src/, TypeScript)
+  |  <DocumentView>, src/convert, getThumbnail, getDocumentInfo     (src/, TypeScript)
   v
 Expo module "ExpoDocumentViewer"                                      (JS <-> native bridge)
   |-- iOS (Swift)                      |-- Android (Kotlin)
@@ -99,11 +99,7 @@ export interface DocumentViewHandle {
 // Module-level, no mounted view needed
 export function getDocumentInfo(uri: string, password?: string): Promise<{ pageCount: number; pageSizes: { w: number; h: number }[]; hasTextLayer: boolean }>;
 export function getThumbnail(uri: string, page: number, width: number, password?: string): Promise<{ uri: string; width: number; height: number }>;
-
-// Phase 2
-export type Converter = (input: { uri: string; format: string }) => Promise<{ pdfUri: string; converterVersion: string }>;
-export function useConverter(source: { uri: string; format: string }, converter: Converter):
-  { state: "preparing" | "ready" | "failed" | "protected"; pdfUri?: string; error?: ViewerErrorCode; retry(): void };
+export function clearConvertedFiles(): Promise<void>;
 ```
 
 API rules:
@@ -118,7 +114,7 @@ API rules:
 
 ```
 expo-document-viewer/
-  src/                  TypeScript API, component, hooks (useConverter), image viewer (phase 2)
+  src/                  TypeScript API, component, converters (src/convert)
   ios/                  Swift: ExpoDocumentViewerModule, DocumentView, services
   android/              Kotlin: ExpoDocumentViewerModule, DocumentView, services
   plugin/               Expo config plugin (Android dependency and SDK settings)
@@ -282,11 +278,12 @@ Each platform maps native errors to the closed set in A9.1 in one function (`Err
 
 ## 11. Formats and conversion (R5, R6; phase 2)
 
-- `useConverter(source, converter)` calls the host's `Converter`, tracks `preparing`, `ready`, `failed`, `protected`, and exposes `retry`. It never uploads anything itself.
-- Cache key: hash of the source identity and `converterVersion`; a changed version regenerates the copy and deletes the old one after the new one is ready (A5.9).
-- The converter's contract is a function, so hosts can implement it with any backend. A reference converter may ship as a separate package (a sandboxed LibreOffice container); this repo's runtime never depends on it.
-- Fidelity (A5.3 to A5.7) is verified with a fixture corpus and visual review in S3, not by the module.
-- Image viewer (`ImageDocumentView`): a JS component using `expo-image` and gesture handling for zoom and pan, with animated GIF through the same library; native views only if budgets fail (Q3). HEIC and HEIF decoding on Android depends on the platform version and is verified in Phase 2 (`unverified`).
+- PDFs open directly. When the engine reports `NOT_A_PDF`, `prepareDocument` asks native code what the file is (`identify`, by content) and converts it, then the same view opens the copy. PDFs pay nothing for this.
+- Photos: native code decodes, turns and scales the picture (12 megapixels at most) and writes a one-page PDF around a JPEG.
+- Text, CSV, RTF, DOCX and XLSX: native code reads or unzips the file; TypeScript in `src/convert/` turns it into one HTML page; a hidden web view prints that to PDF (`UIPrintPageRenderer` on iOS, the print adapter on Android). Scripts are off, the network is blocked and a content policy allows only the file's own pictures. Both platforms share the TypeScript, so a file has the same content on both.
+- GIF: `GifView`, a second native view. It has to move, so it does not go through the PDF engine.
+- Cache: `expo-document-viewer/converted/<hash>.pdf` in the cache folder, keyed by module version, path, size, modification time and format; oldest deleted above 100 MB.
+- Limits against memory and time: unzipped size 100 MB, text and table limits as in `docs/api.md`, one minute per conversion.
 
 ## 12. Contingency: Android engine
 
@@ -316,7 +313,7 @@ Recognition on device: Apple's Vision text recognition on iOS and ML Kit text re
 
 | Level | Tools | Covers |
 |---|---|---|
-| TypeScript unit | Jest | API wrappers, `useConverter` state machine, event filtering by `openId` |
+| TypeScript unit | Jest | API wrappers, converters, event filtering by `openId` |
 | Native unit | XCTest, JUnit | `ErrorMapper`, signature sniffing, state machine, cache bounds |
 | Conformance | Example app screens driven by Maestro, event traces recorded to JSON, compared with golden traces | Event order and error codes identical on both platforms (section 8.2) |
 | File-level | `inspect-pdf` on saved files | Annotation and form interoperability (R7, R8) |
@@ -370,7 +367,7 @@ The host receives `onError`, `onFirstPageRendered` and `onPageChange` and decide
 | R2 Navigate | Page and scale events, insets, `ThumbnailService`, outline | Conformance; walk items 4, 6, 7 | 1 |
 | R3 Passwords | `unlock`, `ErrorMapper` | Conformance with protected fixture | 1 |
 | R4 Text | `SearchController`, selection, link delegate | Conformance; bench `search-first-match` | 1 |
-| R5 Non-PDF | `useConverter`, converter contract | S3; walk item 11 | 2 |
+| R5 Non-PDF | `src/convert`, native converters | `G-IOS-FORMATS`, `G-ANDROID-FORMATS` | 2 |
 | R6 Photos and animated | `ImageDocumentView`; text layer | Walk; S4 | 2, 3 |
 | R7 Highlights and notes | `AnnotationWriter`, `inspect-pdf` | File-level; cross-platform open | 3 |
 | R8 Forms and signature | `AnnotationWriter`, `inspect-pdf` | File-level; cross-platform open | 4 |
@@ -388,7 +385,7 @@ The host receives `onError`, `onFirstPageRendered` and `onPageChange` and decide
 | `androidx.pdf` on Android | WebView (no PDF renderer on Android), QuickLook or `ACTION_VIEW` (sends the file to another app), `react-native-pdf` (no search or markup) | Google-maintained, covers search, selection, annotations and forms; contingency exists |
 | MuPDF | n/a | AGPL or commercial licence |
 | Host-drawn chrome | Engine-drawn chrome | Design fidelity; one look on both platforms |
-| Conversion behind a function | Bundled converter, third-party service | No file leaves the host's own infrastructure; any backend works |
+| Conversion on the phone | Converter supplied by the host, third-party service | No server to run and no file leaves the phone; layout is close, not exact |
 | Vertical scroll only | Horizontal paging | Conflicts with edge swipe-back gestures |
 | Annotated copy as a new file | Edit in place | Original is never modified |
 
