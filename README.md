@@ -57,7 +57,7 @@ This module uses Apple's and Google's own engines, **PDFKit** and **androidx.pdf
 />
 ```
 
-One event per change of direction, not one per frame. `onScrollIntent` and `onTap` need version 0.2.0, which is on `main` and not on npm yet. [Full example](docs/api.md#hide-your-bars-on-scroll)
+One event per change of direction, not one per frame. `onScrollIntent` and `onTap` need version 0.2.0 or later. [Full example](docs/api.md#hide-your-bars-on-scroll)
 
 Also: link taps as events, text selection, page events, and typed errors for corrupt or missing files.
 
