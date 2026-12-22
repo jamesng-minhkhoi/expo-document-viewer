@@ -1,0 +1,396 @@
+{
+  "scenario": "formats",
+  "platform": "android",
+  "cases": {
+    "photo-rotated.jpg": {
+      "load": {
+        "format": "image",
+        "truncated": false,
+        "pageCount": 1,
+        "hasTextLayer": false,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 286.96,
+      "count": 0,
+      "info": {
+        "pageCount": 1,
+        "pageSizes": [
+          {
+            "w": 595,
+            "h": 793
+          }
+        ],
+        "hasTextLayer": false
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 267
+      }
+    },
+    "clear.png": {
+      "load": {
+        "format": "image",
+        "truncated": false,
+        "pageCount": 1,
+        "hasTextLayer": false,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 248.69,
+      "count": 0,
+      "info": {
+        "pageCount": 1,
+        "pageSizes": [
+          {
+            "w": 595,
+            "h": 793
+          }
+        ],
+        "hasTextLayer": false
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 267
+      }
+    },
+    "photo.heic": {
+      "load": {
+        "format": "image",
+        "truncated": false,
+        "pageCount": 1,
+        "hasTextLayer": false,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 331.96000000000004,
+      "count": 0,
+      "info": {
+        "pageCount": 1,
+        "pageSizes": [
+          {
+            "w": 595,
+            "h": 793
+          }
+        ],
+        "hasTextLayer": false
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 267
+      }
+    },
+    "photo.webp": {
+      "load": {
+        "format": "image",
+        "truncated": false,
+        "pageCount": 1,
+        "hasTextLayer": false,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 244.88,
+      "count": 0,
+      "info": {
+        "pageCount": 1,
+        "pageSizes": [
+          {
+            "w": 595,
+            "h": 793
+          }
+        ],
+        "hasTextLayer": false
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 267
+      }
+    },
+    "moving.gif": {
+      "load": {
+        "format": "gif",
+        "truncated": false,
+        "pageCount": 1,
+        "hasTextLayer": false,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 5.49125,
+      "count": 0,
+      "info": {
+        "pageCount": 1,
+        "pageSizes": [
+          {
+            "w": 595,
+            "h": 396
+          }
+        ],
+        "hasTextLayer": false
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 133
+      }
+    },
+    "notes.txt": {
+      "load": {
+        "format": "text",
+        "truncated": false,
+        "pageCount": 4,
+        "hasTextLayer": true,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 540.55,
+      "count": 3,
+      "info": {
+        "pageCount": 4,
+        "pageSizes": [
+          {
+            "w": 594,
+            "h": 840
+          },
+          {
+            "w": 594,
+            "h": 840
+          },
+          {
+            "w": 594,
+            "h": 840
+          },
+          {
+            "w": 594,
+            "h": 840
+          }
+        ],
+        "hasTextLayer": true
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 283
+      }
+    },
+    "notes-utf16.txt": {
+      "load": {
+        "format": "text",
+        "truncated": false,
+        "pageCount": 4,
+        "hasTextLayer": true,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 334.56,
+      "count": 3,
+      "info": {
+        "pageCount": 4,
+        "pageSizes": [
+          {
+            "w": 594,
+            "h": 840
+          },
+          {
+            "w": 594,
+            "h": 840
+          },
+          {
+            "w": 594,
+            "h": 840
+          },
+          {
+            "w": 594,
+            "h": 840
+          }
+        ],
+        "hasTextLayer": true
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 283
+      }
+    },
+    "notes-1252.txt": {
+      "load": {
+        "format": "text",
+        "truncated": false,
+        "pageCount": 1,
+        "hasTextLayer": true,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 305.1,
+      "count": 3,
+      "info": {
+        "pageCount": 1,
+        "pageSizes": [
+          {
+            "w": 594,
+            "h": 840
+          }
+        ],
+        "hasTextLayer": true
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 283
+      }
+    },
+    "table.csv": {
+      "load": {
+        "format": "csv",
+        "truncated": false,
+        "pageCount": 1,
+        "hasTextLayer": true,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 316.53,
+      "count": 3,
+      "info": {
+        "pageCount": 1,
+        "pageSizes": [
+          {
+            "w": 594,
+            "h": 840
+          }
+        ],
+        "hasTextLayer": true
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 283
+      }
+    },
+    "letter.rtf": {
+      "load": {
+        "format": "rtf",
+        "truncated": false,
+        "pageCount": 1,
+        "hasTextLayer": true,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 300.69,
+      "count": 3,
+      "info": {
+        "pageCount": 1,
+        "pageSizes": [
+          {
+            "w": 594,
+            "h": 840
+          }
+        ],
+        "hasTextLayer": true
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 283
+      }
+    },
+    "report.docx": {
+      "load": {
+        "format": "docx",
+        "truncated": false,
+        "pageCount": 2,
+        "hasTextLayer": true,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 550.12,
+      "count": 3,
+      "info": {
+        "pageCount": 2,
+        "pageSizes": [
+          {
+            "w": 612,
+            "h": 792
+          },
+          {
+            "w": 612,
+            "h": 792
+          }
+        ],
+        "hasTextLayer": true
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 259
+      }
+    },
+    "sheet.xlsx": {
+      "load": {
+        "format": "xlsx",
+        "truncated": false,
+        "pageCount": 2,
+        "hasTextLayer": true,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 419.7,
+      "count": 3,
+      "info": {
+        "pageCount": 2,
+        "pageSizes": [
+          {
+            "w": 1351,
+            "h": 946
+          },
+          {
+            "w": 1351,
+            "h": 946
+          }
+        ],
+        "hasTextLayer": true
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 140
+      }
+    },
+    "old-word.doc": {
+      "error": "UNSUPPORTED_FORMAT",
+      "thumbnail": "UNSUPPORTED_FORMAT"
+    },
+    "slides.pptx": {
+      "error": "UNSUPPORTED_FORMAT",
+      "thumbnail": "UNSUPPORTED_FORMAT"
+    },
+    "broken.docx": {
+      "error": "CORRUPT",
+      "thumbnail": "CORRUPT"
+    },
+    "unknown.bin": {
+      "error": "UNSUPPORTED_FORMAT",
+      "thumbnail": "UNSUPPORTED_FORMAT"
+    },
+    "report.docx#again": {
+      "load": {
+        "format": "docx",
+        "truncated": false,
+        "pageCount": 2,
+        "hasTextLayer": true,
+        "hasOutline": false,
+        "isForm": false
+      },
+      "firstPageMs": 343.34,
+      "count": 3,
+      "info": {
+        "pageCount": 2,
+        "pageSizes": [
+          {
+            "w": 612,
+            "h": 792
+          },
+          {
+            "w": 612,
+            "h": 792
+          }
+        ],
+        "hasTextLayer": true
+      },
+      "thumbnail": {
+        "width": 200,
+        "height": 259
+      }
+    }
+  }
+}

@@ -4,6 +4,8 @@
   "events": [
     {
       "type": "onLoad",
+      "format": "pdf",
+      "truncated": false,
       "pageCount": 5,
       "hasTextLayer": true,
       "hasOutline": true,
@@ -11,7 +13,7 @@
     },
     {
       "type": "onFirstPageRendered",
-      "ms": 335.11
+      "ms": 280.99
     },
     {
       "type": "onPageChange",

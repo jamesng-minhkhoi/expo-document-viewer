@@ -1,25 +1,25 @@
 {
   "command": "node scripts/run-ios-gates.mjs open",
   "cwd": "~/Documents/GitHub/expo-document-viewer",
-  "startedAt": "2026-12-22T10:49:15.725Z",
-  "endedAt": "2026-12-22T10:49:28.097Z",
+  "startedAt": "2026-12-22T15:31:20.849Z",
+  "endedAt": "2026-12-22T15:31:37.802Z",
   "exitCode": 0,
-  "gitSha": "d74a800bc5c25a37978601120ae508ca244c531b",
+  "gitSha": "58e4e1f7cc6d44846133e96f7c39c98377e9167d",
   "sourceTree": {
     "trees": {
-      "src": "631dc95c4ecb01f61eec90da8dc4cd90b3a6141f",
-      "ios": "f1a6b5f2ed4cc03c6b0e1ca834434a68d1952be0",
-      "android": "e29b7807d594b85753ee63b54b86593233c38980",
+      "src": "97c7a91e9de7dc51c5491b65b80ac2d88571fa18",
+      "ios": "eb337166ab75a45eafa50c3f02718b3539229899",
+      "android": "00fdb26a0a14f0e2658e8bb731f8914d2225a87d",
       "plugin": "357ddf3ca3934ca51bf393cad9d4fb3922d77109",
-      "example": "6751ca03f5db50f73602940134094345eab68d77",
-      "conformance/fixtures": "7bc6a46c8e5f9cd9341609ed4704fa27a7b20362",
-      "package.json": "d59bd4d1a5fd9eea8fe9962e8ce6cf8e6f637821"
+      "example": "b36c7e9338bce8c92371b1b73e1ac01cae6a0d0a",
+      "conformance/fixtures": "a24e94389b68198fdcac033c5de58b395420a563",
+      "package.json": "790d8685ffde208436a137a173c69abbfea3ab11"
     },
     "dirty": false
   },
   "toolVersions": {
     "node": "v22.17.0",
     "xcode": "Xcode 26.4.1 Build version 17E202",
-    "simulator": "A08A5E11-6953-4CA3-B353-5899C8D30813"
+    "simulator": "408B6F70-8BC5-450F-B020-BCE14C49F593"
   }
 }

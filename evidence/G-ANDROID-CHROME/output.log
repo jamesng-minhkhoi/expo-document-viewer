@@ -1,6 +1,6 @@
 chrome: maestro exit 0
 Running on emulator-5554
- > Flow edv-75147-chrome
+ > Flow edv-35013-chrome
 Assert that id: chrome-step is visible... COMPLETED
 Run ${const t = Date.now() + 1000; while (Date.now() < t) {}}... COMPLETED
 Swipe from (50%,70%) to (50%,40%) in 400 ms... COMPLETED
@@ -48,21 +48,13 @@ Double tap on point (60%,50%)... COMPLETED
 Run ${const t = Date.now() + 600; while (Date.now() < t) {}}... COMPLETED
 Run ${const t = Date.now() + 700; while (Date.now() < t) {}}... COMPLETED
 Tap on id: chrome-step... COMPLETED
-WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
-WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:~/.maestro/lib/protobuf-java-3.21.9.jar)
-WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
-WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
 
 chrome-links: maestro exit 0
 Running on emulator-5554
- > Flow edv-75147-chrome-links
+ > Flow edv-35013-chrome-links
 Tap on point (50%,25%)... COMPLETED
 Run ${const t = Date.now() + 900; while (Date.now() < t) {}}... COMPLETED
 Tap on point (50%,43%)... COMPLETED
 Run ${const t = Date.now() + 900; while (Date.now() < t) {}}... COMPLETED
-WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
-WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:~/.maestro/lib/protobuf-java-3.21.9.jar)
-WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
-WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
 
 result: ok

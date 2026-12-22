@@ -50,6 +50,11 @@
         "atEnd": false
       },
       {
+        "type": "onPageChange",
+        "page": 0,
+        "pageCount": 50
+      },
+      {
         "type": "step",
         "n": 2,
         "chrome": "shown"
@@ -197,7 +202,7 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 3.4134984016418457
+        "scale": 3.4065370559692383
       },
       {
         "type": "onScaleChange",
@@ -209,15 +214,27 @@
       },
       {
         "type": "onScaleChange",
-        "scale": 2.8798880577087402
+        "scale": 2.8664913177490234
       },
       {
         "type": "onScaleChange",
-        "scale": 2.2098894119262695
+        "scale": 2.6470589637756348
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.41422963142395
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 2.0231409072875977
       },
       {
         "type": "onScaleChange",
         "scale": 1.8806191682815552
+      },
+      {
+        "type": "onScaleChange",
+        "scale": 1.792426586151123
       },
       {
         "type": "onScaleChange",

@@ -1,0 +1,25 @@
+{
+  "command": "node scripts/run-formats.mjs android",
+  "cwd": "~/Documents/GitHub/expo-document-viewer",
+  "startedAt": "2026-12-22T15:38:50.625Z",
+  "endedAt": "2026-12-22T15:39:32.557Z",
+  "exitCode": 0,
+  "gitSha": "58e4e1f7cc6d44846133e96f7c39c98377e9167d",
+  "sourceTree": {
+    "trees": {
+      "src": "97c7a91e9de7dc51c5491b65b80ac2d88571fa18",
+      "ios": "eb337166ab75a45eafa50c3f02718b3539229899",
+      "android": "00fdb26a0a14f0e2658e8bb731f8914d2225a87d",
+      "plugin": "357ddf3ca3934ca51bf393cad9d4fb3922d77109",
+      "example": "b36c7e9338bce8c92371b1b73e1ac01cae6a0d0a",
+      "conformance/fixtures": "a24e94389b68198fdcac033c5de58b395420a563",
+      "package.json": "790d8685ffde208436a137a173c69abbfea3ab11"
+    },
+    "dirty": false
+  },
+  "toolVersions": {
+    "node": "v22.17.0",
+    "platform": "android",
+    "device": "emulator"
+  }
+}

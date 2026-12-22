@@ -181,6 +181,136 @@
       "passed": true
     },
     {
+      "name": "baseline-valid-formats-passes",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "PASS"
+      ],
+      "actual": "PASS",
+      "detail": "pictures, GIF, text, CSV, RTF, Word and Excel open, search and give thumbnails; unsupported and broken files report the right error",
+      "passed": true
+    },
+    {
+      "name": "formats-word-search-finds-nothing",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "report.docx: search found 0, expected 3",
+      "passed": true
+    },
+    {
+      "name": "formats-old-word-pretends-to-open",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "old-word.doc: expected only UNSUPPORTED_FORMAT, got {\"load\":{\"format\":\"docx\",\"truncated\":false,\"pageCount\":2,\"hasTextLayer\":true},\"count\":3,\"info\":{\"pageCount\":2},\"thumbnail\":{\"width\":200,\"height\":260},\"firstPageMs\":5}",
+      "passed": true
+    },
+    {
+      "name": "formats-broken-file-wrong-error",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "broken.docx: expected only CORRUPT, got {\"error\":\"INTERNAL\",\"thumbnail\":\"CORRUPT\"}",
+      "passed": true
+    },
+    {
+      "name": "formats-heic-missing",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "photo.heic: never ran",
+      "passed": true
+    },
+    {
+      "name": "formats-wrong-format-name",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "table.csv: expected format csv, got {\"format\":\"text\",\"truncated\":false,\"pageCount\":1,\"hasTextLayer\":true}",
+      "passed": true
+    },
+    {
+      "name": "formats-text-was-cut",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "notes.txt: expected format text, got {\"format\":\"text\",\"truncated\":true,\"pageCount\":3,\"hasTextLayer\":true}",
+      "passed": true
+    },
+    {
+      "name": "formats-no-thumbnail",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "sheet.xlsx: no thumbnail, got \"INTERNAL\"",
+      "passed": true
+    },
+    {
+      "name": "formats-photo-turned",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "photo-rotated-jpg: the picture is turned or mirrored",
+      "passed": true
+    },
+    {
+      "name": "formats-photo-mirrored",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "clear-png: the picture is turned or mirrored",
+      "passed": true
+    },
+    {
+      "name": "formats-table-without-lines",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "table-csv: the table has no lines",
+      "passed": true
+    },
+    {
+      "name": "formats-word-page-blank",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "report-docx: the page looks blank (0 dark pixels)",
+      "passed": true
+    },
+    {
+      "name": "formats-gif-stands-still",
+      "gateId": "G-IOS-FORMATS",
+      "expected": [
+        "FAIL"
+      ],
+      "actual": "FAIL",
+      "detail": "moving.gif: does not move",
+      "passed": true
+    },
+    {
       "name": "tampered-sha256-hash",
       "gateId": "G-IOS-OPEN",
       "expected": [
@@ -322,6 +452,6 @@
       "passed": true
     }
   ],
-  "passedCount": 32,
-  "totalCount": 32
+  "passedCount": 45,
+  "totalCount": 45
 }

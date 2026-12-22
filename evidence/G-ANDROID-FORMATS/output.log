@@ -1,0 +1,10 @@
+formats: captured
+format-photo-rotated-jpg: captured
+format-clear-png: captured
+format-report-docx: captured
+format-sheet-xlsx: captured
+format-letter-rtf: captured
+format-notes-txt: captured
+format-table-csv: captured
+format-moving-gif: captured
+result: ok

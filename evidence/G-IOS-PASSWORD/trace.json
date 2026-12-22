@@ -12,6 +12,8 @@
     },
     {
       "type": "onLoad",
+      "format": "pdf",
+      "truncated": false,
       "pageCount": 1,
       "hasTextLayer": true,
       "hasOutline": false,
@@ -19,7 +21,7 @@
     },
     {
       "type": "onFirstPageRendered",
-      "ms": 7.08
+      "ms": 15.44
     },
     {
       "type": "onPageChange",
