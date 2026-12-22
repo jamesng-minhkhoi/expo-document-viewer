@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 
 import {
@@ -20,7 +21,9 @@ import {
   type LinkPressEvent,
   type LoadEvent,
   type OutlineItem,
+  type ScrollIntentEvent,
   type SearchResultEvent,
+  type TapEvent,
   type ViewerErrorEvent,
 } from 'expo-document-viewer';
 import { copyThumbnailResult, ensureFixtures, writeResultJson } from './fixtures';
@@ -45,7 +48,9 @@ type ScenarioName =
   | 'viewport-top-120'
   | 'viewport-match'
   | 'viewport-match-same-page'
-  | 'viewport-goto';
+  | 'viewport-goto'
+  | 'chrome'
+  | 'chrome-links';
 
 type TraceEvent =
   | ({ type: 'onLoad' } & LoadEvent)
@@ -57,6 +62,9 @@ type TraceEvent =
   | { type: 'onSelectionChange'; hasSelection: boolean }
   | ({ type: 'onLinkPress' } & LinkPressEvent)
   | ({ type: 'onError' } & ViewerErrorEvent)
+  | ({ type: 'onScrollIntent' } & ScrollIntentEvent)
+  | ({ type: 'onTap' } & TapEvent)
+  | { type: 'step'; n: number; chrome: 'shown' | 'hidden' }
   | { type: 'action'; name: string };
 
 // Fixture test password from conformance/fixtures/manifest.json (never written to logs or traces).
@@ -90,6 +98,8 @@ function parseScenarioFromUrl(url: string | null): ScenarioName | null {
     'viewport-match',
     'viewport-match-same-page',
     'viewport-goto',
+    'chrome',
+    'chrome-links',
   ];
   return valid.includes(name) ? name : 'home';
 }
@@ -182,6 +192,8 @@ export default function App() {
         <ViewportScenario uri={fixtures['fifty-pages.pdf']} name="viewport-match-same-page" />
       )}
       {scenario === 'viewport-goto' && <ViewportScenario uri={fixtures['fifty-pages.pdf']} name="viewport-goto" />}
+      {scenario === 'chrome' && <ChromeScenario uri={fixtures['fifty-pages.pdf']} name="chrome" />}
+      {scenario === 'chrome-links' && <ChromeScenario uri={fixtures['links-and-outline.pdf']} name="chrome-links" />}
       {scenario === 'selection' && <SelectionScenario uri={fixtures['single-page.pdf']} />}
     </View>
   );
@@ -199,6 +211,7 @@ function HomeMenu({ onSelect, status }: { onSelect: (s: ScenarioName) => void; s
     'lifecycle',
     'bench',
     'mixed',
+    'chrome',
   ];
   return (
     <ScrollView contentContainerStyle={styles.menu}>
@@ -991,6 +1004,65 @@ function ViewportScenario({ uri, name }: { uri: string; name: 'viewport-match' |
   );
 }
 
+/** Bars that hide on scroll and toggle on tap. `chrome-step` closes a step so the gate can tell which gesture caused what. */
+function ChromeScenario({ uri, name }: { uri: string; name: 'chrome' | 'chrome-links' }) {
+  const ref = useRef<DocumentViewHandle>(null);
+  const events = useRef<TraceEvent[]>([]);
+  const step = useRef(0);
+  const [shown, setShown] = useState(true);
+  const { width, height } = useWindowDimensions();
+
+  const record = (e: TraceEvent) => {
+    events.current.push(e);
+    void writeResultJson(name, { scenario: name, platform: Platform.OS, width, height, events: events.current });
+  };
+
+  return (
+    <View style={styles.full}>
+      <DocumentView
+        ref={ref}
+        source={{ uri }}
+        style={styles.viewer}
+        onFirstPageRendered={() => record({ type: 'action', name: 'ready' })}
+        onPageChange={(e) => record({ type: 'onPageChange', ...e })}
+        onScaleChange={(e) => events.current.push({ type: 'onScaleChange', ...e })}
+        onLinkPress={(e) => record({ type: 'onLinkPress', ...e })}
+        onScrollIntent={(e) => {
+          record({ type: 'onScrollIntent', ...e });
+          setShown(e.direction === 'up' || e.atEnd);
+        }}
+        onTap={(e) => {
+          record({ type: 'onTap', ...e });
+          setShown((s) => !s);
+        }}
+      />
+      {name === 'chrome' && (
+        <>
+          {shown && <View pointerEvents="none" style={[styles.chromeBar, { top: 0 }]} />}
+          {shown && <View pointerEvents="none" style={[styles.chromeBar, { bottom: 0 }]} />}
+          <View style={styles.chromeButtons}>
+            <ChromeButton
+              id="chrome-step"
+              onPress={() => record({ type: 'step', n: step.current++, chrome: shown ? 'shown' : 'hidden' })}
+            />
+            <ChromeButton id="chrome-goto" onPress={() => ref.current?.goToPage(20)} />
+            <ChromeButton id="chrome-near-end" onPress={() => ref.current?.goToPage(47)} />
+            <ChromeButton id="chrome-near-top" onPress={() => ref.current?.goToPage(2)} />
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+
+function ChromeButton({ id, onPress }: { id: string; onPress: () => void }) {
+  return (
+    <Pressable testID={id} onPress={onPress} style={styles.chromeButton}>
+      <Text style={styles.chromeButtonText}>{id.replace('chrome-', '')}</Text>
+    </Pressable>
+  );
+}
+
 function SelectionScenario({ uri }: { uri: string }) {
   const ref = useRef<DocumentViewHandle>(null);
   const [status, setStatus] = useState('READY');
@@ -1062,6 +1134,10 @@ const styles = StyleSheet.create({
   headerBadge: { fontSize: 11, fontWeight: '700', color: '#1e4073', paddingHorizontal: 6, paddingVertical: 2, backgroundColor: '#dbeafe', borderRadius: 4 },
   floatingBadge: { position: 'absolute', bottom: 16, right: 16, fontSize: 11, fontWeight: '700', color: '#ffffff', backgroundColor: '#1e4073', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 },
   viewportBar: { position: 'absolute', top: 0, left: 0, right: 0, height: VIEWPORT_INSET, backgroundColor: '#d1d5db' },
+  chromeBar: { position: 'absolute', left: 0, right: 0, height: 100, backgroundColor: '#d1d5db' },
+  chromeButtons: { position: 'absolute', left: 0, top: '34%', gap: 8 },
+  chromeButton: { width: 72, paddingVertical: 14, backgroundColor: '#1e4073' },
+  chromeButtonText: { color: '#ffffff', fontSize: 11, textAlign: 'center' },
   selectionBar: { position: 'absolute', bottom: 16, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   selectionBtn: { backgroundColor: '#1e4073', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
   selectionBtnText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },

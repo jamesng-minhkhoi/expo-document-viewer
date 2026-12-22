@@ -11,8 +11,10 @@ import type {
   OutlineItem,
   PageChangeEvent,
   ScaleChangeEvent,
+  ScrollIntentEvent,
   SearchResultEvent,
   SelectionChangeEvent,
+  TapEvent,
   ViewerErrorEvent,
   WithOpenId,
 } from './types';
@@ -36,6 +38,7 @@ interface NativeDocumentViewProps {
   contentInsets?: { top: number; bottom: number; left: number; right: number };
   minScale?: number;
   maxScale?: number;
+  scrollIntentThresholds?: DocumentViewProps['scrollIntentThresholds'];
   accessibilityLabel?: string;
   accessibilityHint?: string;
   style?: DocumentViewProps['style'];
@@ -47,6 +50,8 @@ interface NativeDocumentViewProps {
   onSearchResult?: (e: NativeEvent<SearchResultEvent>) => void;
   onSelectionChange?: (e: NativeEvent<SelectionChangeEvent>) => void;
   onLinkPress?: (e: NativeEvent<LinkPressEvent>) => void;
+  onScrollIntent?: (e: NativeEvent<ScrollIntentEvent>) => void;
+  onTap?: (e: NativeEvent<TapEvent>) => void;
   onError?: (e: NativeEvent<ViewerErrorEvent>) => void;
   ref?: React.Ref<NativeViewRef>;
 }
@@ -71,6 +76,7 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
       contentInsets,
       minScale,
       maxScale,
+      scrollIntentThresholds,
       accessibilityLabel,
       accessibilityHint,
       style,
@@ -82,6 +88,8 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
       onSearchResult,
       onSelectionChange,
       onLinkPress,
+      onScrollIntent,
+      onTap,
       onError,
     } = props;
 
@@ -149,6 +157,7 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
         contentInsets={contentInsets}
         minScale={minScale}
         maxScale={maxScale}
+        scrollIntentThresholds={scrollIntentThresholds}
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
         style={style}
@@ -205,6 +214,17 @@ export const DocumentView = forwardRef<DocumentViewHandle, DocumentViewProps>(
             if (e.nativeEvent.url !== undefined) payload.url = e.nativeEvent.url;
             if (e.nativeEvent.page !== undefined) payload.page = e.nativeEvent.page;
             onLinkPress?.(payload);
+          }
+        }}
+        onScrollIntent={(e) => {
+          if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
+            const { direction, atTop, atEnd } = e.nativeEvent;
+            onScrollIntent?.({ direction, atTop, atEnd });
+          }
+        }}
+        onTap={(e) => {
+          if (gateRef.current.shouldEmit(e.nativeEvent.openId)) {
+            onTap?.({ x: e.nativeEvent.x, y: e.nativeEvent.y });
           }
         }}
         onError={(e) => {

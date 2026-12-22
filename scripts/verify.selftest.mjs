@@ -80,6 +80,29 @@ const pageAt = (barY, match = false) =>
     return [250, 250, 250];
   });
 
+const intent = (direction, atTop = false, atEnd = false) => ({ type: 'onScrollIntent', direction, atTop, atEnd });
+const chromeTap = { type: 'onTap', x: 240, y: 420 };
+/** What a correct module reports for the steps in scripts/lib/chrome.mjs. */
+const CHROME_OK = {
+  'swipe-down': [[intent('down')], 'hidden'],
+  'swipe-down-again': [[], 'hidden'],
+  'swipe-up': [[intent('up')], 'shown'],
+  tap: [[chromeTap], 'hidden'],
+  goto: [[{ type: 'onPageChange', page: 20 }], 'hidden'],
+  'swipe-down-after-goto': [[intent('down')], 'hidden'],
+  'to-end': [[intent('down'), intent('down', false, true)], 'shown'],
+  'back-to-top': [[intent('up'), intent('up', true)], 'shown'],
+  'double-tap': [[{ type: 'onScaleChange', scale: 2 }], 'shown'],
+  'double-tap-back': [[{ type: 'onScaleChange', scale: 1 }], 'shown'],
+};
+function validChromeTrace(overrides = {}, links = []) {
+  const events = Object.values({ ...CHROME_OK, ...overrides }).flatMap(([list, chrome], n) => [...list, { type: 'step', n, chrome }]);
+  return {
+    chrome: { width: 402, height: 874, events },
+    'chrome-links': { events: [{ type: 'onLinkPress', url: 'https://example.com' }, { type: 'onLinkPress', page: 3 }, ...links] },
+  };
+}
+
 function seedValidBaseline(evDir) {
   const cleanTree = { ...sourceTree(ROOT), dirty: false };
   const baseRun = (exitCode = 0, overrides = {}) => ({
@@ -156,6 +179,14 @@ function seedValidBaseline(evDir) {
       'viewport-match-same-page': { match: { count: 100, index: 1, done: true } },
     })
   );
+
+  // G-IOS-CHROME valid baseline
+  const chromeDir = path.join(evDir, 'G-IOS-CHROME');
+  fs.mkdirSync(chromeDir, { recursive: true });
+  fs.writeFileSync(path.join(chromeDir, 'run.json'), JSON.stringify(baseRun(0)));
+  fs.writeFileSync(path.join(chromeDir, 'output.log'), 'ok\n');
+  fs.writeFileSync(path.join(chromeDir, 'crash-check.json'), JSON.stringify({ processAlive: true, newCrashReports: 0 }));
+  fs.writeFileSync(path.join(chromeDir, 'trace.json'), JSON.stringify(validChromeTrace()));
 
   // G-IOS-LINKS valid baseline (both external URL and internal page 3 taps present)
   const linksDir = path.join(evDir, 'G-IOS-LINKS');
@@ -277,6 +308,34 @@ check('viewport-goto-reports-passing-pages', 'G-IOS-VIEWPORT', ['FAIL'], (tmp) =
   fs.writeFileSync(f, JSON.stringify(d));
   writeManifest(tmp);
 });
+
+{
+  const out = withTemp((tmp) => runVerify(tmp, 'G-IOS-CHROME'));
+  cases.push({
+    name: 'baseline-valid-chrome-passes',
+    gateId: 'G-IOS-CHROME',
+    expected: ['PASS'],
+    actual: out.result.status,
+    detail: out.result.detail,
+    passed: out.result.status === 'PASS' && out.exitCode === 0,
+  });
+}
+for (const [name, overrides, links] of [
+  ['chrome-intent-repeats', { 'swipe-down-again': [[intent('down')], 'hidden'] }],
+  ['chrome-goto-counts-as-scrolling', { goto: [[{ type: 'onPageChange', page: 20 }, intent('down')], 'hidden'] }],
+  ['chrome-double-tap-also-taps', { 'double-tap': [[chromeTap, { type: 'onScaleChange', scale: 2 }], 'shown'] }],
+  ['chrome-double-tap-did-not-zoom', { 'double-tap': [[], 'shown'] }],
+  ['chrome-double-tap-zoom-snaps-back', { 'double-tap': [[{ type: 'onScaleChange', scale: 1 }], 'shown'] }],
+  ['chrome-swipe-also-taps', { 'swipe-up': [[intent('up'), chromeTap], 'shown'] }],
+  ['chrome-end-not-reported', { 'to-end': [[intent('down')], 'shown'] }],
+  ['chrome-end-bounce-reports-up', { 'to-end': [[intent('down'), intent('down', false, true), intent('up')], 'shown'] }],
+  ['chrome-link-also-taps', {}, [chromeTap]],
+]) {
+  check(name, 'G-IOS-CHROME', ['FAIL'], (tmp) => {
+    fs.writeFileSync(path.join(tmp, 'G-IOS-CHROME/trace.json'), JSON.stringify(validChromeTrace(overrides, links)));
+    writeManifest(tmp);
+  });
+}
 
 // 1. Wrong hash in manifest
 check('tampered-sha256-hash', 'G-IOS-OPEN', ['FAIL'], (tmp) => {

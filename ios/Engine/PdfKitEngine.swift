@@ -16,6 +16,8 @@ public protocol PdfEngineListener: AnyObject {
   func engineDidEmitSearchResult(openId: Int, update: SearchUpdate)
   func engineDidChangeSelection(openId: Int, hasSelection: Bool)
   func engineDidPressLink(openId: Int, action: LinkAction)
+  func engineDidScroll(openId: Int, intent: ScrollIntent)
+  func engineDidTap(openId: Int, x: Double, y: Double)
   func engineDidError(openId: Int, error: EngineError)
 }
 
@@ -68,6 +70,20 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
 
   private var tapGesture: UITapGestureRecognizer?
   private var pendingTapLink: LinkAction?
+
+  // Scroll intent and page taps, for hosts that hide their own bars
+  private var scrollIntent = ScrollIntentTracker()
+  private var scrollObservation: NSKeyValueObservation?
+  private var zoomObservations: [NSKeyValueObservation] = []
+  private var lastReportedScale: CGFloat = 0
+  private var lastUserScrollTime: CFTimeInterval = 0
+  private var pageTap: UITapGestureRecognizer?
+  /// Gestures that rule out a page tap: a double tap (zoom) and a long press (selection).
+  private var pageTapRivals: [UIGestureRecognizer] = []
+  private var pageTapBlocked = false
+  /// A touch this soon after scroll movement is stopping the scroll, not tapping the page.
+  private static let scrollStopWindow: CFTimeInterval = 0.08
+
   private var lastLinkAction: LinkAction?
   private var lastLinkActionTime: CFTimeInterval = 0
 
@@ -101,6 +117,20 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     tap.delegate = self
     pdfView.addGestureRecognizer(tap)
     self.tapGesture = tap
+
+    let doubleTap = UITapGestureRecognizer(target: self, action: #selector(ignoreRival))
+    doubleTap.numberOfTapsRequired = 2
+    let longPress = UILongPressGestureRecognizer(target: self, action: #selector(ignoreRival))
+    longPress.minimumPressDuration = 0.4
+    let singleTap = UITapGestureRecognizer(target: self, action: #selector(handlePageTap(_:)))
+    pageTapRivals = [doubleTap, longPress]
+    pageTapRivals.forEach { singleTap.require(toFail: $0) }
+    for recognizer in pageTapRivals + [singleTap] {
+      recognizer.cancelsTouchesInView = false
+      recognizer.delegate = self
+      pdfView.addGestureRecognizer(recognizer)
+    }
+    self.pageTap = singleTap
 
     registerNotifications()
   }
@@ -141,6 +171,11 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     if topDelta != 0, document != nil, !waitingForFirstPage, let sv = findInternalScrollView(in: pdfView) {
       sv.contentOffset = clampedOffset(CGPoint(x: sv.contentOffset.x, y: sv.contentOffset.y - topDelta), in: sv)
     }
+  }
+
+  public func setScrollIntentThresholds(down: Double?, up: Double?) {
+    scrollIntent.downThreshold = CGFloat(down ?? 24)
+    scrollIntent.upThreshold = CGFloat(up ?? 12)
   }
 
   public func setAccessibility(label: String?, hint: String?) {
@@ -295,6 +330,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     pdfView.autoScales = true
 
     scrollToInitialPage()
+    observeScrolling()
 
     isAttachingDocument = false
 
@@ -454,6 +490,7 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
 
     guard animated, !UIAccessibility.isReduceMotionEnabled, containerView.window != nil else {
       sv.contentOffset = offset
+      resetScrollIntent()
       completion?()
       return
     }
@@ -495,6 +532,53 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     scrollLink?.invalidate()
     scrollLink = nil
     scrollCompletion = nil
+  }
+
+  // MARK: - Scroll intent
+
+  /// PDFView owns its scroll view's delegate, so watch the offset instead of replacing it.
+  private func observeScrolling() {
+    guard let sv = findInternalScrollView(in: pdfView) else { return }
+    scrollObservation = sv.observe(\.contentOffset) { [weak self] sv, _ in
+      self?.handleScroll(sv)
+    }
+    // PDFView posts no scale notification for its own double-tap zoom, so watch for that too.
+    lastReportedScale = pdfView.scaleFactor
+    zoomObservations = [
+      sv.observe(\.zoomScale) { [weak self] _, _ in self?.checkScaleSoon() },
+      sv.observe(\.contentSize) { [weak self] _, _ in self?.checkScaleSoon() }
+    ]
+    resetScrollIntent()
+  }
+
+  private func scrollPosition(_ sv: UIScrollView) -> (offset: CGFloat, atTop: Bool, atEnd: Bool) {
+    let maxOffset = max(0, sv.contentSize.height + sv.contentInset.top + sv.contentInset.bottom - sv.bounds.height)
+    let offset = min(max(0, sv.contentOffset.y + sv.contentInset.top), maxOffset)
+    return (offset, offset <= 1, offset >= maxOffset - 1)
+  }
+
+  private func resetScrollIntent() {
+    guard let sv = findInternalScrollView(in: pdfView) else { return }
+    let p = scrollPosition(sv)
+    scrollIntent.reset(offset: p.offset, atTop: p.atTop, atEnd: p.atEnd)
+  }
+
+  private func handleScroll(_ sv: UIScrollView) {
+    guard !isDestroyed else { return }
+    let p = scrollPosition(sv)
+    if scrollLink != nil || isAttachingDocument || waitingForFirstPage {
+      scrollIntent.reset(offset: p.offset, atTop: p.atTop, atEnd: p.atEnd)
+      return
+    }
+    let byUser = (sv.isTracking || sv.isDragging || sv.isDecelerating) && !sv.isZooming && !sv.isZoomBouncing
+    guard byUser else {
+      scrollIntent.rebase(offset: p.offset, atTop: p.atTop, atEnd: p.atEnd)
+      return
+    }
+    lastUserScrollTime = CACurrentMediaTime()
+    if let intent = scrollIntent.onUserScroll(offset: p.offset, atTop: p.atTop, atEnd: p.atEnd) {
+      listener?.engineDidScroll(openId: openId, intent: intent)
+    }
   }
 
   private func clampedOffset(_ offset: CGPoint, in sv: UIScrollView) -> CGPoint {
@@ -599,6 +683,13 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     _ gestureRecognizer: UIGestureRecognizer,
     shouldReceive touch: UITouch
   ) -> Bool {
+    if gestureRecognizer === pageTap, !isDestroyed {
+      // Decide at touch-down, before PDFView follows a link, clears a selection or stops a scroll.
+      pageTapBlocked = isLink(at: touch.location(in: pdfView))
+        || !(pdfView.currentSelection?.string ?? "").isEmpty
+        || CACurrentMediaTime() - lastUserScrollTime < Self.scrollStopWindow
+      return true
+    }
     guard gestureRecognizer === tapGesture, !isDestroyed, let doc = document else {
       return true
     }
@@ -637,6 +728,20 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     return nil
   }
 
+  private func isLink(at pointInPdfView: CGPoint) -> Bool {
+    guard let page = pdfView.page(for: pointInPdfView, nearest: false),
+          let annotation = page.annotation(at: pdfView.convert(pointInPdfView, to: page)) else { return false }
+    return annotation.type == "Link" || annotation.type == PDFAnnotationSubtype.link.rawValue
+  }
+
+  @objc private func ignoreRival() {} // PDFView handles these itself; they only tell pageTap to stand down.
+
+  @objc private func handlePageTap(_ gesture: UITapGestureRecognizer) {
+    guard !isDestroyed, gesture.state == .ended, document != nil, !waitingForFirstPage, !pageTapBlocked else { return }
+    let point = gesture.location(in: containerView)
+    listener?.engineDidTap(openId: openId, x: Double(point.x), y: Double(point.y))
+  }
+
   @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
     guard !isDestroyed, gesture.state == .ended, let doc = document else { return }
     let action = pendingTapLink ?? resolveLinkAction(at: gesture.location(in: pdfView), in: doc)
@@ -673,9 +778,18 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     }
   }
 
+  /// The scale is read on the next turn of the run loop, once PDFView has updated its own value.
+  private func checkScaleSoon() {
+    DispatchQueue.main.async { [weak self] in self?.handleScaleChanged() }
+  }
+
   @objc private func handleScaleChanged() {
     guard !isDestroyed, !isAttachingDocument, !waitingForFirstPage, document != nil else { return }
-    savedScaleFactor = pdfView.scaleFactor
+    guard abs(pdfView.scaleFactor - lastReportedScale) > 0.0001 else { return }
+    lastReportedScale = pdfView.scaleFactor
+    // At the page fit there is nothing to restore after a resize: the new size has its own fit.
+    let atFit = abs(pdfView.scaleFactor - pdfView.scaleFactorForSizeToFit) < 0.001
+    savedScaleFactor = atFit ? nil : pdfView.scaleFactor
     listener?.engineDidChangeScale(openId: openId, scale: Double(pdfView.scaleFactor))
   }
 
@@ -801,9 +915,13 @@ public final class PdfKitEngine: NSObject, PDFViewDelegate, PDFDocumentDelegate,
     document = nil
     pdfView.delegate = nil
     pdfView.document = nil
-    if let tap = tapGesture {
-      pdfView.removeGestureRecognizer(tap)
-      tapGesture = nil
+    scrollObservation = nil
+    zoomObservations = []
+    for recognizer in [tapGesture, pageTap].compactMap({ $0 }) + pageTapRivals {
+      pdfView.removeGestureRecognizer(recognizer)
     }
+    tapGesture = nil
+    pageTap = nil
+    pageTapRivals = []
   }
 }

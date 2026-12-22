@@ -69,6 +69,21 @@ export type LinkPressEvent = {
   page?: number;
 };
 
+export type ScrollIntentEvent = {
+  /** Which way the reader is moving. `down` is towards the last page. */
+  direction: 'up' | 'down';
+  /** The view is at the very top of the document. */
+  atTop: boolean;
+  /** The view is at the very end of the document. */
+  atEnd: boolean;
+};
+
+export type TapEvent = {
+  /** Position in the view, in points (dp). */
+  x: number;
+  y: number;
+};
+
 export type ViewerErrorEvent = {
   code: ViewerErrorCode;
   message: string;
@@ -85,6 +100,8 @@ export type DocumentViewProps = {
   minScale?: number;
   /** Maximum zoom scale factor. */
   maxScale?: number;
+  /** Travel, in points, before `onScrollIntent` reports a direction. Default `{ down: 24, up: 12 }`. */
+  scrollIntentThresholds?: { down?: number; up?: number };
   /** Accessible label forwarded to the native viewer container. */
   accessibilityLabel?: string;
   /** Accessible hint forwarded to the native viewer container. */
@@ -100,6 +117,10 @@ export type DocumentViewProps = {
   onSearchResult?: (e: SearchResultEvent) => void;
   onSelectionChange?: (e: SelectionChangeEvent) => void;
   onLinkPress?: (e: LinkPressEvent) => void;
+  /** The reader changed scroll direction, or reached the top or end. Never fires for `goToPage` or search. */
+  onScrollIntent?: (e: ScrollIntentEvent) => void;
+  /** A single tap on the page. Not links, double taps, long presses, or a tap that stops a scroll. */
+  onTap?: (e: TapEvent) => void;
   onError?: (e: ViewerErrorEvent) => void;
 };
 

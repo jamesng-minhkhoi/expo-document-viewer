@@ -83,3 +83,8 @@ A document shorter than the screen is centered by PDFKit in the space the insets
 ## 7. Found while testing the npm package in a new app
 
 The config plugin wrote `android.compileSdkVersion=36` by default, which is lower than the 37 that Expo SDK 58's own modules need, so a new app that followed the README did not build on Android. The example hid it by passing `compileSdkVersion: 37`. The plugin now leaves Expo's version alone unless the app pins a lower one, and the example uses the plugin without options, as the README says.
+
+## 8. Found while adding scroll intent and taps
+
+- **iOS, `onScaleChange` was silent for a double tap.** `PDFView` zooms on a double tap but posts no `PDFViewScaleChanged` for it. This is in 0.1.0. The engine now also watches its scroll view's zoom, and `G-IOS-CHROME` fails unless double taps report a zoom in and back out.
+- **Android ignores a second tap within 40 ms.** Maestro's real gap between taps is about 100 ms shorter than its `delay` there, so a 120 ms delay sometimes arrives as one single tap. The gate uses 250 ms. A finger is slower than either.

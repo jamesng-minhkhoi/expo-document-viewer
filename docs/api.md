@@ -10,6 +10,7 @@ The exact types are in [`src/types.ts`](../src/types.ts).
 | `initialPage` | `number` | Zero-based. |
 | `contentInsets` | `{ top, bottom, left, right }` | Let pages scroll under or clear of your own header and bar. |
 | `minScale`, `maxScale` | `number` | Zoom limits. |
+| `scrollIntentThresholds` | `{ down?, up? }` | Points of travel before `onScrollIntent` reports a direction. Default `{ down: 24, up: 12 }`. |
 | `accessibilityLabel`, `accessibilityHint` | `string` | Forwarded to the native view. |
 | `style` | `StyleProp<ViewStyle>` | |
 
@@ -25,7 +26,49 @@ The exact types are in [`src/types.ts`](../src/types.ts).
 | `onSearchResult` | `{ count, index, done }` | Streams as matches are found; `done` is `true` exactly once. |
 | `onSelectionChange` | `{ hasSelection }` | Text selection started or cleared. |
 | `onLinkPress` | `{ url?, page? }` | A link was tapped. The module never opens a URL itself. |
+| `onScrollIntent` | `{ direction, atTop, atEnd }` | The reader started scrolling `'up'` or `'down'`, or reached the top or end. Once per change of direction, not per frame. |
+| `onTap` | `{ x, y }` | A single tap on the page, in points from the top left of the view. |
 | `onError` | `{ code, message }` | `code` is one of the values below. |
+
+### Hide your bars on scroll
+
+<img src="media/gestures.gif" width="260" alt="Scrolling down hides the header and page strip, scrolling up brings them back, and a tap on the page toggles them">
+
+```tsx
+const HEADER = 96;
+const FOOTER = 120;
+
+function Reader({ uri }: { uri: string }) {
+  const [shown, setShown] = useState(true);
+  const y = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(y, { toValue: shown ? 0 : 1, duration: 300, useNativeDriver: true }).start();
+  }, [shown, y]);
+  const slide = (by: number) => ({
+    transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, by] }) }],
+  });
+
+  return (
+    <View style={{ flex: 1 }}>
+      <DocumentView
+        style={{ flex: 1 }}
+        source={{ uri }}
+        contentInsets={{ top: HEADER, bottom: FOOTER, left: 0, right: 0 }}
+        onScrollIntent={({ direction, atEnd }) => setShown(direction === 'up' || atEnd)}
+        onTap={() => setShown((s) => !s)}
+      />
+      <Animated.View pointerEvents={shown ? 'auto' : 'none'} style={[styles.header, slide(-HEADER)]} />
+      <Animated.View pointerEvents={shown ? 'auto' : 'none'} style={[styles.footer, slide(FOOTER)]} />
+    </View>
+  );
+}
+```
+
+- Keep `contentInsets` the same while the bars hide, or the page will jump.
+- `onScrollIntent` reports only the reader's own scrolling, including the glide after a flick. `goToPage`, search and zooming never trigger it.
+- `onTap` skips taps on links, double taps, long presses, and taps that clear a selection or stop a moving page. It waits about a third of a second to rule out a double tap.
+- Don't hide controls while a screen reader is on. [`demo/Reader.tsx`](../demo/Reader.tsx) shows that, plus Reduce Motion.
 
 ## Methods (on the ref)
 

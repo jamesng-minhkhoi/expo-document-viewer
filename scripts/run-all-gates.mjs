@@ -151,6 +151,7 @@ try {
     execFileSync('xcrun', ['simctl', 'install', IOS_UDID, IOS_APP], { stdio: 'inherit' });
     runNode('scripts/run-ios-gates.mjs', [], { allowFail: true });
     runNode('scripts/run-viewport.mjs', ['ios'], { allowFail: true });
+    runNode('scripts/run-chrome.mjs', ['ios'], { allowFail: true });
   } else {
     console.error('Skipping iOS gates because G-BUILD-IOS failed.');
   }
@@ -163,6 +164,7 @@ try {
     execFileSync(ADB, ['install', '-r', ANDROID_APK], { stdio: 'inherit' });
     runNode('scripts/run-android-gates.mjs', [], { allowFail: true });
     runNode('scripts/run-viewport.mjs', ['android'], { allowFail: true });
+    runNode('scripts/run-chrome.mjs', ['android'], { allowFail: true });
     runNode('scripts/run-s1a.mjs', [], { allowFail: true });
   } else {
     console.error('Skipping Android gates because G-BUILD-ANDROID failed.');

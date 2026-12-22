@@ -79,6 +79,8 @@ IDs are stable. "Proof" uses the ladder `declared < rendered < interactive < con
 - A2.6 Scrolling is vertical only. Horizontal paging is not offered, so the host's edge swipe-back is never in conflict.
 - A2.7 Rotating the device or backgrounding the app keeps the current page and zoom.
 - A2.8 Pages of mixed size, landscape and rotated pages display correctly.
+- A2.9 The module reports scroll intent (`onScrollIntent {direction, atTop, atEnd}`): once per change of direction after a host-set distance, and on arrival at the top or end. Only the reader's own scrolling counts; `goToPage`, search, zooming and iOS edge bounce do not.
+- A2.10 The module reports a single tap on the page (`onTap {x, y}`). Link taps, double taps, long presses, and taps that clear a selection or stop a scroll are not reported.
 
 ### R3. Passwords
 

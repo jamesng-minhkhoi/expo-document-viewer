@@ -60,6 +60,7 @@ export type DocumentViewProps = {
   contentInsets?: Insets;
   minScale?: number;
   maxScale?: number;
+  scrollIntentThresholds?: { down?: number; up?: number };  // points, default 24 and 12
   accessibilityLabel?: string;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
@@ -72,6 +73,8 @@ export type DocumentViewProps = {
   onSearchResult?: (e: { count: number; index: number; done: boolean }) => void;
   onSelectionChange?: (e: { hasSelection: boolean }) => void;
   onLinkPress?: (e: { url?: string; page?: number }) => void;
+  onScrollIntent?: (e: { direction: "up" | "down"; atTop: boolean; atEnd: boolean }) => void;
+  onTap?: (e: { x: number; y: number }) => void;
   onError?: (e: { code: ViewerErrorCode; message: string }) => void;
 };
 
@@ -153,6 +156,8 @@ Created with `create-expo-module`; platforms `apple` and `android` in `expo-modu
 - Insets: apply to the `UIScrollView` that PDFKit places inside `PDFView` (`contentInset`, `scrollIndicatorInsets`). That scroll view is an implementation detail of PDFKit, so this is `unverified` across iOS versions; Phase 1 tests it on the minimum and the current iOS, and the fallback is to size the view's frame with the inset (documented in the example app).
 - Rotation and background: PDFKit preserves page; store `currentPage` and `scale` and restore on `layoutSubviews` after a bounds change.
 - Mixed and rotated pages: handled by PDFKit; covered by fixtures.
+- Scroll intent (A2.9): the scroll view's `contentOffset` is observed with KVO, because PDFKit owns its delegate. `ScrollIntentTracker` holds the rules; the Kotlin file of the same name mirrors it. Android uses `setOnScrollChangeListener`, and counts movement as the reader's from the touch slop until the next touch, which covers a fling.
+- Page tap (A2.10): a separate single-tap recognizer that waits for a double tap and a long press to fail. Android uses `onSingleTapConfirmed`, after the link lookup finds nothing.
 
 ### 6.4 Text (R4)
 

@@ -10,6 +10,8 @@ final class DocumentView: ExpoView, PdfEngineListener {
   let onSearchResult = EventDispatcher()
   let onSelectionChange = EventDispatcher()
   let onLinkPress = EventDispatcher()
+  let onScrollIntent = EventDispatcher()
+  let onTap = EventDispatcher()
   let onError = EventDispatcher()
 
   private var engine: PdfKitEngine?
@@ -79,6 +81,10 @@ final class DocumentView: ExpoView, PdfEngineListener {
 
   func setMaxScale(_ scale: Double?) {
     engine?.setMaxScale(scale)
+  }
+
+  func setScrollIntentThresholds(_ thresholds: [String: Double]?) {
+    engine?.setScrollIntentThresholds(down: thresholds?["down"], up: thresholds?["up"])
   }
 
   func setViewerAccessibilityLabel(_ label: String?) {
@@ -190,6 +196,23 @@ final class DocumentView: ExpoView, PdfEngineListener {
       payload["page"] = page
     }
     onLinkPress(payload)
+  }
+
+  func engineDidScroll(openId: Int, intent: ScrollIntent) {
+    onScrollIntent([
+      "openId": openId,
+      "direction": intent.direction.rawValue,
+      "atTop": intent.atTop,
+      "atEnd": intent.atEnd
+    ])
+  }
+
+  func engineDidTap(openId: Int, x: Double, y: Double) {
+    onTap([
+      "openId": openId,
+      "x": x,
+      "y": y
+    ])
   }
 
   func engineDidError(openId: Int, error: EngineError) {

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { getImageDimensions } from './lib/jpeg.mjs';
 import { analyzeRegion, decodePng, imageDiffRatio } from './lib/png.mjs';
 import { normalizeTrace, tracesEqual } from './lib/trace.mjs';
+import { checkChrome } from './lib/chrome.mjs';
 import { VIEWPORT_SHOTS, checkViewport } from './lib/viewport.mjs';
 
 const VALID_ERROR_CODES = new Set([
@@ -423,6 +424,21 @@ function makeViewportAssert(gateId) {
   };
 }
 
+function makeChromeAssert(gateId) {
+  return (ctx) => {
+    const rm = ctx.checkRunMeta(gateId);
+    if (!rm.ok) return { status: rm.status, proof: 'none', detail: rm.reason };
+    if (rm.meta.exitCode !== 0) return { status: 'FAIL', proof: 'interactive', detail: `exitCode=${rm.meta.exitCode}` };
+    const cc = ctx.checkCrash(gateId);
+    if (!cc.ok) return { status: 'FAIL', proof: 'interactive', detail: cc.reason };
+    const res = ctx.verifyFile(`${gateId}/trace.json`);
+    if (!res.ok) return { status: 'FAIL', proof: 'interactive', detail: res.reason };
+    const reason = checkChrome(readJson(res.full));
+    if (reason) return { status: 'FAIL', proof: 'interactive', detail: reason };
+    return { status: 'PASS', proof: 'interactive', detail: 'one intent per change of direction, edges reported once, goToPage silent, onTap only for single taps off links' };
+  };
+}
+
 function makeSearchAssert(gateId) {
   return (ctx) => {
     const rm = ctx.checkRunMeta(gateId);
@@ -600,6 +616,8 @@ const GATES = [
   { id: 'G-ANDROID-SEARCH', req: 'R4', shipped: true, assert: makeSearchAssert('G-ANDROID-SEARCH') },
   { id: 'G-IOS-VIEWPORT', req: 'R2, R4', shipped: true, assert: makeViewportAssert('G-IOS-VIEWPORT') },
   { id: 'G-ANDROID-VIEWPORT', req: 'R2, R4', shipped: true, assert: makeViewportAssert('G-ANDROID-VIEWPORT') },
+  { id: 'G-IOS-CHROME', req: 'R2', shipped: true, assert: makeChromeAssert('G-IOS-CHROME') },
+  { id: 'G-ANDROID-CHROME', req: 'R2', shipped: true, assert: makeChromeAssert('G-ANDROID-CHROME') },
   { id: 'G-IOS-LINKS', req: 'R4', shipped: true, assert: makeLinksAssert('G-IOS-LINKS') },
   { id: 'G-ANDROID-LINKS', req: 'R4', shipped: true, assert: makeLinksAssert('G-ANDROID-LINKS') },
   { id: 'G-IOS-LIFECYCLE', req: 'A9.5, A1.5', shipped: true, assert: makeLifecycleAssert('G-IOS-LIFECYCLE') },

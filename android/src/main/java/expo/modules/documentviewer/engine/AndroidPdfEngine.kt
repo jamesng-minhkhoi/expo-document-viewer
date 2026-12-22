@@ -12,6 +12,7 @@ import android.util.SparseArray
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import androidx.pdf.Highlight
@@ -51,6 +52,8 @@ interface PdfEngineListener {
   fun onSearchResult(openId: Int, update: SearchUpdate)
   fun onSelectionChange(openId: Int, hasSelection: Boolean)
   fun onLinkPress(openId: Int, action: LinkAction)
+  fun onScrollIntent(openId: Int, intent: ScrollIntent)
+  fun onTap(openId: Int, x: Double, y: Double)
   fun onError(openId: Int, error: EngineError)
 }
 
@@ -171,20 +174,73 @@ class AndroidPdfEngine(
 
   private var pendingTapPdfPoint: PdfPoint? = null
 
+  // Scroll intent and page taps, for hosts that hide their own bars
+  private val density = context.resources.displayMetrics.density
+  private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+  private val scrollIntent = ScrollIntentTracker()
+
+  /** True from the finger passing the touch slop until the next touch, so it covers the fling. */
+  private var userScroll = false
+  private var multiTouch = false
+  private var touchDownY = 0f
+  private var scrollZoom = -1f
+  private var lastUserScrollMs = 0L
+  private var tapBlocked = false
+
+  private fun trackScroll(scrollY: Int) {
+    val offset = scrollY / density
+    val atTop = !pdfView.canScrollVertically(-1)
+    val atEnd = !pdfView.canScrollVertically(1)
+    val zoomed = pdfView.zoom != scrollZoom
+    scrollZoom = pdfView.zoom
+    if (destroyed.get() || programmaticScroll || waitingForFirstPage || activeDocument == null) {
+      scrollIntent.reset(offset, atTop, atEnd)
+    } else if (!userScroll || multiTouch || zoomed) {
+      scrollIntent.rebase(offset, atTop, atEnd)
+    } else {
+      lastUserScrollMs = SystemClock.uptimeMillis()
+      scrollIntent.onUserScroll(offset, atTop, atEnd)?.let { listener.onScrollIntent(currentOpenId, it) }
+    }
+  }
+
+  private fun trackTouch(event: MotionEvent) {
+    when (event.actionMasked) {
+      MotionEvent.ACTION_DOWN -> {
+        userScroll = false
+        multiTouch = false
+        touchDownY = event.y
+      }
+      MotionEvent.ACTION_POINTER_DOWN -> multiTouch = true
+      MotionEvent.ACTION_MOVE -> if (abs(event.y - touchDownY) > touchSlop) userScroll = true
+    }
+  }
+
+  private fun emitTap(x: Float, y: Float) = listener.onTap(currentOpenId, (x / density).toDouble(), (y / density).toDouble())
+
   private val tapDetector = GestureDetector(
     context,
     object : GestureDetector.SimpleOnGestureListener() {
       override fun onDown(e: MotionEvent): Boolean {
         // Snapshot the tapped PDF coordinates before PdfView can scroll on an internal GoTo link.
         pendingTapPdfPoint = pdfView.viewToPdfPoint(e.x, e.y)
+        // Clearing a selection or stopping a fling is not a page tap.
+        tapBlocked = pdfView.currentSelection != null ||
+          SystemClock.uptimeMillis() - lastUserScrollMs < SCROLL_STOP_WINDOW_MS
         return false
       }
 
       override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
         val doc = activeDocument ?: return false
         val id = currentOpenId
-        val pdfPoint = pendingTapPdfPoint ?: pdfView.viewToPdfPoint(e.x, e.y) ?: return false
+        val x = e.x
+        val y = e.y
+        val blocked = tapBlocked || waitingForFirstPage
+        val pdfPoint = pendingTapPdfPoint ?: pdfView.viewToPdfPoint(e.x, e.y)
         pendingTapPdfPoint = null
+        if (pdfPoint == null) { // the margin around the page
+          if (!blocked) emitTap(e.x, e.y)
+          return false
+        }
         scope.launch {
           try {
             val links = doc.getPageLinks(pdfPoint.pageNum)
@@ -210,6 +266,9 @@ class AndroidPdfEngine(
             }
           } catch (_: Throwable) {
             // Best-effort internal link detection.
+          }
+          withContext(Dispatchers.Main) {
+            if (!blocked && !isStale(id)) emitTap(x, y)
           }
         }
         return false
@@ -237,9 +296,12 @@ class AndroidPdfEngine(
         pendingAlignPage = -1
         stopScrollAnimation()
       }
+      trackTouch(event)
       tapDetector.onTouchEvent(event)
       false
     }
+
+    pdfView.setOnScrollChangeListener { _, _, scrollY, _, _ -> trackScroll(scrollY) }
 
     containerView.addView(
       pdfView,
@@ -277,6 +339,11 @@ class AndroidPdfEngine(
       (insets.right * density).roundToInt(),
       (insets.bottom * density).roundToInt(),
     )
+  }
+
+  fun setScrollIntentThresholds(down: Double?, up: Double?) {
+    scrollIntent.downThreshold = (down ?: 24.0).toFloat()
+    scrollIntent.upThreshold = (up ?: 12.0).toFloat()
   }
 
   fun setAccessibility(label: String?, hint: String?) {
@@ -485,6 +552,7 @@ class AndroidPdfEngine(
     stopScrollAnimation()
     pendingAlignPage = -1
     programmaticScroll = true
+    userScroll = false
     val from = pdfView.scrollY
     jump()
     val to = pdfView.scrollY
@@ -694,6 +762,7 @@ class AndroidPdfEngine(
     pdfView.removeOnViewportChangedListener(viewportListener)
     pdfView.removeOnSelectionChangedListener(selectionListener)
     pdfView.setLinkClickListener(null)
+    pdfView.setOnScrollChangeListener(null)
     pdfView.pdfDocument = null
     val docToClose = activeDocument
     activeDocument = null
@@ -709,6 +778,9 @@ class AndroidPdfEngine(
     private const val PAGE_EDGE_TOLERANCE_PX = 2f
 
     const val SCROLL_DURATION_MS = 350L
+
+    /** A touch this soon after scroll movement is stopping the scroll, not tapping the page. */
+    const val SCROLL_STOP_WINDOW_MS = 80L
     const val OFFSCREEN_PX = 10_000
 
     // Opaque on purpose: PdfView multiplies highlights onto the page, so alpha darkens them.

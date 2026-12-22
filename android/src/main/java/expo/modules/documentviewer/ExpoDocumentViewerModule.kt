@@ -62,6 +62,8 @@ class ExpoDocumentViewerModule : Module() {
         "onSearchResult",
         "onSelectionChange",
         "onLinkPress",
+        "onScrollIntent",
+        "onTap",
         "onError"
       )
 
@@ -83,6 +85,10 @@ class ExpoDocumentViewerModule : Module() {
 
       Prop("maxScale") { view: DocumentView, scale: Double? ->
         view.setMaxScale(scale)
+      }
+
+      Prop("scrollIntentThresholds") { view: DocumentView, thresholds: Map<String, Double>? ->
+        view.setScrollIntentThresholds(thresholds)
       }
 
       Prop("accessibilityLabel") { view: DocumentView, label: String? ->

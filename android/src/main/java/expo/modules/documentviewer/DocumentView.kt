@@ -7,6 +7,7 @@ import expo.modules.documentviewer.engine.EngineError
 import expo.modules.documentviewer.engine.LinkAction
 import expo.modules.documentviewer.engine.LoadMetadata
 import expo.modules.documentviewer.engine.PdfEngineListener
+import expo.modules.documentviewer.engine.ScrollIntent
 import expo.modules.documentviewer.engine.SearchUpdate
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.viewevent.EventDispatcher
@@ -21,6 +22,8 @@ class DocumentView(context: Context, appContext: AppContext) : ExpoView(context,
   private val onSearchResult by EventDispatcher()
   private val onSelectionChange by EventDispatcher()
   private val onLinkPress by EventDispatcher()
+  private val onScrollIntent by EventDispatcher()
+  private val onTap by EventDispatcher()
   private val onError by EventDispatcher()
 
   private var engine: AndroidPdfEngine? = null
@@ -81,6 +84,10 @@ class DocumentView(context: Context, appContext: AppContext) : ExpoView(context,
 
   fun setMaxScale(scale: Double?) {
     engine?.setMaxScale(scale)
+  }
+
+  fun setScrollIntentThresholds(thresholds: Map<String, Double>?) {
+    engine?.setScrollIntentThresholds(thresholds?.get("down"), thresholds?.get("up"))
   }
 
   fun setViewerAccessibilityLabel(label: String?) {
@@ -171,6 +178,21 @@ class DocumentView(context: Context, appContext: AppContext) : ExpoView(context,
     action.url?.let { payload["url"] = it }
     action.page?.let { payload["page"] = it }
     onLinkPress(payload)
+  }
+
+  override fun onScrollIntent(openId: Int, intent: ScrollIntent) {
+    onScrollIntent(
+      mapOf(
+        "openId" to openId,
+        "direction" to intent.direction.wireName,
+        "atTop" to intent.atTop,
+        "atEnd" to intent.atEnd,
+      )
+    )
+  }
+
+  override fun onTap(openId: Int, x: Double, y: Double) {
+    onTap(mapOf("openId" to openId, "x" to x, "y" to y))
   }
 
   override fun onError(openId: Int, error: EngineError) {

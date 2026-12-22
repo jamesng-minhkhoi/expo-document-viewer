@@ -5,7 +5,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Linking from 'expo-linking';
 import { DocumentView, getThumbnail, type DocumentViewHandle, type OutlineItem } from 'expo-document-viewer';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Image, Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 
 const FILES = {
   open: require('./night-sky.pdf'),
@@ -14,6 +14,36 @@ const FILES = {
 const TOP = Platform.OS === 'ios' ? 59 : (StatusBar.currentHeight ?? 32);
 const HEADER = TOP + 52;
 const FOOTER = 132;
+
+/** Header and footer share one value, so they always move together. `hold` keeps them on screen. */
+function useBars(hold: boolean) {
+  const [wanted, setWanted] = useState(true);
+  const [screenReader, setScreenReader] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const shown = wanted || hold || screenReader;
+  const value = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    void AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader);
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
+    const subs = [
+      AccessibilityInfo.addEventListener('screenReaderChanged', setScreenReader),
+      AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion),
+    ];
+    return () => subs.forEach((sub) => sub.remove());
+  }, []);
+
+  useEffect(() => {
+    Animated.timing(value, { toValue: shown ? 1 : 0, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [shown, value]);
+
+  /** Slides by `distance`, or fades when the reader has asked for less motion. */
+  const style = (distance: number) =>
+    reduceMotion
+      ? { opacity: value }
+      : { transform: [{ translateY: value.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] }) }] };
+  return { shown, setWanted, style };
+}
 
 async function localCopy(mod: number, name: string) {
   const asset = Asset.fromModule(mod);
@@ -40,6 +70,7 @@ export default function Reader() {
   const [password, setPassword] = useState('');
   const [wrong, setWrong] = useState(false);
   const slide = useRef(new Animated.Value(0)).current;
+  const bars = useBars(query !== null || sheet || locked);
 
   useEffect(() => {
     Animated.spring(slide, { toValue: sheet ? 1 : 0, useNativeDriver: true, bounciness: 2 }).start();
@@ -52,6 +83,7 @@ export default function Reader() {
     setWrong(false);
     setSheet(false);
     setQuery(null);
+    bars.setWanted(true);
     setPage(0);
     setUri(await localCopy(FILES[kind], `night-sky-${kind}.pdf`));
     setRun((n) => n + 1);
@@ -93,16 +125,18 @@ export default function Reader() {
           ref={viewer}
           style={s.document}
           source={{ uri }}
-          contentInsets={{ top: 0, bottom: FOOTER, left: 0, right: 0 }}
+          contentInsets={{ top: HEADER, bottom: FOOTER, left: 0, right: 0 }}
           onLoad={(e) => void onLoad(e.pageCount)}
           onPageChange={(e) => setPage(e.page)}
+          onScrollIntent={(e) => bars.setWanted(e.direction === 'up' || e.atEnd)}
+          onTap={() => bars.setWanted(!bars.shown)}
           onPasswordRequired={() => setLocked(true)}
           onSearchResult={(e) => setMatch({ count: e.count, index: e.index })}
           onError={(e) => setWrong(e.code === 'WRONG_PASSWORD')}
         />
       ) : null}
 
-      <View style={s.header}>
+      <Animated.View testID="header" pointerEvents={bars.shown ? 'auto' : 'none'} style={[s.header, bars.style(-HEADER)]}>
         {query === null ? (
           <>
             <Pressable testID="contents" hitSlop={12} onPress={() => setSheet(true)}><Text style={s.action}>Contents</Text></Pressable>
@@ -119,10 +153,10 @@ export default function Reader() {
             <Pressable testID="done" hitSlop={12} onPress={() => { search(''); setQuery(null); }}><Text style={s.action2}>Done</Text></Pressable>
           </>
         )}
-      </View>
+      </Animated.View>
 
       {ready ? (
-        <View style={s.footer}>
+        <Animated.View pointerEvents={bars.shown ? 'box-none' : 'none'} style={[s.footer, bars.style(FOOTER + 40)]}>
           <View style={s.pill}><Text style={s.pillText}>{page + 1} / {pageCount}</Text></View>
           <View style={s.strip}>
             {thumbs.map((t, i) => (
@@ -131,7 +165,7 @@ export default function Reader() {
               </Pressable>
             ))}
           </View>
-        </View>
+        </Animated.View>
       ) : null}
 
       {locked ? (
@@ -165,7 +199,7 @@ const BLUE = '#2b4fb8';
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#e6e8ef' },
   viewer: { flex: 1 },
-  document: { flex: 1, marginTop: HEADER },
+  document: { flex: 1 },
   header: { position: 'absolute', top: 0, left: 0, right: 0, height: HEADER, paddingTop: TOP, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, backgroundColor: '#fff' },
   title: { fontSize: 17, fontWeight: '600', color: INK },
   action: { fontSize: 16, color: BLUE, width: 76 },

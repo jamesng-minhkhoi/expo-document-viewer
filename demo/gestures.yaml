@@ -1,0 +1,27 @@
+appId: com.edv.example
+---
+- extendedWaitUntil: { visible: "1 / 6", timeout: 20000 }
+- evalScript: ${const t = Date.now() + 1500; while (Date.now() < t) {}}
+# Scroll down: the bars leave.
+- swipe: { start: "60%,70%", end: "60%,42%", duration: 700 }
+- evalScript: ${const t = Date.now() + 900; while (Date.now() < t) {}}
+- swipe: { start: "60%,70%", end: "60%,42%", duration: 700 }
+- evalScript: ${const t = Date.now() + 1100; while (Date.now() < t) {}}
+# Scroll up a little: they come back.
+- swipe: { start: "60%,45%", end: "60%,60%", duration: 700 }
+- evalScript: ${const t = Date.now() + 1300; while (Date.now() < t) {}}
+# Tap the page: hide, then show.
+- tapOn: { point: "50%,50%", retryTapIfNoChange: false }
+- evalScript: ${const t = Date.now() + 1300; while (Date.now() < t) {}}
+- tapOn: { point: "50%,50%", retryTapIfNoChange: false }
+- evalScript: ${const t = Date.now() + 1300; while (Date.now() < t) {}}
+# Double tap zooms and leaves the bars alone.
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - doubleTapOn: { point: "50%,45%", delay: 120, retryTapIfNoChange: false }
+- runFlow:
+    when: { platform: Android } # its real gap is about 100 ms shorter
+    commands:
+      - doubleTapOn: { point: "50%,45%", delay: 180, retryTapIfNoChange: false }
+- evalScript: ${const t = Date.now() + 1500; while (Date.now() < t) {}}

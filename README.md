@@ -33,7 +33,33 @@ This module uses Apple's and Google's own engines, **PDFKit** and **androidx.pdf
 </tr>
 </table>
 
-Also: link taps as events, text selection, page and zoom events, and typed errors for corrupt or missing files.
+### Your bars follow the reader
+
+<div align="center">
+<img src="docs/media/gestures.gif" width="560" alt="On iOS and Android: scrolling down hides the header and page strip, scrolling up brings them back, one tap on the page hides or shows them, and a double tap zooms without moving them">
+
+<sub>Dots show the fingers. <a href="docs/media/gestures.mp4">Full-quality video</a></sub>
+</div>
+
+| Gesture | What you get |
+|---|---|
+| Scroll down | `onScrollIntent` with `direction: "down"`: hide your bars |
+| Scroll up, or reach the end | `onScrollIntent` with `direction: "up"` or `atEnd: true`: show them |
+| Tap the page | `onTap`: toggle them |
+| Double tap or pinch | Zooms; reported by `onScaleChange` |
+| Tap a link | `onLinkPress` only |
+
+```tsx
+<DocumentView
+  source={{ uri }}
+  onScrollIntent={({ direction, atEnd }) => setBarsShown(direction === "up" || atEnd)}
+  onTap={() => setBarsShown((shown) => !shown)}
+/>
+```
+
+One event per change of direction, not one per frame. `onScrollIntent` and `onTap` need version 0.2.0, which is on `main` and not on npm yet. [Full example](docs/api.md#hide-your-bars-on-scroll)
+
+Also: link taps as events, text selection, page events, and typed errors for corrupt or missing files.
 
 ## Use it
 
